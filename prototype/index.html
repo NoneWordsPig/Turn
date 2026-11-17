@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TURN — Two Worlds, One Reality</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#101521;color:#edf1f5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}body{display:flex;flex-direction:column}header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 26px;border-bottom:1px solid #334054}h1{font-size:28px;letter-spacing:7px;line-height:1;margin:0}h1 span{display:block;font-size:10px;font-weight:400;letter-spacing:2px;color:#a2b1c6;margin-top:9px}.stats{display:flex;align-items:center;gap:25px}.stats small{display:block;font-size:9px;letter-spacing:2px;color:#94a3ba;margin-bottom:4px}.stats strong{font-size:17px}#active{color:#ffc67f}button{padding:9px 14px;border:1px solid #46566e;border-radius:5px;background:#223048;color:#e7edf7;font:inherit;font-size:12px;cursor:pointer}button:hover{background:#354763}main{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;outline:none}footer{padding:11px 24px;font-size:12px;color:#aabbcf;display:flex;justify-content:space-between;gap:12px;border-top:1px solid #334054}kbd{font:inherit;color:#ecf2fa;border:1px solid #526177;border-radius:3px;padding:1px 5px}#help{position:absolute;right:20px;top:12px;max-width:360px;padding:20px 24px;background:#182339f5;border:1px solid #718399;border-radius:8px;line-height:1.9;font-size:13px;box-shadow:0 10px 50px #0007}#help[hidden],#victory[hidden]{display:none}#help h2{font-size:17px;margin:0 0 8px}#help ol{padding-left:18px;margin:0}#victory{position:absolute;inset:0;display:grid;place-items:center;background:#0b1220dc}.card{padding:35px;max-width:480px;margin:20px;text-align:center;border:1px solid #789691;background:#14283a;border-radius:12px}.card h2{font-size:32px;letter-spacing:4px;color:#98f1da}.card p{line-height:1.9;color:#becfdb}.card small{letter-spacing:3px;color:#8aa5b9}@media(max-width:650px){header{padding:10px 12px;gap:8px}h1{font-size:21px}h1 span{font-size:8px;letter-spacing:0}.stats{gap:10px}.stats strong{font-size:12px}.stats small{letter-spacing:0}footer{font-size:10px;padding:8px}.optional{display:none}button{padding:7px}}
+</style>
+</head>
+<body>
+<header><h1>TURN<span>TWO WORLDS, ONE REALITY</span></h1><div class="stats"><div><small>CONTROL / WORLD</small><strong id="active">A · 表世界</strong></div><div><small>TURNS / 切换次数</small><strong id="turns">000</strong></div><div class="optional"><small>LINKED POSITION</small><strong id="linkPosition">630 ↔ 630</strong></div><button id="helpButton" aria-expanded="false">路线提示</button></div></header>
+<main><canvas id="game" tabindex="0" aria-label="TURN：上方表世界 A，下方里世界 B。A D 移动，空格跳跃，Tab 切换，R 重置。"></canvas><aside id="help" hidden><h2>同一个位置，两种存在</h2><ol><li>切换到 B，靠近菱形核心并左右推动，观察上方。</li><li>先将平台留在左岸附近，让 A 跳上平台并站稳。</li><li>切换到 B，从核心左侧向右推动，带着 A 穿过沟壑。</li><li>平台到达右岸后切回 A，向右走进出口。</li></ol><p>核心推远了？B 可以跳过核心，从另一侧把它推回来。掉落只会救回 A，不会重置核心。</p><button id="closeHelp">收起提示</button></aside><div id="victory" hidden><div class="card"><small>ONE REALITY · CONNECTION FOUND</small><h2>两界，同一现实。</h2><p>你在一个世界推动物体，<br>在另一个世界创造了道路。</p><p id="result"></p><button id="restart">重新探索 · R</button></div></div></main>
+<footer><span><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> 移动　<kbd>Space</kbd> 跳跃　<kbd>Tab</kbd> 切换　<kbd>R</kbd> 重置</span><span class="optional">靠近核心推动 · A 抵达出口即可通关</span></footer>
+<script>
+'use strict';
+(() => {
+  // Shared world coordinates. Each world uses its own local vertical coordinate.
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const ui = Object.fromEntries(['active','turns','linkPosition','help','helpButton','victory','result'].map(id => [id, document.getElementById(id)]));
+  const W = 2080, FLOOR = 300, VIEW_H = 760, DT = 1 / 120;
+  const SPEED = 220, PUSH_SPEED = 155, GRAVITY = 1450, JUMP = 535;
+  const RAIL_MIN = 550, RAIL_MAX = 1570, LINK = '#63e6c5';
+  const surface = [{x:0,y:FLOOR,w:800,h:100}, {x:1510,y:FLOOR,w:570,h:100}, {x:350,y:272,w:60,h:28}];
+  const inner = [{x:0,y:FLOOR,w:W,h:100}];
+  const exit = {x:1930,y:205,w:96,h:95};
+  const keys = new Set();
+  let players, core, platform, active, turns, won, elapsed, jumpBuffer;
+  let camera = 0, note = '', noteTime = 0, accumulator = 0, last = null;
+  let width = 1200, height = 760, zoom = 1, viewWidth = 1200, dpr = 1;
+
+  // Character and level state. Switching ownership never reconstructs a body.
+  function reset() {
+    players = [
+      {id:'A',x:180,y:258,w:28,h:42,vx:0,vy:0,grounded:true,coyote:.1,checkpoint:180},
+      {id:'B',x:480,y:258,w:28,h:42,vx:0,vy:0,grounded:true,coyote:.1,checkpoint:480}
+    ];
+    core = {x:630-22,y:256,w:44,h:44};
+    platform = {x:630-75,y:240,w:150,h:18};
+    active=0; turns=0; won=false; elapsed=0; jumpBuffer=0; camera=0;
+    note='Tab · 换一个立场，观察同一处空间。'; noteTime=6;
+    keys.clear(); accumulator=0; last=null;
+    ui.victory.hidden=true; ui.help.hidden=true; ui.helpButton.setAttribute('aria-expanded','false');
+    updateHUD();
+  }
+  const overlaps = (a,b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+  const verticalOverlap = (a,b) => a.y < b.y+b.h && a.y+a.h > b.y;
+  const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
+  function say(s) { note=s; noteTime=5; }
+  function switchCharacter() {
+    if (won) return;
+    active=1-active; turns++; jumpBuffer=0;
+    // No world tick: only contact with the core can move the linked platform.
+  }
+
+  // Continuous physics: active input, inactive inertia, gravity and collisions.
+  function prepareBody(p, index, dt) {
+    if (index===active) {
+      const direction=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
+      if (direction) p.vx=direction*SPEED;
+      else p.vx*=Math.exp(-(p.grounded?28:5)*dt);
+    } else if (p.grounded) p.vx*=Math.exp(-16*dt);
+    p.coyote=p.grounded?.1:Math.max(0,p.coyote-dt);
+    if (index===active && jumpBuffer>0 && p.coyote>0) {
+      p.vy=-JUMP; p.grounded=false; p.coyote=0; jumpBuffer=0;
+    }
+  }
+  function horizontal(p, blocks, dt) {
+    p.x+=p.vx*dt;
+    for (const b of blocks) if (overlaps(p,b)) {
+      if (p.vx>0) p.x=b.x-p.w;
+      else if (p.vx<0) p.x=b.x+b.w;
+      p.vx=0;
+    }
+    p.x=clamp(p.x,0,W-p.w);
+  }
+  function vertical(p, blocks, dt) {
+    p.vy=Math.min(900,p.vy+GRAVITY*dt); p.y+=p.vy*dt; p.grounded=false;
+    for (const b of blocks) if (overlaps(p,b)) {
+      if (p.vy>0) { p.y=b.y-p.h; p.grounded=true; }
+      else if (p.vy<0) p.y=b.y+b.h;
+      p.vy=0;
+    }
+  }
+  function moveInner(dt) {
+    const p=players[1], oldX=p.x;
+    horizontal(p,inner,dt);
+    if (overlaps(p,core)) {
+      // A finite rail prevents losing the puzzle object. Either side is pushable.
+      const direction=Math.sign(p.x-oldX);
+      if (direction!==0) {
+        const requested=direction>0 ? p.x+p.w-core.x : p.x-(core.x+core.w);
+        const push=clamp(requested,-PUSH_SPEED*dt,PUSH_SPEED*dt);
+        const previous=core.x;
+        core.x=clamp(core.x+push,RAIL_MIN-core.w/2,RAIL_MAX-core.w/2);
+        p.x=direction>0?core.x-p.w:core.x+core.w;
+        p.vx=(core.x-previous)/dt;
+      }
+    }
+    vertical(p,inner.concat(core),dt);
+  }
+
+  // Exact 1:1 horizontal correspondence, updated before surface-body physics.
+  function synchronizeLink() {
+    const p=players[0], oldX=platform.x;
+    const riding=p.grounded && Math.abs(p.y+p.h-platform.y)<.5 && p.x+p.w>oldX && p.x<oldX+platform.w;
+    platform.x=core.x+core.w/2-platform.w/2;
+    const dx=platform.x-oldX;
+    if (riding) p.x+=dx;
+    else if (dx!==0 && verticalOverlap(p,platform)) {
+      // A moving side face also displaces bodies, instead of tunneling through.
+      if (dx>0 && p.x>=oldX+platform.w-.01 && p.x<platform.x+platform.w) p.x=platform.x+platform.w;
+      if (dx<0 && p.x+p.w<=oldX+.01 && p.x+p.w>platform.x) p.x=platform.x-p.w;
+    }
+  }
+  function update(dt) {
+    if (won) return;
+    elapsed+=dt; noteTime=Math.max(0,noteTime-dt); jumpBuffer=Math.max(0,jumpBuffer-dt);
+    players.forEach((p,i)=>prepareBody(p,i,dt));
+    moveInner(dt); synchronizeLink();
+    const a=players[0];
+    horizontal(a,surface.concat(platform),dt); vertical(a,surface.concat(platform),dt);
+    if (a.grounded && a.x>460 && a.x<750) a.checkpoint=610;
+    if (a.grounded && a.x>1510 && a.y+a.h===FLOOR) a.checkpoint=1600;
+    if (a.y>450) {
+      a.x=a.checkpoint; a.y=200; a.vx=0; a.vy=0; a.grounded=false; a.coyote=0;
+      say('A 已回到安全地面。B 可跳过核心，从另一侧将平台推回。');
+    }
+    if (a.grounded && overlaps(a,exit)) {
+      won=true; keys.clear(); ui.victory.hidden=false;
+      ui.result.textContent=turns+' 次切换 · '+Math.floor(elapsed)+' 秒';
+    }
+    // One shared camera preserves alignment between worlds during every switch.
+    const target=clamp(players[active].x-viewWidth*.40,0,Math.max(0,W-viewWidth));
+    camera+=(target-camera)*(1-Math.exp(-7*dt));
+  }
+
+  function resize() {
+    const r=canvas.getBoundingClientRect(); width=Math.max(1,r.width); height=Math.max(1,r.height);
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
+    zoom=Math.min(width/1000,height/VIEW_H); viewWidth=width/zoom;
+    camera=clamp(camera,0,Math.max(0,W-viewWidth));
+  }
+  function rect(x,y,w,h,c) { ctx.fillStyle=c; ctx.fillRect(x,y,w,h); }
+  function text(s,x,y,c,size=14,align='left') { ctx.fillStyle=c; ctx.font=size+'px system-ui,sans-serif'; ctx.textAlign=align; ctx.fillText(s,x,y); }
+  function line(x,y,x2,y2,c,w=1) {ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();}
+  function diamond(x,y,r,c,fill=false) {ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();ctx.strokeStyle=c;ctx.lineWidth=2;if(fill){ctx.fillStyle=c;ctx.fill();}else ctx.stroke();}
+  function drawBody(p,i) {
+    const color=i===0?'#b35d2a':'#9e9bff';
+    if (i===active) {
+      ctx.strokeStyle=i===0?'#a34c21':'#c6c3ff';ctx.lineWidth=2;ctx.strokeRect(p.x-5,p.y-5,p.w+10,p.h+10);
+      const y=p.y-15+Math.sin(elapsed*4)*2;
+      ctx.beginPath();ctx.moveTo(p.x+7,y-7);ctx.lineTo(p.x+21,y-7);ctx.lineTo(p.x+14,y);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    }
+    rect(p.x,p.y,p.w,p.h,color);rect(p.x+5,p.y+10,5,5,'#f6f2e8');rect(p.x+18,p.y+10,5,5,'#f6f2e8');rect(p.x+6,p.y+30,16,4,i===0?'#74391f':'#49478b');
+    text(p.id,p.x+14,p.y-30,color,15,'center');
+  }
+  function drawWorld(index,offset) {
+    const isSurface=index===0;
+    ctx.save();ctx.beginPath();ctx.rect(0,offset,viewWidth,340);ctx.clip();ctx.translate(-camera,offset);
+    rect(camera,0,viewWidth,340,isSurface?'#eee2c8':'#131d36');
+    // Shared coordinate grid makes the 1:1 mapping visible without instructions.
+    for(let x=0;x<=W;x+=100){line(x,65,x,340,isSurface?'#dfd0b5':'#23304d');text(String(x),x+4,87,isSurface?'#aa9476':'#506586',9);}
+    if(isSurface){
+      ctx.fillStyle='#e1c99d';ctx.beginPath();ctx.arc(220,129,36,0,Math.PI*2);ctx.fill();
+      text('01 / 观察',470,123,'#8c714e',17);text('02 / 跨越',1015,123,'#8c714e',17);
+      rect(800,300,710,40,'#b9a98f');
+      for(let x=820;x<1500;x+=27)line(x,332,x+11,314,'#8b8072',2);
+      text('另一种存在，能否成为道路？',1155,198,'#8e795e',15,'center');
+    }else{
+      for(let i=0;i<18;i++) diamond(i*131+29,115+(i*47)%85,2,'#405479',true);
+    }
+    for(const t of isSurface?surface:inner){
+      rect(t.x,t.y,t.w,t.h,isSurface?'#b39c78':'#293853');rect(t.x,t.y,t.w,5,isSurface?'#816b4b':'#617391');
+      for(let x=t.x+18;x<t.x+t.w;x+=48)rect(x,t.y+18,20,3,isSurface?'#c4af8c':'#354963');
+    }
+    if(isSurface){
+      rect(platform.x,platform.y,platform.w,platform.h,'#226b65');rect(platform.x,platform.y,platform.w,4,LINK);
+      diamond(platform.x+platform.w/2,platform.y+10,6,LINK);
+      line(platform.x+10,platform.y+9,platform.x+50,platform.y+9,'#6bbbad');line(platform.x+100,platform.y+9,platform.x+140,platform.y+9,'#6bbbad');
+      rect(exit.x,exit.y,exit.w,exit.h,'#d1d8b5');line(exit.x,exit.y,exit.x+exit.w,exit.y,'#527b68',3);
+      line(exit.x,exit.y,exit.x,300,'#527b68',3);line(exit.x+exit.w,exit.y,exit.x+exit.w,300,'#527b68',3);
+      text('EXIT',exit.x+exit.w/2,247,'#426553',19,'center');text('A →',exit.x+exit.w/2,274,'#426553',13,'center');
+    }else{
+      line(RAIL_MIN,314,RAIL_MAX,314,'#355f66',3);
+      for(const x of [RAIL_MIN,RAIL_MAX]){line(x,304,x,324,LINK,2);text(x===RAIL_MIN?'轨道起点':'轨道终点',x,338,'#719b9f',10,'center');}
+      rect(core.x,core.y,core.w,core.h,'#235957');ctx.strokeStyle=LINK;ctx.lineWidth=2;ctx.strokeRect(core.x+2,core.y+2,core.w-4,core.h-4);
+      diamond(core.x+22,core.y+22,12,LINK);diamond(core.x+22,core.y+22,4,LINK,true);
+      text('LINKED CORE',core.x+22,core.y-24,'#90dcca',12,'center');text('← 推动 →',core.x+22,core.y-9,'#698d9c',10,'center');
+    }
+    drawBody(players[index],index);ctx.restore();
+    // Fixed labels do not scroll with the landscape.
+    rect(0,offset,viewWidth,53,isSurface?'#e8d9bdf2':'#131d36f2');
+    rect(18,offset+15,3,24,index===active?(isSurface?'#b35d2a':'#aaa4ff'):(isSurface?'#baa383':'#35445f'));
+    text(isSurface?'SURFACE / 表世界':'INNER / 里世界',31,offset+29,isSurface?'#705237':'#c1c5e8',16);
+    text(index===active?'● 正在控制 '+players[index].id:'○ 持续存在',viewWidth-22,offset+29,isSurface?'#8d6743':'#8c9bc1',12,'right');
+    const p=players[index],px=p.x-camera;
+    if(px<0||px>viewWidth-28) text(px<0?'◀ '+p.id:p.id+' ▶',px<0?18:viewWidth-18,offset+178,isSurface?'#9b4821':'#b7b1ff',17,px<0?'left':'right');
+  }
+  function render() {
+    ctx.setTransform(dpr,0,0,dpr,0,0);rect(0,0,width,height,'#101521');
+    ctx.save();ctx.translate(0,(height-VIEW_H*zoom)/2);ctx.scale(zoom,zoom);
+    drawWorld(0,0);drawWorld(1,380);
+    const linkX=core.x+core.w/2-camera;
+    if(linkX>0&&linkX<viewWidth){
+      ctx.setLineDash([3,7]);line(linkX,258,linkX,380+core.y,'#50b99d88',1.5);ctx.setLineDash([]);
+      diamond(linkX,360,8,LINK);text('x = '+Math.round(core.x+22),linkX+15,365,'#8cbcaf',11);
+    }
+    text('SAME SPACE',20,365,'#678494',10);
+    const status=noteTime>0?note:players[0].grounded&&Math.abs(players[0].y+42-platform.y)<1?'◇ 已搭载 A · 换一个世界，继续前进。':'◇ 核心与平台，共享同一个水平位置。';
+    text(status,viewWidth/2,746,'#a9c2c9',12,'center');
+    // Two-lane overview keeps both bodies and the shared object discoverable.
+    const mx=viewWidth-200,my=350,mw=170;
+    for(let i=0;i<2;i++){line(mx,my+i*14,mx+mw,my+i*14,'#324459',2);rect(mx+players[i].x/W*mw-2,my+i*14-3,5,6,i===0?'#ffc67f':'#b9b4ff');}
+    line(mx+(core.x+22)/W*mw,my-3,mx+(core.x+22)/W*mw,my+17,LINK,2);
+    ctx.restore();updateHUD();
+  }
+  function updateHUD() {
+    ui.active.textContent=active===0?'A · 表世界':'B · 里世界';ui.active.style.color=active===0?'#ffc67f':'#b9b4ff';
+    ui.turns.textContent=String(turns).padStart(3,'0');const x=Math.round(core.x+22);ui.linkPosition.textContent=x+' ↔ '+x;
+  }
+  function frame(time) {
+    if(last===null)last=time;
+    accumulator+=Math.min((time-last)/1000,.05);last=time;
+    while(accumulator>=DT){update(DT);accumulator-=DT;}
+    render();requestAnimationFrame(frame);
+  }
+  const controls=['KeyA','KeyD','ArrowLeft','ArrowRight','Space','Tab','KeyR'];
+  window.addEventListener('keydown',event=>{
+    if(controls.includes(event.code))event.preventDefault();
+    if(event.code==='KeyR'&&!event.repeat){reset();return;}
+    if(won)return;
+    if(event.code==='Tab'){if(!event.repeat)switchCharacter();return;}
+    if(event.code==='Space'&&!event.repeat)jumpBuffer=.14;
+    keys.add(event.code);
+  });
+  window.addEventListener('keyup',event=>keys.delete(event.code));
+  window.addEventListener('blur',()=>{keys.clear();jumpBuffer=0;});
+  document.addEventListener('visibilitychange',()=>{keys.clear();jumpBuffer=0;last=null;accumulator=0;});
+  window.addEventListener('resize',resize);
+  function toggleHelp(show){ui.help.hidden=!show;ui.helpButton.setAttribute('aria-expanded',String(show));}
+  ui.helpButton.addEventListener('click',()=>toggleHelp(ui.help.hidden));
+  document.getElementById('closeHelp').addEventListener('click',()=>toggleHelp(false));
+  document.getElementById('restart').addEventListener('click',reset);
+  reset();resize();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
