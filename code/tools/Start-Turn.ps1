@@ -1,0 +1,28 @@
+param([switch]$Verify)
+$ErrorActionPreference = 'Stop'
+$project = (Get-Item -LiteralPath (Join-Path $PSScriptRoot '..')).FullName
+Set-Location -LiteralPath $project
+$cache = Join-Path $project '.godot/launcher-path.txt'
+$engine = if (Test-Path -LiteralPath $cache) { [IO.File]::ReadAllText($cache).Trim() }
+if (!$engine -or !(Test-Path -LiteralPath $engine -PathType Leaf)) {
+    $command = Get-Command godot.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($command) {
+        $engine = $command.Source
+    } else {
+        Add-Type -AssemblyName System.Windows.Forms
+        $picker = New-Object System.Windows.Forms.OpenFileDialog
+        $picker.Title = 'TURN - Select your extracted Godot 4.6 executable (first launch)'
+        $picker.Filter = 'Godot engine|*godot*.exe|Executables|*.exe'
+        try {
+            if ($picker.ShowDialog() -ne 'OK') { exit 0 }
+            $engine = $picker.FileName
+        } finally { $picker.Dispose() }
+    }
+    [IO.Directory]::CreateDirectory((Split-Path $cache)) | Out-Null
+    [IO.File]::WriteAllText($cache, $engine)
+}
+if ($Verify) {
+    $process = Start-Process -FilePath $engine -WorkingDirectory $project -ArgumentList '--headless --fixed-fps 60 --script res://tests/playthrough.gd' -Wait -PassThru -WindowStyle Hidden
+    exit $process.ExitCode
+}
+Start-Process -FilePath $engine -WorkingDirectory $project -ArgumentList '--path .'

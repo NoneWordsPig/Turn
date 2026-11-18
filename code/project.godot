@@ -1,0 +1,24 @@
+config_version=5
+[application]
+config/name="TURN"
+run/main_scene="res://levels/Relay.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/stretch/mode="canvas_items"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.064, 0.093, 0.12, 1)
+[layer_names]
+2d_physics/layer_1="Surface"
+2d_physics/layer_2="Inner"
+2d_physics/layer_3="Player"
+[input]
+left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65),Object(InputEventKey,"physical_keycode":4194319)]}
+right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68),Object(InputEventKey,"physical_keycode":4194321)]}
+jump={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":32)]}
+turn={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194306)]}
+interact={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":69)]}
+reset={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":82)]}
+inspect_state={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":73)]}

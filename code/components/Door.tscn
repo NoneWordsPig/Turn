@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/linked_solid.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="Box"]
+size = Vector2(32, 128)
+
+[node name="Door" type="StaticBody2D" groups=["receivers"]]
+collision_mask = 0
+script = ExtResource("1")
+solid_when_powered = false
+
+[node name="Plate" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-16, -64, 16, -64, 16, 64, -16, 64)
+color = Color(0.25, 0.84, 0.70, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Box")
+
+[node name="Label" type="Label" parent="."]
+offset_left = -6.0
+offset_top = -26.0
+text = "A"
