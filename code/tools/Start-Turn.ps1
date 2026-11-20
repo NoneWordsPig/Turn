@@ -22,7 +22,10 @@ if (!$engine -or !(Test-Path -LiteralPath $engine -PathType Leaf)) {
     [IO.File]::WriteAllText($cache, $engine)
 }
 if ($Verify) {
-    $process = Start-Process -FilePath $engine -WorkingDirectory $project -ArgumentList '--headless --fixed-fps 60 --script res://tests/playthrough.gd' -Wait -PassThru -WindowStyle Hidden
-    exit $process.ExitCode
+    foreach ($test in 'validate_level', 'circuit_playthrough', 'room_devices', 'playthrough') {
+        $process = Start-Process -FilePath $engine -WorkingDirectory $project -ArgumentList "--headless --fixed-fps 60 --script res://tests/$test.gd" -Wait -PassThru -WindowStyle Hidden
+        if ($process.ExitCode -ne 0) { exit $process.ExitCode }
+    }
+    exit 0
 }
 Start-Process -FilePath $engine -WorkingDirectory $project -ArgumentList '--path .'

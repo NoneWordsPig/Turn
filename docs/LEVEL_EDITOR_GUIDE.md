@@ -6,11 +6,41 @@
 
 双击仓库中的 `code/Play TURN.cmd` 即可从第一关开始。启动器会查找 PATH 中的 godot.exe；首次找不到时，在弹窗中选已解压的 Godot 4.6.3 程序（.exe）。选择只记在本机的 `code/.godot/launcher-path.txt` 中。下次可直接双击；想更换引擎时删除这个记录文件。制作关卡按下面的方法进入编辑器。
 
-## 第一次打开
+## 第一次试玩四房间样板
+
+在 Godot 项目管理器点 **导入 / Import**，选 `code/project.godot`。按 **F5** 从中庭开始。A/D 或左右键移动，**Z 跳、C 水平冲刺、Tab 换人、E 或空格交互**。按 I 看当前房间、两人的位置和标记，R 重开当前房间，F4 从整关开头重来。按 F8 停止。
+
+先读中庭的记录，按住右键沿地面进入配重间。A 被门挡住时换成 B，从中庭同样向右走。B 把箱子留在踏板上，A 穿门取得印记。继续向右落入下层观察廊，向左越过尖刺，从西侧台阶跳出缺口，回到中庭。继续向左进入终端室，走到旗帜按 E。
+
+## 用图形界面做自己的房间
+
+1. 左下 **文件系统** 展开 `res://scenes/rooms/`，双击 `RoomTemplate.tscn`。选 **场景 → 场景另存为**，保存为 `Practice.tscn`。点场景树第一行，把 Inspector 的 **Title** 改为“练习间”。Ctrl+S 保存，按 **F6**：应该只打开这个房间。
+2. 在场景树展开 **Surface** 与 **Inner**。点世界节点右侧眼睛，让要画的一侧可见，另一侧隐藏。点这一侧的 **Terrain**，底部 TileMap 面板选方块，用画笔左键画，右键擦除。两个世界分别画地面。需要墙只挡 A 时，只在 Surface 的 Terrain 上叠方块。B 会看见浅色轮廓并能穿过该处。
+3. 展开 **Entries → Start**，用 W 移动其下 A、B 两个十字标记到各自世界的安全地板上方约 20 像素。这里决定开局或 R 重置的位置。走过邻房边界时角色沿原坐标继续运动。然后展开 **Respawn**，分别拖动 A、B，让它们在掉落或碰到尖刺后回到另一块安全地面。运行时看不到这些十字。演员实例在 Surface/A、Inner/B；它们的 Inspector 可调速度、跳跃、冲刺。
+4. 选 **Inner**，从文件系统拖 `scenes/devices/Lever.tscn` 到画布，确认场景树中它直接位于 Inner 下，改名 Handle。右侧 **Flag** 填 `practice_gate`，**Caption** 填“试拉手柄”。再选 **Surface**，拖 `components/Door.tscn`，改名 Gate，让门底贴地，把 **Channel** 填成同一个 `practice_gate`，保持 **Solid When Powered** 关闭。误放可在树中重新拖动父子关系，删除用 Delete。
+5. F6，先让 A 试着穿门。Tab 换 B，靠近手柄按 E，再换 A，门应可通过。按 I 确认标记变化，按 R 门应复原。点 **调试 → 可见碰撞形状 / Visible Collision Shapes** 后重新运行可看实体范围。画面中的表侧轮廓与碰撞显示是两回事。
+6. 想换成压板谜题：将 Inner 的手柄删去，拖入 **Plate** 和 **Crate**。Plate 的 **Flag** 填原来的标记，**Mode** 选持续，取消 **Accept Player**，**Item Type** 填 box。压板窄矩形覆盖地面上方，箱底贴地，左右留推动空间。用 B 推上去再退开，验证只有箱子留下时门才开。
+
+## 连接房间与创建新 Level
+
+试玩镜头时，先在中庭按住向右。接近边界时角色会走到画面右侧，跨过去后才会看到镜头滑入配重间。要调整滑屏快慢，在 Level 场景选根节点，修改 Inspector 中的 **Room Pan Seconds**。想改变房内画面范围，选 Room 调整 **Bounds**，再检查相邻开口是否仍然对齐。
+
+1. 分别另存一份地图 `res://resources/RelayCircuit.tres` 和启动场景 `res://scenes/levels/RelayCircuit.tscn`（在文件系统中复制并重命名也可）。双击新的启动场景，点根节点，把新地图从文件系统拖到 Inspector 的 **Map**。打开自己的 Room，在根节点 **Preview Map** 也拖入同一新地图。保存。
+2. 在新 Level 的场景树选根节点。移除**副本里的**原样板房间实例，再从文件系统将自己的两个 Room 拖到根节点下。保留原 Room 文件。新地图的 **Layout** 指回这个 Level，**First Room** 选择首房，普通连接的 **Routes** 留空。
+3. 例如两间房都从 RoomTemplate 复制，根节点的 **Bounds** 保持模板值（左端 0、宽 768）。在 Level 里将左房 **Position** 设为 (0,0)，右房设为 (768,0)。两房地面画在同一行，边缘留空。按 F6，持续向右，接缝处应直接走过去，再向左走回来。改变房间宽度时同步改 Bounds 和邻房 Position。
+4. 垂直连接同理：上房 Bounds 的底边贴下房顶边，在相同世界 X 坐标留出能容下角色的竖井，下面放安全落脚点。需要往返时放可跳回去的台阶。样板的下层观察廊同时接中庭和配重间，可直接参考。
+5. 需要钥匙才能通过时，在路上摆实体 Door，令 Channel 读取 Token 写入的 Level Wide 标记。只有设计明确说明的传送或跨 Level 才放 Portal，并在 Routes 填 Source Room、Exit Id、Target Room、Entry、条件与转场。
+6. 打开自己的 Level 启动场景按 F6，即可从新地图的首房玩完整路线。直接 F6 某个 Room 时，之前房间取得的标记为空；验证跨房门锁请从整个 Level 开始。菜单 **项目 → 将项目打包为 ZIP** 可分享可编辑工程，或在仓库根目录运行 `./code/tools/Export-Level.ps1 -Level scenes/levels/RelayCircuit.tscn -OutZip ./Circuit.zip`，收件人解压后导入 project.godot。
+
+更多组件的参数、可复用范围和自动检查命令见 [机关目录](MECHANISM_CATALOG.md) 与 [关卡生成规范](LEVEL_GENERATION_STANDARD.md)。
+
+## 旧版 Relay 单场景原型
+
+下面保留旧关的制作方式，适用于 `res://levels/` 下的 Relay 和 LevelTemplate。四房间样板使用上面的 Room 工作流。
 
 1. 在 Godot 项目管理器点 **导入 / Import**，选择 `code/project.godot`，导入并编辑。
 2. 在左下角 **文件系统 / FileSystem** 双击 `levels/Relay.tscn`。切到顶部 **2D**。左侧是节点树，中间是关卡，右侧 **Inspector / 检查器** 显示所选节点的参数。
-3. 按 **F6** 只玩当前打开的关卡，**F8** 停止，**F5** 从项目入口玩。浅色方块是当前角色，金色框是出口。A/D 或左右键移动，空格跳跃，Tab 在表世界 A 和里世界 B 之间换人，E 操作近处开关，I 检查，R 重置当前关。任一角色掉出关卡都会重置两人和机关。
+3. 按 **F6** 只玩当前打开的关卡，**F8** 停止。浅色方块是当前角色，金色框是出口。A/D 或左右键移动，Z 跳跃，C 冲刺，Tab 在表世界 A 和里世界 B 之间换人，E 操作近处开关，I 检查，R 重置当前关。旧关中任一角色掉出关卡都会重置两人和机关。
 4. 先试一次示例。先让 A 走到虚桥前停下。按 Tab，镜头转到里世界的 B。让 B 向右跳上小平台，靠近开关按 E。再按 Tab 回到等在桥头的 A，走过桥进入出口。
 
 ## 从模板画一关

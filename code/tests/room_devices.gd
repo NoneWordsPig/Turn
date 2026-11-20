@@ -1,0 +1,101 @@
+extends SceneTree
+
+const RECIPE = preload("res://scripts/rooms/recipe.gd")
+var errors := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, label: String) -> void:
+	if ok:
+		print("PASS ", label)
+	else:
+		errors += 1
+		push_error(label)
+
+func wait_ticks(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func add_device(room, side: String, kind: String, id: String, pos: Vector2):
+	var obj = load("res://scenes/devices/%s.tscn" % kind).instantiate()
+	obj.name = id
+	obj.position = pos
+	room.get_node(side).add_child(obj)
+	return obj
+
+func run() -> void:
+	var room = load("res://scenes/rooms/RoomTemplate.tscn").instantiate()
+	room.preview_map = room.preview_map.duplicate(true)
+	var recipe = RECIPE.new()
+	recipe.mode = 2
+	recipe.items = PackedStringArray(["alpha","beta"])
+	recipe.output = &"ordered"
+	recipe.wrong_order = 1
+	room.preview_map.recipes.append(recipe)
+	var mirror = add_device(room,"Surface","Optic","Mirror",Vector2(200,80))
+	mirror.kind = 1
+	mirror.slash = false
+	add_device(room,"Surface","Optic","Lamp",Vector2(100,80))
+	var sensor = add_device(room,"Surface","Optic","Sensor",Vector2(200,140))
+	sensor.kind = 3
+	sensor.flag = &"water"
+	var spikes = add_device(room,"Inner","Spikes","Fire",Vector2(200,260))
+	spikes.disabled_by = &"water"
+	var crate = add_device(room,"Inner","Crate","SharedBox",Vector2(420,270))
+	var rules = load("res://scenes/devices/Rules.tscn").instantiate()
+	rules.solid_in = 3
+	rules.usable_in = 2
+	rules.visible_in = 3
+	crate.add_child(rules)
+	var lift = add_device(room,"Inner","Lift","Spring",Vector2(650,277))
+	var logic = add_device(room,"Surface","Logic","Lock",Vector2.ZERO)
+	logic.inputs = PackedStringArray(["water","ordered"])
+	logic.output = &"open"
+	root.add_child(room)
+	current_scene = room
+	await wait_ticks(8)
+	check(room.flag_on(&"water") and spikes.get_node("Teeth").modulate.a < 0.2, "mirror lights sensor and disables opposite hazard")
+	mirror.use(room)
+	await wait_ticks(2)
+	check(not room.flag_on(&"water"), "turning mirror breaks beam")
+	mirror.kind = 2
+	mirror.use(room)
+	await wait_ticks(2)
+	check(room.get_node("Surface/Lamp").lines.size() >= 6, "prism branches into two rays")
+	room.write_flag(&"beta",true,true)
+	check(not room.flag_on(&"beta"), "sequence rejects wrong first item")
+	room.write_flag(&"alpha",true,true)
+	room.write_flag(&"beta",true,true)
+	await wait_ticks(2)
+	check(room.flag_on(&"open"), "ordered level flags and room AND output")
+	recipe.mode = 1
+	recipe.needed = 1
+	room.flags.erase(&"alpha")
+	await wait_ticks(2)
+	check(room.flag_on(&"ordered"), "count accepts one unique item")
+	recipe.mode = 0
+	await wait_ticks(2)
+	check(not room.flag_on(&"ordered"), "unordered set needs all items")
+	room.a.position = crate.position - Vector2(0,36)
+	room.b.position = crate.position - Vector2(36,0)
+	room.set_side(2)
+	await wait_ticks(6)
+	var start_x: float = room.a.position.x
+	Input.action_press("right")
+	await wait_ticks(24)
+	Input.action_release("right")
+	check(room.a.is_on_floor() and room.a.position.x > start_x + 20, "B pushes shared crate with A riding")
+	room.b.position = lift.position - Vector2(0,26)
+	room.b.reset_motion()
+	await wait_ticks(7)
+	check(room.b.velocity.y < -200, "spring lifts actor")
+	room.respawn(room.b)
+	check(crate.position == crate.origin and room.flag_on(&"beta"), "death selectively restores crate and keeps level flag")
+	var validator = load("res://tests/validate_level.gd").new()
+	var broken = room.preview_map.duplicate(true)
+	broken.first_room = "res://scenes/rooms/RoomTemplate.tscn"
+	validator.validate(broken)
+	check(str(validator.problems).contains("首房未拼入布局"), "validator rejects unplaced first room")
+	validator.free()
+	quit(1 if errors else 0)

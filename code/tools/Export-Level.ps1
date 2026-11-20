@@ -5,10 +5,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$levelsDir = Join-Path $project 'levels'
-$entry = (Get-Item -LiteralPath (Join-Path $levelsDir $Level)).FullName
-if (-not $entry.StartsWith($levelsDir + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -or
-    [IO.Path]::GetExtension($entry) -ne '.tscn') { throw 'Choose a .tscn inside levels/.' }
+$sceneFile = Join-Path $project $Level
+if (!(Test-Path -LiteralPath $sceneFile)) { $sceneFile = Join-Path (Join-Path $project 'levels') $Level }
+$entry = (Get-Item -LiteralPath $sceneFile).FullName
+if (-not $entry.StartsWith($project + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -or
+    [IO.Path]::GetExtension($entry) -ne '.tscn') { throw 'Choose a project .tscn file.' }
 $entryPath = 'res://' + $entry.Substring($project.Length + 1).Replace('\', '/')
 $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutZip)
 if ([IO.Path]::GetExtension($destination) -ne '.zip') { throw 'Choose a new .zip file.' }

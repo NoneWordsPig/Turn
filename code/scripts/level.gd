@@ -105,7 +105,7 @@ func update_hud() -> void:
 	if player.finished:
 		hint = "已完成 · R 再试一次"
 	var world_name := "B · Inner / 里世界" if inner else "A · Surface / 表世界"
-	hud.text = "%s    |    %s\n%s\nA D / ← → 移动    Space 跳跃    Tab 换人    R 重置    I 检查" % [level_title, world_name, hint]
+	hud.text = "%s    |    %s\n%s\nA D / ← → 移动    Z 跳跃    C 冲刺    Tab 换人    R 重置    I 检查" % [level_title, world_name, hint]
 	if inspecting:
 		var states := PackedStringArray()
 		for device in get_tree().get_nodes_in_group("receivers"):
