@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://components/Platform.tscn" id="step"]
 [ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
 [ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
@@ -9,43 +10,55 @@
 [node name="Terminal" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
-bounds = Rect2(0, -320, 576, 608)
+bounds = Rect2(0, 0, 768, 384)
 title = "终端室"
 [node name="Surface" type="Node2D" parent="."]
 [node name="Terrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")
 modulate = Color(1, 0.82, 0.6, 1)
-tile_map_data = PackedByteArray("AAAAAAgAAAAAAAAAAAABAAgAAAAAAAAAAAACAAgAAAAAAAAAAAADAAgAAAAAAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAGAAgAAAAAAAAAAAAHAAgAAAAAAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAAAAAAAAAAKAAgAAAAAAAAAAAALAAgAAAAAAAAAAAAMAAgAAAAAAAAAAAANAAgAAAAAAAAAAAAOAAgAAAAAAAAAAAAPAAgAAAAAAAAAAAAQAAgAAAAAAAAAAAARAAgAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAAAAUAAAAAAAAAAAABAAUAAAAAAAAAAAACAAUAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAAUAAAAAAAAAAAAGAAUAAAAAAAAAAAAHAAUAAAAAAAAAAAAIAAUAAAAAAAAAAAAJAAUAAAAAAAAAAAAKAAUAAAAAAAAAAAALAAUAAAAAAAAAAAAMAAUAAAAAAAAAAAANAAUAAAAAAAAAAAAOAAUAAAAAAAAAAAAPAAUAAAAAAAAAAAAQAAUAAAAAAAAAAAARAAUAAAAAAAAAAAASAAUAAAAAAAAAAAATAAUAAAAAAAAAAAAUAAUAAAAAAAAAAAAVAAUAAAAAAAAAAAAWAAUAAAAAAAAAAAAXAAUAAAAAAAAAAAA=")
+[node name="SurfaceUpperStep" parent="Surface" instance=ExtResource("step")]
+position = Vector2(240, 40)
+
+[node name="SurfaceStep" parent="Surface" instance=ExtResource("step")]
+position = Vector2(336, 104)
+
 [node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
-position = Vector2(463, 236)
+position = Vector2(448, 140)
 
 [node name="SealGate" parent="Surface" instance=ExtResource("Door")]
-position = Vector2(275, 192)
+position = Vector2(160, 96)
 channel = "seal"
 [node name="Finish" parent="Surface" instance=ExtResource("Goal")]
-position = Vector2(88, 254)
+position = Vector2(64, 158)
 caption = "结束本关"
 [node name="Inner" type="Node2D" parent="."]
 visible = false
 [node name="Terrain" type="TileMapLayer" parent="Inner"]
 tile_set = ExtResource("Inner")
 modulate = Color(0.6, 0.78, 1, 1)
-tile_map_data = PackedByteArray("AAAAAAgAAAAAAAAAAAABAAgAAAAAAAAAAAACAAgAAAAAAAAAAAADAAgAAAAAAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAGAAgAAAAAAAAAAAAHAAgAAAAAAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAAAAAAAAAAKAAgAAAAAAAAAAAALAAgAAAAAAAAAAAAMAAgAAAAAAAAAAAANAAgAAAAAAAAAAAAOAAgAAAAAAAAAAAAPAAgAAAAAAAAAAAAQAAgAAAAAAAAAAAARAAgAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAAAAUAAAAAAAAAAAABAAUAAAAAAAAAAAACAAUAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAAUAAAAAAAAAAAAGAAUAAAAAAAAAAAAHAAUAAAAAAAAAAAAIAAUAAAAAAAAAAAAJAAUAAAAAAAAAAAAKAAUAAAAAAAAAAAALAAUAAAAAAAAAAAAMAAUAAAAAAAAAAAANAAUAAAAAAAAAAAAOAAUAAAAAAAAAAAAPAAUAAAAAAAAAAAAQAAUAAAAAAAAAAAARAAUAAAAAAAAAAAASAAUAAAAAAAAAAAATAAUAAAAAAAAAAAAUAAUAAAAAAAAAAAAVAAUAAAAAAAAAAAAWAAUAAAAAAAAAAAAXAAUAAAAAAAAAAAA=")
+[node name="InnerUpperStep" parent="Inner" instance=ExtResource("step")]
+position = Vector2(240, 40)
+
+[node name="InnerStep" parent="Inner" instance=ExtResource("step")]
+position = Vector2(336, 104)
+
 [node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
-position = Vector2(520, 236)
+position = Vector2(496, 140)
 collision_mask = 2
 modulate = Color(0.60,0.81,1,1)
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]
 [node name="A" type="Marker2D" parent="Entries/Start"]
-position = Vector2(463, 236)
+position = Vector2(448, 140)
 [node name="B" type="Marker2D" parent="Entries/Start"]
-position = Vector2(520, 236)
+position = Vector2(496, 140)
 [node name="Respawn" type="Node2D" parent="."]
 [node name="A" type="Marker2D" parent="Respawn"]
-position = Vector2(484, 236)
+position = Vector2(448, 140)
 [node name="B" type="Marker2D" parent="Respawn"]
-position = Vector2(548, 236)
+position = Vector2(496, 140)
 [node name="HUD" type="CanvasLayer" parent="."]
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 18.0

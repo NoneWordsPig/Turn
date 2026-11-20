@@ -9,10 +9,10 @@
 script = ExtResource("s")
 map = ExtResource("map")
 [node name="Terminal" parent="." instance=ExtResource("Terminal")]
-position = Vector2(-576, 64)
+position = Vector2(0, 384)
 [node name="Atrium" parent="." instance=ExtResource("Atrium")]
-position = Vector2(0, 32)
+position = Vector2(0, 0)
 [node name="Counterweight" parent="." instance=ExtResource("Counterweight")]
-position = Vector2(1024, 0)
+position = Vector2(768, 0)
 [node name="Gallery" parent="." instance=ExtResource("Gallery")]
-position = Vector2(256, 96)
+position = Vector2(768, 384)

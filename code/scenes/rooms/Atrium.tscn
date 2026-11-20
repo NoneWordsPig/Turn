@@ -8,18 +8,18 @@
 [node name="Atrium" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
-bounds = Rect2(0, -288, 1024, 608)
+bounds = Rect2(0, 0, 768, 384)
 title = "中庭"
 [node name="Surface" type="Node2D" parent="."]
 [node name="Terrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")
 modulate = Color(1, 0.82, 0.6, 1)
-tile_map_data = PackedByteArray("AAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAkAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAAkAAAAAAAAAAAAJAAkAAAAAAAAAAAAKAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAQAAkAAAAAAAAAAAARAAkAAAAAAAAAAAASAAkAAAAAAAAAAAATAAkAAAAAAAAAAAAUAAkAAAAAAAAAAAAVAAkAAAAAAAAAAAAWAAkAAAAAAAAAAAAXAAkAAAAAAAAAAAAYAAkAAAAAAAAAAAAZAAkAAAAAAAAAAAAaAAkAAAAAAAAAAAAbAAkAAAAAAAAAAAAcAAkAAAAAAAAAAAAdAAkAAAAAAAAAAAAeAAkAAAAAAAAAAAAfAAkAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAATAAsAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
 [node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
-position = Vector2(540, 268)
+position = Vector2(416, 332)
 
 [node name="Notes" parent="Surface" instance=ExtResource("Record")]
-position = Vector2(635, 286)
+position = Vector2(528, 350)
 caption = "双侧观测记录"
 body = "记录 01\n同一道门，里侧只剩轮廓。压下铜色踏板时，另一侧门上的指示会改变。"
 [node name="Inner" type="Node2D" parent="."]
@@ -27,32 +27,32 @@ visible = false
 [node name="Terrain" type="TileMapLayer" parent="Inner"]
 tile_set = ExtResource("Inner")
 modulate = Color(0.6, 0.78, 1, 1)
-tile_map_data = PackedByteArray("AAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAkAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAAkAAAAAAAAAAAAJAAkAAAAAAAAAAAAKAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAQAAkAAAAAAAAAAAARAAkAAAAAAAAAAAASAAkAAAAAAAAAAAATAAkAAAAAAAAAAAAUAAkAAAAAAAAAAAAVAAkAAAAAAAAAAAAWAAkAAAAAAAAAAAAXAAkAAAAAAAAAAAAYAAkAAAAAAAAAAAAZAAkAAAAAAAAAAAAaAAkAAAAAAAAAAAAbAAkAAAAAAAAAAAAcAAkAAAAAAAAAAAAdAAkAAAAAAAAAAAAeAAkAAAAAAAAAAAAfAAkAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAATAAsAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
 [node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
-position = Vector2(590, 268)
+position = Vector2(464, 332)
 collision_mask = 2
 modulate = Color(0.60,0.81,1,1)
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]
 [node name="A" type="Marker2D" parent="Entries/Start"]
-position = Vector2(540, 268)
+position = Vector2(416, 332)
 [node name="B" type="Marker2D" parent="Entries/Start"]
-position = Vector2(590, 268)
+position = Vector2(464, 332)
 [node name="FromWest" type="Node2D" parent="Entries"]
 [node name="A" type="Marker2D" parent="Entries/FromWest"]
-position = Vector2(320, 268)
+position = Vector2(128, 332)
 [node name="B" type="Marker2D" parent="Entries/FromWest"]
-position = Vector2(300, 268)
+position = Vector2(160, 332)
 [node name="FromEast" type="Node2D" parent="Entries"]
 [node name="A" type="Marker2D" parent="Entries/FromEast"]
-position = Vector2(660, 268)
+position = Vector2(640, 332)
 [node name="B" type="Marker2D" parent="Entries/FromEast"]
-position = Vector2(695, 268)
+position = Vector2(672, 332)
 [node name="Respawn" type="Node2D" parent="."]
 [node name="A" type="Marker2D" parent="Respawn"]
-position = Vector2(124, 268)
+position = Vector2(416, 332)
 [node name="B" type="Marker2D" parent="Respawn"]
-position = Vector2(188, 268)
+position = Vector2(464, 332)
 [node name="HUD" type="CanvasLayer" parent="."]
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 18.0

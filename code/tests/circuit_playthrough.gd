@@ -1,6 +1,7 @@
 extends SceneTree
 
 var errors := 0
+var constant_zoom := true
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -8,6 +9,9 @@ func _initialize() -> void:
 func ticks(n: int) -> void:
 	for i in n:
 		await physics_frame
+		var cam := root.get_camera_2d()
+		if cam and cam.is_current():
+			constant_zoom = constant_zoom and cam.zoom.is_equal_approx(Vector2.ONE)
 
 func tap(action: String) -> void:
 	Input.action_press(action)
@@ -41,15 +45,15 @@ func run() -> void:
 	var a = level.a
 	var b = level.b
 	check(get_nodes_in_group("room_actors").size() == 2, "only two live actors")
-	await walk(635)
+	await walk(528)
 	await tap("interact")
 	check(level.active.get_node("HUD/Reader").visible, "interact still opens note")
 	await tap("interact")
-	await walk(1010)
+	await walk(754)
 	var cam: Camera2D = root.get_camera_2d()
-	var half_width := root.get_visible_rect().size.x / (2.0 * cam.zoom.x)
+	var half_width: float = level.active.bounds.size.x * 0.5
 	var edge_center := cam.get_screen_center_position().x
-	check(cam == level.view and absf(edge_center + half_width - 1024.0) < 1 and a.global_position.x - edge_center > half_width * 0.85, "camera holds inside atrium while A reaches screen edge")
+	check(cam == level.view and absf(edge_center + half_width - 768.0) < 1 and a.global_position.x - edge_center > half_width * 0.85, "camera holds inside atrium while A reaches screen edge")
 	var b_start: Vector2 = b.global_position
 	Input.action_press("right")
 	var continuous := true
@@ -63,51 +67,67 @@ func run() -> void:
 		var center := cam.get_screen_center_position().x
 		if level.active.name == &"Atrium":
 			old_view_held = old_view_held and absf(center - edge_center) < 1
-		elif center > edge_center + 10 and center < 1024 + half_width - 10:
+		elif center > edge_center + 10 and center < 768 + half_width - 10:
 			saw_slide = true
 	Input.action_release("right")
 	check(continuous and level.active.name == &"Counterweight", "held movement crosses seam without teleport or pause")
 	check(old_view_held and saw_slide, "neighbour revealed by camera pan only after crossing")
-	await walk(995)
+	await walk(739)
 	check(level.active.name == &"Atrium", "walk back across same seam")
 	await ticks(20)
 	check(absf(cam.get_screen_center_position().x - edge_center) < 1, "reverse pan settles back inside atrium")
-	await walk(1540)
+	await walk(1070)
 	check(b.global_position == b_start and level.residents[b].name == &"Atrium", "B stays in original room")
-	await walk(1566)
-	check(a.global_position.x < 1567, "surface gate blocks A")
+	await walk(1110)
+	check(a.global_position.x < 1110, "surface gate blocks A")
 	await tap("turn")
 	check(level.active.name == &"Atrium" and level.active.b.controlled, "control and camera return to B")
-	await walk(1455)
+	await walk(1024)
 	check(level.active.name == &"Counterweight" and level.active.flag_on(&"weight"), "B walks across and pushes box onto plate")
-	await walk(1360)
+	await walk(975)
 	await tap("turn")
-	await walk(1729)
+	await walk(1216)
 	await tap("interact")
 	check(level.active.flag_on(&"seal"), "A takes seal beyond gate")
-	await walk(2000)
+	await walk(1424)
 	await ticks(44)
 	check(level.active.name == &"Gallery" and a.is_on_floor(), "drop through lower shared edge")
-	var half_height := root.get_visible_rect().size.y / (2.0 * cam.zoom.y)
-	check(cam.get_screen_center_position().y - half_height >= 351.9, "camera settles inside shallow lower room")
+	check(absf(cam.get_screen_center_position().y - 576) < 1 and level.view.visible_bounds.size.y == 384, "shallow room vertically centered and masked at native scale")
 	check(level.get_node("Counterweight").flag_on(&"weight"), "vacated room keeps box on plate")
+	await walk(1220)
+	Input.action_press("left")
+	await tap("jump")
+	await ticks(31)
+	Input.action_release("left")
+	await ticks(18)
+	check(a.global_position.x < 1120 and a.global_position.x > 1040 and a.is_on_floor(), "cross gallery spikes on foot")
 	await tap("reset")
 	await ticks(8)
 	check(level.active.name == &"Gallery" and level.active.flag_on(&"seal") and level.residents[b].name == &"Counterweight", "R resets only occupied room")
 	# Approach left shaft from below, jump onto the step, then out onto the upper floor.
-	await walk(443)
+	await walk(724)
+	check(level.active.name == &"Terminal", "lower rooms share a walkable seam")
+	await walk(410)
 	await tap("jump")
 	await ticks(9)
-	await walk(399)
+	await walk(336)
 	await ticks(42)
-	check(a.global_position.y < 380, "lower shaft step reachable")
+	check(a.global_position.y < 470, "lower shaft step reachable")
 	await tap("jump")
 	await ticks(8)
-	await walk(352)
+	await walk(276)
+	await ticks(42)
+	await tap("jump")
+	await ticks(8)
+	await walk(224)
 	await ticks(45)
 	check(level.active.name == &"Atrium" and a.is_on_floor(), "climb back into upper room")
-	await walk(-470)
-	check(level.active.name == &"Terminal", "left edge leads directly to terminal")
+	await walk(368)
+	await ticks(45)
+	await walk(64)
+	check(level.active.name == &"Terminal", "west shaft returns to terminal")
+	check(absf(cam.get_screen_center_position().x - 384) < 1 and level.view.visible_bounds.size.x == 768, "narrow room horizontally centered and masked at native scale")
+	check(constant_zoom, "fixed 1x zoom on every sampled frame including room pans")
 	await tap("interact")
 	check(level.completed, "finish connected circuit")
 	await tap("reset_level")

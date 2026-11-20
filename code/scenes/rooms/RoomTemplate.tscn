@@ -7,6 +7,7 @@
 [node name="RoomTemplate" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 768, 384)
 title = "房间模板"
 [node name="Surface" type="Node2D" parent="."]
 [node name="Terrain" type="TileMapLayer" parent="Surface"]
