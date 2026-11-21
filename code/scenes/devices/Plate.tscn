@@ -1,0 +1,17 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/rooms/plate.gd" id="s"]
+[sub_resource type="RectangleShape2D" id="box"]
+size = Vector2(56,20)
+[node name="Device" type="Area2D" groups=["plates"]]
+script = ExtResource("s")
+collision_layer = 0
+collision_mask = 7
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("box")
+[node name="Pad" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-27,4,27,4,27,9,-27,9)
+color = Color(0.91,0.59,0.22, 1)
+[node name="Label" type="Label" parent="."]
+offset_left = -8.0
+offset_top = -23.0
+text = "◇"

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/rooms/station.gd" id="s"]
+[node name="Device" type="Node2D" groups=["stations"]]
+script = ExtResource("s")
+kind = 1
+caption = "拉杆"
+[node name="Mark" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-13,0,-13,-7,-2,-7,8,-25,12,-23,4,-7,13,-7,13,0)
+color = Color(0.8,0.65,0.36, 1)
+[node name="Label" type="Label" parent="."]
+offset_left = -20.0
+offset_top = -80.0
+text = "拉杆"

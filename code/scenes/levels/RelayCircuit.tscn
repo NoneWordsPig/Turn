@@ -1,0 +1,18 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/rooms/level_start.gd" id="s"]
+[ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/Terminal.tscn" id="Terminal"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/Atrium.tscn" id="Atrium"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/Counterweight.tscn" id="Counterweight"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/Gallery.tscn" id="Gallery"]
+[node name="RelayCircuit" type="Node2D"]
+script = ExtResource("s")
+map = ExtResource("map")
+[node name="Terminal" parent="." instance=ExtResource("Terminal")]
+position = Vector2(0, 384)
+[node name="Atrium" parent="." instance=ExtResource("Atrium")]
+position = Vector2(0, 0)
+[node name="Counterweight" parent="." instance=ExtResource("Counterweight")]
+position = Vector2(768, 0)
+[node name="Gallery" parent="." instance=ExtResource("Gallery")]
+position = Vector2(768, 384)

@@ -1,0 +1,299 @@
+extends Node2D
+
+const LevelMap = preload("res://scripts/rooms/level_map.gd")
+@export var preview_map: LevelMap
+## 本地坐标中的房间矩形；在 Level 画布中与相邻 Room 共边。
+@export var bounds := Rect2(0,-256,768,640)
+var host
+var solo_view
+var initial_slash := {}
+@export var title := "房间"
+@export var fall_limit := 600.0
+@export_range(0.0, 1.0) var ghost_alpha := 0.30
+
+@onready var a = $Surface/A
+@onready var b = $Inner/B
+@onready var status: Label = $HUD/Status
+var player
+var side := 1
+var flags: Dictionary
+var local := {}
+var run: Dictionary
+var busy := false
+var finished := false
+var inspecting := false
+var notice := ""
+var notice_time := 0.0
+var devices: Array[Node] = []
+var original_colors := {}
+
+func _ready() -> void:
+	run = get_tree().get_meta("turn_run", {"map": preview_map, "flags": {}, "entry": &"Start"})
+	get_tree().set_meta("turn_run", run)
+	flags = run.flags
+	for world in [$Surface, $Inner]:
+		for obj in world.get_children():
+			devices.append(obj)
+			if obj.is_in_group("optics"):
+				initial_slash[obj] = obj.slash
+			original_colors[obj] = obj.modulate
+			var mask := rule(obj, "solid_in", world_of(obj))
+			if obj.is_in_group("room_actors"):
+				obj.collision_mask = world_of(obj)
+			elif obj is PhysicsBody2D:
+				obj.collision_layer = mask
+				if obj.is_in_group("crates"):
+					obj.collision_mask = world_of(obj)
+			elif obj is TileMapLayer and obj.has_node("Rules"):
+				obj.tile_set = obj.tile_set.duplicate()
+				obj.tile_set.set_physics_layer_collision_layer(0, mask)
+	var point = $Entries.get_node_or_null(str(run.entry))
+	if not point:
+		push_error("入口不存在：" + str(run.entry))
+		point = $Entries/Start
+	for actor in [a, b]:
+		actor.global_position = point.get_node(str(actor.name)).global_position
+	if not get_parent().has_method("select_side"):
+		solo_view = preload("res://scripts/rooms/room_camera.gd").new()
+		add_child(solo_view)
+	set_side(run.get("side", 1))
+	if run.get("fade", false):
+		busy = true
+		freeze(true)
+		await fade(1, 0)
+		busy = false
+		freeze(false)
+	run.fade = false
+
+func world_of(obj: Node) -> int:
+	return 2 if obj == b or $Inner.is_ancestor_of(obj) else 1
+
+func rule(obj: Node, property: String, fallback: int) -> int:
+	var rules := obj.get_node_or_null("Rules")
+	return int(rules.get(property)) if rules else fallback
+
+func accepts(obj: Node, which: int) -> bool:
+	return bool(rule(obj, "usable_in", world_of(obj)) & which)
+
+func set_side(which: int) -> void:
+	side = which
+	player = a if side == 1 else b
+	a.controlled = side == 1
+	b.controlled = side == 2
+	$Surface.show()
+	$Inner.show()
+	for obj in devices:
+		var home := world_of(obj)
+		obj.visible = bool(rule(obj, "visible_in", 3 if home == 1 else 2) & side)
+		obj.modulate = original_colors[obj]
+		if home != side:
+			obj.modulate.a *= ghost_alpha
+			obj.z_index = -2
+		else:
+			obj.z_index = 0
+	if solo_view:
+		solo_view.frame(self, player)
+	# Draw actors on top of floor fixtures.
+	player.z_index = 2
+
+func freeze(value: bool) -> void:
+	for actor in [a, b]:
+		actor.finished = value
+
+func flag_on(key: StringName) -> bool:
+	return bool(local.get(key, flags.get(key, false)))
+
+func write_flag(key: StringName, value: bool, level_wide: bool) -> void:
+	if key == &"":
+		return
+	if level_wide:
+		if value and run.map:
+			for recipe in run.map.recipes:
+				if not recipe.allows(flags, key):
+					tell("顺序不符")
+					return
+		flags[key] = value
+	else:
+		local[key] = value
+
+func tell(text: String) -> void:
+	notice = text
+	notice_time = 2
+
+func nearest():
+	var best
+	var distance := INF
+	for obj in devices:
+		if obj.has_method("use") and accepts(obj, side):
+			if obj.has_method("can_use") and not obj.can_use():
+				continue
+			var d: float = obj.global_position.distance_to(player.global_position)
+			if d <= obj.reach and d < distance:
+				distance = d
+				best = obj
+	return best
+
+func read_note(heading: String, body: String, pause_player: bool) -> void:
+	$HUD/Reader/Text.text = heading + "\n\n" + body + "\n\n[E / 空格] 收起"
+	$HUD/Reader.show()
+	freeze(pause_player)
+
+func fade(from: float, to: float) -> void:
+	$HUD/Curtain.color.a = from
+	var tween := create_tween()
+	tween.tween_property($HUD/Curtain, "color:a", to, 0.16)
+	await tween.finished
+
+func travel(exit_id: StringName) -> void:
+	var edge = run.map.route_for(scene_file_path, exit_id) if run.map else null
+	if not edge:
+		tell("出口未连接")
+		return
+	if edge.required_flag and not flag_on(edge.required_flag):
+		tell("通路未开启 · " + str(edge.required_flag))
+		return
+	if host and not edge.next_level:
+		host.special_travel(edge)
+	else:
+		change_room(edge.target_room, edge.entry, edge.transition == 1)
+
+func change_room(path: String, entry: StringName, fading: bool) -> void:
+	if busy:
+		return
+	busy = true
+	freeze(true)
+	if fading:
+		await fade(0, 1)
+	run.entry = entry
+	run.side = side
+	run.fade = fading
+	if get_tree().change_scene_to_file(path) != OK:
+		$HUD/Curtain.color.a = 0
+		busy = false
+		freeze(false)
+		tell("无法打开目标房间")
+
+func complete() -> void:
+	finished = true
+	freeze(true)
+
+func reset_local() -> void:
+	local.clear()
+	notice_time = 0
+	finished = false
+	freeze(false)
+	$HUD/Reader.hide()
+	for actor in [a,b]:
+		if host.residents[actor] == self:
+			actor.global_position = $Entries/Start.get_node(str(actor.name)).global_position
+			actor.reset_motion()
+	for obj in devices:
+		if obj.has_method("restore"):
+			obj.restore()
+		if obj.is_in_group("plates"):
+			obj.pressed = false
+		if obj.is_in_group("hazards"):
+			obj.elapsed = 0
+		if initial_slash.has(obj):
+			obj.slash = initial_slash[obj]
+
+func respawn(actor) -> void:
+	actor.global_position = $Respawn.get_node(str(actor.name)).global_position
+	actor.reset_motion()
+	for obj in devices:
+		if obj.get("reset_on_death") == true:
+			if obj.has_method("restore"):
+				obj.restore()
+			elif obj.get("flag") != null:
+				local.erase(obj.flag)
+				flags.erase(obj.flag)
+	if host and host.active == self and actor == player:
+		host.view.frame(self, player)
+	elif solo_view and actor == player:
+		solo_view.frame(self, player)
+	tell("%s 已在本房间重生" % actor.name)
+
+func update_devices() -> void:
+	if run.map:
+		for recipe in run.map.recipes:
+			flags[recipe.output] = recipe.target() > 0 and recipe.count(flags) >= recipe.target()
+	for obj in devices:
+		if obj.has_method("shine"):
+			obj.shine(self)
+	for obj in devices:
+		if obj.has_method("sample"):
+			obj.sample(self)
+	for obj in devices:
+		if obj.has_method("evaluate"):
+			obj.evaluate(self)
+	for obj in devices:
+		if obj.is_in_group("receivers"):
+			var powered := flag_on(obj.channel)
+			if powered == obj.solid_when_powered and obj.get_node("CollisionShape2D").disabled:
+				var shape = obj.get_node("CollisionShape2D")
+				var query := PhysicsShapeQueryParameters2D.new()
+				query.transform = shape.global_transform
+				query.shape = shape.shape
+				query.collision_mask = 4
+				var blocked := false
+				for hit in get_world_2d().direct_space_state.intersect_shape(query):
+					if obj.collision_layer & world_of(hit.collider):
+						blocked = true
+				if blocked:
+					continue
+			obj.refresh(powered)
+		elif obj.is_in_group("hazards"):
+			var disabled := flag_on(obj.disabled_by)
+			obj.get_node("Teeth").modulate.a = 0.18 if disabled else 1.0
+			if disabled:
+				continue
+			for actor in obj.get_overlapping_bodies():
+				if actor.is_in_group("room_actors") and accepts(obj, world_of(actor)):
+					respawn(actor)
+
+func _physics_process(delta: float) -> void:
+	if busy:
+		return
+	if Input.is_action_just_pressed("reset_level") and run.map:
+		flags.clear()
+		side = 1
+		change_room(run.map.layout if run.map.layout else run.map.first_room, &"Start", false)
+		return
+	if Input.is_action_just_pressed("reset"):
+		change_room(scene_file_path, &"Start", false)
+		return
+	if finished:
+		status.text = title + "  ·  样板关完成！  F4 重新开始"
+		return
+	if $HUD/Reader.visible:
+		for actor in [a, b]:
+			if not host and actor.position.y > fall_limit:
+				respawn(actor)
+		update_devices()
+		if Input.is_action_just_pressed("interact"):
+			$HUD/Reader.hide()
+			freeze(false)
+		return
+	if not host and Input.is_action_just_pressed("turn"):
+		set_side(3 - side)
+	if Input.is_action_just_pressed("inspect_state"):
+		inspecting = not inspecting
+	for actor in [a, b]:
+		if not host and actor.position.y > fall_limit:
+			respawn(actor)
+	update_devices()
+	var target = nearest()
+	if target and Input.is_action_just_pressed("interact"):
+		target.use(self)
+		if busy:
+			return
+	notice_time -= delta
+	var hint := "[E] " + str(target.caption) if target else "A/D 移动   Z 跳   C 冲刺   Tab 换人"
+	if notice_time > 0:
+		hint = notice
+	status.text = "%s   |   %s\n%s" % [title, "A · 表世界" if side == 1 else "B · 里世界", hint]
+	if inspecting:
+		status.text += "\n%s  A%s  B%s\n房间 %s   关卡 %s" % [scene_file_path.get_file(), Vector2i(a.position), Vector2i(b.position), local, flags]
+		for obj in devices:
+			if obj.is_in_group("receivers"):
+				status.text += "\n%s [%s] %s" % [obj.name, obj.channel, "可穿过" if obj.get_node("CollisionShape2D").disabled else "实体"]

@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="lv"]
+
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="Player"]
+
+[ext_resource type="PackedScene" path="res://components/Exit.tscn" id="Exit"]
+
+[ext_resource type="PackedScene" path="res://components/Platform.tscn" id="Platform"]
+
+[ext_resource type="PackedScene" path="res://components/Switch.tscn" id="Switch"]
+
+[ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="Bridge"]
+
+[node name="Relay" type="Node2D"]
+script = ExtResource("lv")
+level_title = "同位开关"
+
+[node name="Surface" type="Node2D" parent="."]
+visible = true
+
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+modulate = Color(0.96, 0.76, 0.46, 1)
+tile_map_data = PackedByteArray("AAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAkAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAAkAAAAAAAAAAAAJAAkAAAAAAAAAAAAKAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAkAAAAAAAAAAAAOAAkAAAAAAAAAAAAPAAkAAAAAAAAAAAAQAAkAAAAAAAAAAAARAAkAAAAAAAAAAAASAAkAAAAAAAAAAAATAAkAAAAAAAAAAAAUAAkAAAAAAAAAAAAfAAkAAAAAAAAAAAAgAAkAAAAAAAAAAAAhAAkAAAAAAAAAAAAiAAkAAAAAAAAAAAAjAAkAAAAAAAAAAAAkAAkAAAAAAAAAAAAlAAkAAAAAAAAAAAAmAAkAAAAAAAAAAAAnAAkAAAAAAAAAAAAoAAkAAAAAAAAAAAApAAkAAAAAAAAAAAAqAAkAAAAAAAAAAAArAAkAAAAAAAAAAAAsAAkAAAAAAAAAAAAtAAkAAAAAAAAAAAAuAAkAAAAAAAAAAAAvAAkAAAAAAAAAAAAwAAkAAAAAAAAAAAAxAAkAAAAAAAAAAAA=")
+tile_set = ExtResource("Surface")
+
+[node name="Exit" parent="Surface" instance=ExtResource("Exit")]
+position = Vector2(1480, 250)
+next_level = "res://levels/LevelTemplate.tscn"
+
+[node name="Bridge" parent="Surface" instance=ExtResource("Bridge")]
+position = Vector2(832, 296)
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+modulate = Color(0.54, 0.72, 1, 1)
+tile_map_data = PackedByteArray("AAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAkAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAAkAAAAAAAAAAAAJAAkAAAAAAAAAAAAKAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAkAAAAAAAAAAAAOAAkAAAAAAAAAAAAPAAkAAAAAAAAAAAAQAAkAAAAAAAAAAAARAAkAAAAAAAAAAAASAAkAAAAAAAAAAAATAAkAAAAAAAAAAAAUAAkAAAAAAAAAAAAfAAkAAAAAAAAAAAAgAAkAAAAAAAAAAAAhAAkAAAAAAAAAAAAiAAkAAAAAAAAAAAAjAAkAAAAAAAAAAAAkAAkAAAAAAAAAAAAlAAkAAAAAAAAAAAAmAAkAAAAAAAAAAAAnAAkAAAAAAAAAAAAoAAkAAAAAAAAAAAApAAkAAAAAAAAAAAAqAAkAAAAAAAAAAAArAAkAAAAAAAAAAAAsAAkAAAAAAAAAAAAtAAkAAAAAAAAAAAAuAAkAAAAAAAAAAAAvAAkAAAAAAAAAAAAwAAkAAAAAAAAAAAAxAAkAAAAAAAAAAAAJAAgAAAAAAAAAAAAKAAgAAAAAAAAAAAALAAgAAAAAAAAAAAA=")
+tile_set = ExtResource("Inner")
+
+[node name="Switch" parent="Inner" instance=ExtResource("Switch")]
+position = Vector2(530, 240)
+
+[node name="Platform" parent="Inner" instance=ExtResource("Platform")]
+position = Vector2(530, 254)
+
+[node name="B" parent="Inner" instance=ExtResource("Player")]
+position = Vector2(450, 265)
+collision_mask = 2
+modulate = Color(0.64, 0.84, 1, 1)
+
+[node name="A" parent="Surface" instance=ExtResource("Player")]
+position = Vector2(92, 265)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+offset_left = 14.0
+offset_top = 12.0
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="HUD/Panel"]
+text = "TURN"
