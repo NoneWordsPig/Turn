@@ -1,58 +1,96 @@
 extends CharacterBody2D
 
+const DashCamera = preload("res://scripts/dash_camera.gd")
+
+@export_group("Run")
 @export_range(60, 600) var run_speed := 238.0
+## 从静止到全速的时间（秒）。地面松键和反向会更快地减速。
+@export_range(0.02, 0.25, 0.01) var run_up_time := 0.08
+## 空中水平加速度相对地面的比例。
+@export_range(0.1, 1.0, 0.05) var air_control := 0.7
+@export_group("Jump")
 @export_range(100, 750) var jump_speed := 465.0
 @export_range(400, 2000) var gravity := 1250.0
-var controlled := false
-var finished := false
-var can_jump := false
+## 提前松开跳跃键时，保留的最大上升速度占起跳速度的比例。
+@export_range(0.2, 1.0, 0.05) var jump_release_ratio := 0.50
+@export_range(0.0, 0.2, 0.01) var coyote_time := 0.08
+@export_range(0.0, 0.2, 0.01) var jump_buffer_time := 0.10
+@export_group("Dash")
 @export_range(300, 1000) var dash_speed := 530.0
 @export_range(0.05, 0.35) var dash_duration := 0.15
-## 蓄力先向背后挪动这段距离；碰墙会提前停下。
-@export_range(0, 8) var anticipation_distance := 4.0
-const ANTICIPATION_TIME := 0.04
-var windup_left := 0.0
+## 冲刺时镜头轻震的幅度（像素）。设为 0 可关闭。
+@export_range(0.0, 5.0, 0.5) var dash_shake_pixels := 2.0
+
+var controlled := false:
+	set(value):
+		controlled = value
+		if not value:
+			buffer = 0.0
+			steering_jump = false
+			queued_jump = false
+			queued_dash = false
+var finished := false
+var can_jump := false
 var dash_direction := 1.0
 var facing := 1.0
 var dash_time := 0.0
 var charged := true
 var grace := 0.0
 var buffer := 0.0
+var steering_jump := false
+var paused_jump_hold := 0.0
+var paused_jump_released := false
+var queued_jump := false
+var queued_dash := false
 
 func reset_motion() -> void:
 	velocity = Vector2.ZERO
 	dash_time = 0
-	windup_left = 0
 	$Trail.clear()
 	grace = 0
 	buffer = 0
+	steering_jump = false
+	paused_jump_hold = 0.0
+	paused_jump_released = false
 	can_jump = false
 	charged = true
+	queued_jump = false
+	queued_dash = false
+
+func sample_room_transition_input(upward_pause_delta := 0.0) -> void:
+	queued_jump = queued_jump or Input.is_action_just_pressed("jump")
+	queued_dash = queued_dash or Input.is_action_just_pressed("dash")
+	if upward_pause_delta > 0.0 and steering_jump and velocity.y < 0.0 and not paused_jump_released:
+		if Input.is_action_just_released("jump") or not Input.is_action_pressed("jump"):
+			paused_jump_released = true
+		else:
+			paused_jump_hold += upward_pause_delta
 
 func _physics_process(delta: float) -> void:
 	if finished:
 		return
 	buffer = maxf(0, buffer - delta)
-	grace = 0.08 if can_jump else maxf(0, grace - delta)
+	grace = coyote_time if can_jump else maxf(0, grace - delta)
 	var direction := Input.get_axis("left", "right") if controlled else 0.0
-	if direction and dash_time <= 0 and windup_left <= 0:
+	if direction and dash_time <= 0:
 		facing = signf(direction)
-	if controlled and Input.is_action_just_pressed("jump"):
-		buffer = 0.1
-	if controlled and charged and Input.is_action_just_pressed("dash"):
+	var jump_pressed := controlled and (queued_jump or Input.is_action_just_pressed("jump"))
+	var dash_pressed := controlled and (queued_dash or Input.is_action_just_pressed("dash"))
+	queued_jump = false
+	queued_dash = false
+	if jump_pressed:
+		buffer = jump_buffer_time
+	if charged and dash_pressed:
 		dash_direction = facing
-		windup_left = ANTICIPATION_TIME if anticipation_distance > 0 else 0.0
 		dash_time = dash_duration
 		charged = false
 		grace = 0
 		buffer = 0
 		can_jump = false
-	if windup_left > 0:
-		var step := minf(delta, windup_left)
-		windup_left -= step
-		velocity = Vector2.ZERO
-		move_and_collide(Vector2.LEFT * dash_direction * anticipation_distance * step / ANTICIPATION_TIME)
-		return
+		steering_jump = false
+		var camera := get_viewport().get_camera_2d() as DashCamera
+		if camera:
+			camera.play_dash_shake(dash_direction * dash_shake_pixels)
 	if dash_time > 0:
 		velocity = Vector2(dash_direction * dash_speed, 0)
 		dash_time -= delta
@@ -62,14 +100,32 @@ func _physics_process(delta: float) -> void:
 			dash_time = 0
 		return
 	if controlled:
-		velocity.x = direction * run_speed
+		var acceleration := run_speed / run_up_time
+		if direction == 0.0 or direction * velocity.x < 0.0:
+			acceleration *= 1.6
+		if not is_on_floor():
+			acceleration *= air_control
+		velocity.x = move_toward(velocity.x, direction * run_speed, acceleration * delta)
 	elif is_on_floor():
 		velocity.x = 0.0
-	velocity.y += gravity * delta
-	if controlled and grace > 0 and buffer > 0:
+	if controlled and (can_jump or grace > 0) and (jump_pressed or buffer > 0):
 		velocity.y = -jump_speed
 		grace = 0
 		buffer = 0
+		steering_jump = true
+		paused_jump_hold = 0.0
+		paused_jump_released = false
+	else:
+		# 按住 Z 时在跳顶短暂减轻重力，给玩家微调落点的时间。
+		var near_apex := steering_jump and absf(velocity.y) < jump_speed * 0.15
+		velocity.y += gravity * (0.65 if near_apex else 1.0) * delta
+	if steering_jump and (paused_jump_released or not Input.is_action_pressed("jump")):
+		# 停顿只影响松键截断，不会额外推进角色或增加原有上升速度。
+		var release_speed := jump_speed * jump_release_ratio + gravity * paused_jump_hold
+		velocity.y = maxf(velocity.y, -release_speed)
+		steering_jump = false
+	if velocity.y >= jump_speed * 0.15:
+		steering_jump = false
 	move_and_slide()
 	if controlled and direction:
 		for index in get_slide_collision_count():
@@ -79,3 +135,6 @@ func _physics_process(delta: float) -> void:
 	can_jump = is_on_floor()
 	if can_jump:
 		charged = true
+		steering_jump = false
+	elif is_on_ceiling():
+		steering_jump = false

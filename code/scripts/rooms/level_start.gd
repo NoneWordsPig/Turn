@@ -5,6 +5,8 @@ const LevelMap = preload("res://scripts/rooms/level_map.gd")
 @export var map: LevelMap
 ## 普通共边换房的镜头移动时间（秒）。
 @export_range(0.08, 0.6, 0.01) var room_pan_seconds := 0.28
+## 控制中的角色跨过接缝后，暂停玩法的总时长（秒）。设为 0 可关闭。
+@export_range(0.0, 0.75, 0.01) var room_pause_seconds := 0.34
 var view: Camera2D
 var rooms := []
 var residents := {}
@@ -14,6 +16,8 @@ var b
 var side := 1
 var active
 var completed := false
+var room_pause_left := 0.0
+var upward_room_pause := false
 
 func _enter_tree() -> void:
 	get_tree().set_meta("turn_run", {"map": map, "flags": {}, "entry": &"Start"})
@@ -35,10 +39,13 @@ func _ready() -> void:
 	for actor in [a,b]:
 		residents[actor] = active
 		actor.reparent(self, true)
+		actor.process_mode = Node.PROCESS_MODE_PAUSABLE
 		previous_positions[actor] = actor.global_position
 		actor.get_node("Camera2D").limit_left = -1000000
 	for room in rooms:
 		room.host = self
+		room.process_mode = Node.PROCESS_MODE_PAUSABLE
+		room.build_side_walls(rooms)
 		for actor in [room.a,room.b]:
 			room.devices.erase(actor)
 			room.original_colors.erase(actor)
@@ -49,7 +56,9 @@ func _ready() -> void:
 		room.b = b
 		room.set_physics_process(false)
 	view = preload("res://scripts/rooms/room_camera.gd").new()
+	view.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(view)
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	room_entered.connect(_on_room_entered)
 	select_side(1)
 
@@ -93,9 +102,25 @@ func special_travel(route) -> void:
 		return
 	source.tell("目标房间未放入当前 Level")
 
-func _on_room_entered(actor: CharacterBody2D, _previous: Node2D, _destination: Node2D) -> void:
+func _on_room_entered(actor: CharacterBody2D, previous: Node2D, destination: Node2D) -> void:
 	if actor == (a if side == 1 else b):
 		select_side(side, true)
+		if room_pause_seconds > 0.0:
+			var previous_top: float = previous.to_global(previous.bounds.position).y
+			var destination_bottom: float = destination.to_global(destination.bounds.end).y
+			upward_room_pause = is_equal_approx(previous_top, destination_bottom)
+			actor.sample_room_transition_input()
+			room_pause_left = room_pause_seconds
+			get_tree().paused = true
+
+func end_room_pause() -> void:
+	if room_pause_left > 0.0:
+		room_pause_left = 0.0
+		upward_room_pause = false
+		get_tree().paused = false
+
+func _exit_tree() -> void:
+	end_room_pause()
 
 func track(actor) -> void:
 	var old = residents[actor]
@@ -121,18 +146,15 @@ func track(actor) -> void:
 			residents[actor] = room
 			room_entered.emit(actor, old, room)
 			return
-	# 外边缘封闭；没有下邻房的深坑按本房死亡处理。
+	# 左右由墙体处理；没有下邻房的深坑按本房死亡处理。
 	var point: Vector2 = old.to_local(actor.global_position)
 	if old.bounds.grow_individual(half_size.x, half_size.y, half_size.x, half_size.y).has_point(point):
 		return
 	if point.y > minf(old.fall_limit, old.bounds.end.y):
 		old.respawn(actor)
-	else:
-		point.x = clampf(point.x, old.bounds.position.x+12, old.bounds.end.x-12)
-		actor.global_position = old.to_global(point)
 
 func _physics_process(delta: float) -> void:
-	if not active:
+	if not active or (get_tree().paused and room_pause_left <= 0.0):
 		return
 	if Input.is_action_just_pressed("reset_level"):
 		get_tree().reload_current_scene()
@@ -140,14 +162,25 @@ func _physics_process(delta: float) -> void:
 	if active.busy:
 		return
 	if Input.is_action_just_pressed("reset"):
+		end_room_pause()
 		active.reset_local()
 		view.frame(active, a if side == 1 else b)
 		completed = false
 		return
 	if completed:
 		return
+	if room_pause_left > 0.0:
+		var actor = a if side == 1 else b
+		var upward_pause_delta := minf(delta, room_pause_left) if upward_room_pause else 0.0
+		actor.sample_room_transition_input(upward_pause_delta)
+		if room_pause_left > delta:
+			room_pause_left -= delta
+			return
+		end_room_pause()
 	for actor in [a,b]:
 		track(actor)
+		if room_pause_left > 0.0:
+			return
 	var target_side := side
 	if not active.get_node("HUD/Reader").visible and Input.is_action_just_pressed("turn"):
 		target_side = 3-side
