@@ -22,6 +22,14 @@ func tap(action: String) -> void:
 	Input.action_release(action)
 	await ticks(2)
 
+func jump_to_switch() -> void:
+	Input.action_press("jump")
+	await ticks(4)
+	Input.action_press("right")
+	await ticks(18)
+	Input.action_release("jump")
+	Input.action_release("right")
+
 func run() -> void:
 	change_scene_to_file("res://levels/Relay.tscn")
 	await ticks(15)
@@ -34,15 +42,12 @@ func run() -> void:
 	Input.action_press("right")
 	await ticks(100)
 	Input.action_release("right")
-	await ticks(2)
+	await ticks(5)
 	var parked: Vector2 = a.position
 	check(parked.x > start_a.x + 300 and b.position == start_b, "only A walks")
 	await tap("turn")
 	check(level.player == b and b.position == start_b and b.get_node("Camera2D").is_current(), "control and camera move to B")
-	await tap("jump")
-	Input.action_press("right")
-	await ticks(18)
-	Input.action_release("right")
+	await jump_to_switch()
 	await tap("turn")
 	check(b.position.y < start_b.y - 20 and a.position == parked, "midair handoff leaves A in place")
 	await ticks(60)
@@ -55,10 +60,7 @@ func run() -> void:
 	level = current_scene
 	check(level.player == level.a and level.a.position == start_a and level.b.position == start_b and level.channels.is_empty(), "reset restores both bodies and link")
 	await tap("turn")
-	await tap("jump")
-	Input.action_press("right")
-	await ticks(18)
-	Input.action_release("right")
+	await jump_to_switch()
 	await ticks(60)
 	await tap("interact")
 	var parked_b: Vector2 = level.b.position

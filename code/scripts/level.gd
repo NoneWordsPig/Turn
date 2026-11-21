@@ -99,7 +99,7 @@ func update_hud() -> void:
 	var lever = nearest_switch()
 	var hint := "向右寻找出口"
 	if lever:
-		hint = "E  拨动开关 %s" % lever.channel
+		hint = "X  拨动开关 %s" % lever.channel
 	if notice_left > 0:
 		hint = notice
 	if player.finished:
