@@ -45,6 +45,20 @@ func run() -> void:
 	var a = level.a
 	var b = level.b
 	check(get_nodes_in_group("room_actors").size() == 2, "only two live actors")
+	await tap("jump")
+	await ticks(5)
+	var launch: Vector2 = a.position
+	Input.action_press("dash")
+	await ticks(2)
+	Input.action_release("dash")
+	check(a.position.x < launch.x and not a.charged, "dash starts with a short physical backstep")
+	await ticks(8)
+	check(a.position.x > launch.x + 16 and a.get_node("Trail").marks.size() >= 2, "forward burst leaves spaced afterimages")
+	await ticks(6)
+	await tap("dash")
+	check(not a.charged and a.dash_time <= 0 and a.windup_left <= 0 and b.charged, "second dash rejected before landing; B keeps own charge")
+	await ticks(45)
+	check(a.is_on_floor() and a.charged and a.get_node("Trail").marks.is_empty(), "landing recharges and trail fades")
 	await walk(528)
 	await tap("interact")
 	check(level.active.get_node("HUD/Reader").visible, "interact still opens note")
@@ -55,6 +69,9 @@ func run() -> void:
 	var edge_center := cam.get_screen_center_position().x
 	check(cam == level.view and absf(edge_center + half_width - 768.0) < 1 and a.global_position.x - edge_center > half_width * 0.85, "camera holds inside atrium while A reaches screen edge")
 	var b_start: Vector2 = b.global_position
+	var crossings := []
+	level.room_entered.connect(func(actor, previous, destination):
+		crossings.append([actor, previous.name, destination.name, actor.global_position.x]))
 	Input.action_press("right")
 	var continuous := true
 	var saw_slide := false
@@ -71,9 +88,11 @@ func run() -> void:
 			saw_slide = true
 	Input.action_release("right")
 	check(continuous and level.active.name == &"Counterweight", "held movement crosses seam without teleport or pause")
+	check(crossings.size() == 1 and crossings[0][0] == a and crossings[0][3] < 768, "front edge signals entry once before center crosses")
 	check(old_view_held and saw_slide, "neighbour revealed by camera pan only after crossing")
 	await walk(739)
 	check(level.active.name == &"Atrium", "walk back across same seam")
+	check(crossings.size() == 2 and crossings[1][2] == &"Atrium" and crossings[1][3] > 768, "left edge immediately signals return")
 	await ticks(20)
 	check(absf(cam.get_screen_center_position().x - edge_center) < 1, "reverse pan settles back inside atrium")
 	await walk(1070)
@@ -107,12 +126,11 @@ func run() -> void:
 	# Approach left shaft from below, jump onto the step, then out onto the upper floor.
 	await walk(724)
 	check(level.active.name == &"Terminal", "lower rooms share a walkable seam")
-	await walk(410)
-	await tap("jump")
-	await ticks(9)
 	await walk(336)
-	await ticks(42)
-	check(a.global_position.y < 470, "lower shaft step reachable")
+	check(a.global_position.y > 510, "stand directly below one-way platform")
+	await tap("jump")
+	await ticks(50)
+	check(a.is_on_floor() and absf(a.global_position.y - 462) < 1, "jump through underside and land on top")
 	await tap("jump")
 	await ticks(8)
 	await walk(276)

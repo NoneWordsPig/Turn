@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="Top"]
+size = Vector2(96, 8)
+
+[node name="OneWayPlatform" type="StaticBody2D"]
+collision_mask = 0
+
+[node name="TopLine" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-48,-8,48,-8,48,-4,-48,-4)
+color = Color(0.65,0.91,0.83,1)
+
+[node name="Brackets" type="Line2D" parent="."]
+points = PackedVector2Array(-40,-3,-32,4,32,4,40,-3)
+width = 2
+default_color = Color(0.39,0.57,0.58,1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0,-4)
+shape = SubResource("Top")
+one_way_collision = true

@@ -18,7 +18,7 @@
 | 跨世界环境映射 / 组合 | 表侧水位开关或数量收集输出 `filled`，里侧 Spikes 的 Disabled By 读它，危险区域熄灭 | 触发量来自 Recipe；表现先用区域透明度 | 可跨世界、跨房。组件测试用光线输入验证同一熄灭接口；没有流体模拟 |
 | 弹簧、梯子、绳索、楼梯 / 组件或组合 | Lift 弹簧接触后提供向上速度；梯子和绳索在区域内按住跳跃向上；楼梯用可跳的图块台阶 | Style、Lift Speed、区域碰撞尺寸与摆位 | 按 Usable In 确定角色，仅当前房间。梯绳共用攀升行为，尚无摆绳物理 |
 | AND / OR / 组件 | 读取多个 Flag，写一个本地 Output | Logic 的 Inputs、Output、Condition | 可读来自任一世界的本地／全关状态。建议一层逻辑，避免自引用或循环 |
-| 单向平台 / 原生配置 | 在 Platform 实例的 CollisionShape2D 勾选 One Way Collision，自下穿过 | 对实例启用 Editable Children，或另存场景变体后配置形状 | 使用所属侧碰撞层；新变体需实测两侧起跳、侧撞和着陆 |
+| 单向平台 / 样板 | 上升时能穿过板底，下降时可站在亮色顶线上；落稳恢复冲刺 | 将 `components/OneWayPlatform.tscn` 拖入 Surface 或 Inner，顶线朝上 | 观察廊与终端室的两级竖井踏板均使用这个组件，普通实心平台仍用 Platform |
 | 可复位机关 / 组件 | 死亡按 Reset On Death 复位，R 重建 Room | Crate、Plate、Lever、Token 分别可调 | 当前房间中配置的机关响应任一角色死亡；全关持久标记只在显式配置时随死亡清除 |
 
 ## 已留出接口的方向

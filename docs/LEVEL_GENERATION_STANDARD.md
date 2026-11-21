@@ -47,6 +47,10 @@ Room (Node2D, room.gd)
 
 ## 出口与保存边界
 
+普通接缝用运动方向上的碰撞体前缘检测。进入相邻 Room 时，Level 更新角色所属房间并发出 `room_entered(actor, previous, destination)`。当前受控角色的进入事件驱动 HUD 与镜头切换；另一角色的进入事件仅更新其归属。房间场景常驻，箱子和压板可以继续参与物理。需要监听普通房间进入时，可连接这个信号。
+
+设计跳跃距离时按每次离地最多一次水平冲刺计算。换人、撞墙或经过接缝均不会返还次数，落地或落上可站立的平台才恢复（出生和重生带满次数）。
+
 **房间构图。** Bounds 也决定镜头取景。正常行走时画面限制在当前 Room 内；角色可在画面中段自由移动，到接缝前会逐渐走向屏幕边缘。越过共边后才滑屏到邻房，默认 0.28 秒，期间移动、跳跃和冲刺继续。Tab 换人直接取景目标角色的房间。所有 Room 共用 1× 镜头倍率。若房间宽度或高度小于视口，对应轴居中，超出 Bounds 的区域用深色遮住。F6 单测 Room 可查看此构图，测试滑屏需从 Level 启动。
 
 普通拼接的 Routes 留空。共边并不挖通墙壁，地形应在接缝对齐，或在上下两侧画出可落下／爬出的缺口。仅当设计明确要求传送或切换整关时使用 Portal。特殊通道的一条 TurnRoute 使用六项数据：Source Room、Exit Id、Target Room、Entry、Required Flag、Transition。Exit Id 是源房间 Portal 的节点名；Entry 是目标房间 Entries 中的一组标记。Required Flag 留空即自由通行。进入另一 Level 的入口场景时勾 Next Level，新关重新建立进度。往返需要两条边，同一源出口只配一条。Room 的 Preview Map 仅为 F6 提供默认上下文，同一 Room 可由不同 Level 的映射表复用。

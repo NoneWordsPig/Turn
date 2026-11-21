@@ -1,5 +1,5 @@
 [gd_scene format=3]
-[ext_resource type="PackedScene" path="res://components/Platform.tscn" id="step"]
+[ext_resource type="PackedScene" path="res://components/OneWayPlatform.tscn" id="step"]
 [ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
 [ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]

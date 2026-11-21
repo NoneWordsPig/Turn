@@ -1,4 +1,6 @@
 extends Node2D
+## 共边换房：先更新角色归属，再通知镜头和其他监听者。
+signal room_entered(actor: CharacterBody2D, previous: Node2D, destination: Node2D)
 const LevelMap = preload("res://scripts/rooms/level_map.gd")
 @export var map: LevelMap
 ## 普通共边换房的镜头移动时间（秒）。
@@ -6,6 +8,7 @@ const LevelMap = preload("res://scripts/rooms/level_map.gd")
 var view: Camera2D
 var rooms := []
 var residents := {}
+var previous_positions := {}
 var a
 var b
 var side := 1
@@ -32,6 +35,7 @@ func _ready() -> void:
 	for actor in [a,b]:
 		residents[actor] = active
 		actor.reparent(self, true)
+		previous_positions[actor] = actor.global_position
 		actor.get_node("Camera2D").limit_left = -1000000
 	for room in rooms:
 		room.host = self
@@ -46,6 +50,7 @@ func _ready() -> void:
 		room.set_physics_process(false)
 	view = preload("res://scripts/rooms/room_camera.gd").new()
 	add_child(view)
+	room_entered.connect(_on_room_entered)
 	select_side(1)
 
 func select_side(value: int, walked_across := false) -> void:
@@ -74,6 +79,7 @@ func special_travel(route) -> void:
 		if route.transition == 1:
 			await source.fade(0,1)
 		source.player.global_position = marker.global_position
+		previous_positions[source.player] = source.player.global_position
 		source.player.reset_motion()
 		residents[source.player] = destination
 		select_side(side)
@@ -87,15 +93,38 @@ func special_travel(route) -> void:
 		return
 	source.tell("目标房间未放入当前 Level")
 
+func _on_room_entered(actor: CharacterBody2D, _previous: Node2D, _destination: Node2D) -> void:
+	if actor == (a if side == 1 else b):
+		select_side(side, true)
+
 func track(actor) -> void:
 	var old = residents[actor]
+	# 只探测实际运动方向。站在接缝上时保留归属，避免重复触发。
+	var motion: Vector2 = actor.global_position - previous_positions[actor]
+	previous_positions[actor] = actor.global_position
+	var half_size: Vector2 = actor.get_node("CollisionShape2D").shape.size * 0.5
+	var current := Rect2(old.to_global(old.bounds.position), old.bounds.size)
 	for room in rooms:
-		if room.bounds.has_point(room.to_local(actor.global_position)):
-			if old != room:
-				residents[actor] = room
+		if room == old:
+			continue
+		var next := Rect2(room.to_global(room.bounds.position), room.bounds.size)
+		if minf(current.end.x, next.end.x) <= maxf(current.position.x, next.position.x) and minf(current.end.y, next.end.y) <= maxf(current.position.y, next.position.y):
+			continue
+		var probe: Vector2 = actor.global_position
+		if (motion.x > 0 and is_equal_approx(current.end.x, next.position.x)) or (motion.x < 0 and is_equal_approx(current.position.x, next.end.x)):
+			probe.x += signf(motion.x) * half_size.x
+		elif (motion.y > 0 and is_equal_approx(current.end.y, next.position.y)) or (motion.y < 0 and is_equal_approx(current.position.y, next.end.y)):
+			probe.y += signf(motion.y) * half_size.y
+		else:
+			continue
+		if next.has_point(probe):
+			residents[actor] = room
+			room_entered.emit(actor, old, room)
 			return
 	# 外边缘封闭；没有下邻房的深坑按本房死亡处理。
 	var point: Vector2 = old.to_local(actor.global_position)
+	if old.bounds.grow_individual(half_size.x, half_size.y, half_size.x, half_size.y).has_point(point):
+		return
 	if point.y > minf(old.fall_limit, old.bounds.end.y):
 		old.respawn(actor)
 	else:
@@ -122,8 +151,8 @@ func _physics_process(delta: float) -> void:
 	var target_side := side
 	if not active.get_node("HUD/Reader").visible and Input.is_action_just_pressed("turn"):
 		target_side = 3-side
-	if target_side != side or residents[a if side == 1 else b] != active:
-		select_side(target_side, target_side == side)
+	if target_side != side:
+		select_side(target_side)
 	for room in rooms:
 		if room != active:
 			room.update_devices()
