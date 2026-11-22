@@ -1,0 +1,2 @@
+# The test copies use Godot's default PNG import settings.
+*.png.import
