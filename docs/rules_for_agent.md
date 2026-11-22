@@ -1,6 +1,6 @@
 # TURN 场景与世界规则 · Agent 参考
 
-场景叙述与设定来源见[《世界观架构》](世界观架构.md)。叙事顺序与信息边界见 [plot_for_agent](plot_for_agent)。制作 Godot 场景时同时查阅 [关卡生成规范](LEVEL_GENERATION_STANDARD.md)和[机关目录](MECHANISM_CATALOG.md)。
+场景叙述与设定来源见[《世界观架构》](世界观架构.md)。叙事顺序与信息边界见 [plot_for_agent](plot_for_agent.md)。制作 Godot 场景时同时查阅 [关卡生成规范](LEVEL_GENERATION_STANDARD.md)和[机关目录](MECHANISM_CATALOG.md)。
 
 ## 区域参数
 

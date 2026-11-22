@@ -1,6 +1,6 @@
 # TURN 关卡生成规范
 
-本文以 Godot 4.6.3 和 GDScript 为基准，`res://` 指仓库的 `code/`。从 `res://scenes/rooms/RoomTemplate.tscn` 复制一面，用内部 Demo 的 `res://scenes/levels/RelayCircuit.tscn` 和 `res://resources/RelayCircuit.tres` 参考一关的结构。正篇的叙事阶段、区域风格和玩家已掌握的能力分别核对[情节编排](plot_for_agent)、[世界规则](rules_for_agent)与[美术绑定指南](../art/design_for_agent.md)。
+本文以 Godot 4.6.3 和 GDScript 为基准，`res://` 指仓库的 `code/`。从 `res://scenes/rooms/RoomTemplate.tscn` 复制一面，用内部 Demo 的 `res://scenes/levels/RelayCircuit.tscn` 和 `res://resources/RelayCircuit.tres` 参考一关的结构。正篇的叙事阶段、区域风格和玩家已掌握的能力分别核对[情节编排](plot_for_agent.md)、[世界规则](rules_for_agent.md)与[美术绑定指南](../art/design_for_agent.md)。
 
 ## 先写玩家要发现的规则
 
