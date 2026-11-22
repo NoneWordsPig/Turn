@@ -3,13 +3,18 @@ extends AnimatedSprite2D
 @onready var actor = get_parent()
 
 
-func _ready() -> void:
+func configure(frames: SpriteFrames) -> void:
+	if frames.get_frame_count(&"idle") == 0:
+		return
+	sprite_frames = frames
 	actor.get_node("Body").hide()
 	actor.get_node("Trail").hide()
 	play(&"idle")
 
 
 func _physics_process(_delta: float) -> void:
+	if not sprite_frames:
+		return
 	flip_h = actor.facing < 0.0
 	if not actor.is_on_floor() or actor.dash_time > 0.0:
 		# The current assets only cover grounded motions.

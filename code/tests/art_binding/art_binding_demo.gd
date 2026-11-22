@@ -1,60 +1,119 @@
 extends "res://scripts/rooms/room.gd"
 
-const CRATE_SETTLE_SECONDS := 0.10
+const Library = preload("res://tests/art_binding/art_library.gd")
+const Gallery = preload("res://tests/art_binding/art_gallery.gd")
+const BINDINGS := {
+	&"left": [KEY_A, KEY_LEFT],
+	&"right": [KEY_D, KEY_RIGHT],
+	&"jump": [KEY_W, KEY_SPACE],
+	&"dash": [KEY_J],
+	&"turn": [KEY_Q],
+	&"interact": [KEY_E],
+	&"reset": [KEY_R],
+}
+const INPUT_HINT := "A/D 或方向键移动    W / Space 跳    J 冲刺    Q 换侧    E 交互    R 重置    V 对齐框"
+const PALETTE_META := &"turn_art_palette"
 
-@onready var crate = $Inner/Crate
-@onready var pressure_plate = $Inner/Pad
-@onready var gate_shape: CollisionShape2D = $Surface/Gate/CollisionShape2D
-@onready var crate_art: AnimatedSprite2D = $Inner/Crate/Art
-@onready var plate_art: AnimatedSprite2D = $Inner/Pad/Art
-@onready var gate_art: AnimatedSprite2D = $Surface/Gate/Art
 @onready var alignment: Node2D = $Alignment
+@onready var gallery: Gallery = $HUD/Gallery
+@onready var palette_label: Label = $HUD/Toolbar/Palette
+@onready var hint_label: Label = $HUD/Hint
 @onready var readout: Label = $HUD/Readout
-var last_crate_x: float
-var crate_slide_left := 0.0
-var plate_was_pressed := false
+
+var art_library := Library.new()
+var original_bindings := {}
+var palette_index := 0
 var show_alignment := false
+
+
+func _enter_tree() -> void:
+	for action: StringName in BINDINGS:
+		original_bindings[action] = InputMap.action_get_events(action)
+		InputMap.action_erase_events(action)
+		for key: int in BINDINGS[action]:
+			var event := InputEventKey.new()
+			event.physical_keycode = key
+			InputMap.action_add_event(action, event)
+
+
+func _exit_tree() -> void:
+	for action: StringName in original_bindings:
+		Input.action_release(action)
+		InputMap.action_erase_events(action)
+		for event: InputEvent in original_bindings[action]:
+			InputMap.action_add_event(action, event)
 
 
 func _ready() -> void:
 	super._ready()
-	$Inner/Crate/Box.hide()
-	$Inner/Crate/Stripe.hide()
-	$Inner/Pad/Pad.hide()
-	$Inner/Pad/Label.hide()
-	$Surface/Gate/Plate.hide()
-	$Surface/Gate/Label.hide()
-	last_crate_x = crate.position.x
+	status.hide()
 	alignment.draw.connect(_draw_alignment)
+	$Surface/A/Art.configure(art_library.character_frames("outer"))
+	$Inner/B/Art.configure(art_library.character_frames("inner"))
+	_apply_world_skin($Inner, Library.INNER_SKIN)
+	palette_index = get_tree().get_meta(PALETTE_META, 0)
+	_apply_palette()
+	$HUD/Toolbar/Change.pressed.connect(change_palette)
+	$HUD/Toolbar/Parts.pressed.connect(_open_gallery)
+	gallery.configure(art_library)
+	gallery.closed.connect(_close_gallery)
+	_refresh_hud()
+
+
+func change_palette() -> void:
+	palette_index = posmod(palette_index + 1, Library.SURFACE_SKINS.size())
+	get_tree().set_meta(PALETTE_META, palette_index)
+	_apply_palette()
+	_refresh_hud()
+
+
+func _apply_palette() -> void:
+	var surface_skin: String = Library.SURFACE_SKINS[palette_index]
+	_apply_world_skin($Surface, surface_skin)
+	palette_label.text = "%s  ·  %d / %d" % [Library.SKIN_NAMES[surface_skin], palette_index + 1, Library.SURFACE_SKINS.size()]
+
+
+func _apply_world_skin(world: Node2D, skin: String) -> void:
+	world.get_node("TerrainArt").apply_skin(art_library, skin)
+	for device in world.get_children():
+		var art := device.get_node_or_null("Art")
+		if art and art.has_method("apply_skin"):
+			art.apply_skin(art_library, skin, self)
 
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
-	var crate_moved := not is_equal_approx(last_crate_x, crate.position.x)
-	last_crate_x = crate.position.x
-	# Individual physics ticks can have no displacement during a continuous push.
-	crate_slide_left = CRATE_SETTLE_SECONDS if crate_moved else maxf(0.0, crate_slide_left - delta)
-	var crate_clip: StringName = &"sliding" if crate_slide_left > 0.0 else &"idle"
-	if crate_art.animation != crate_clip:
-		crate_art.play(crate_clip)
+	if is_inside_tree():
+		_refresh_hud()
+		if show_alignment:
+			alignment.queue_redraw()
 
-	var pressed: bool = pressure_plate.pressed
-	if pressed != plate_was_pressed:
-		plate_art.play(&"press" if pressed else &"release")
-		plate_was_pressed = pressed
-	elif not plate_art.is_playing():
-		plate_art.animation = &"down" if pressed else &"up"
 
-	# The real Door may stay open while a player is in its collision shape.
-	gate_art.animation = &"open" if gate_shape.disabled else &"closed"
-	var plate_state := "压住" if pressed else "弹起"
-	var gate_state := "可通行" if gate_shape.disabled else "关闭"
-	var overlay_state := "开" if show_alignment else "关"
-	readout.text = "里侧压板 %s     表侧门 %s     V 对齐框 %s     R 重置\n表侧试走跑和台阶。Tab 到里侧，把箱子推上压板，再换回表侧试门。" % [
-		plate_state, gate_state, overlay_state
-	]
-	if show_alignment:
-		alignment.queue_redraw()
+func read_note(heading: String, body: String, pause_player: bool) -> void:
+	super.read_note(heading, body, pause_player)
+	$HUD/Reader/Text.text = "%s\n\n%s\n\n[E] 收起" % [heading, body]
+
+
+func _refresh_hud() -> void:
+	var target = nearest()
+	var interaction := "E  %s" % target.caption if target and not $HUD/Reader.visible else ""
+	var world := "表侧" if side == 1 else "里侧"
+	hint_label.text = "%s    %s" % [world, INPUT_HINT]
+	readout.text = notice if notice_time > 0 else interaction
+	if readout.text.is_empty():
+		readout.text = "表侧从左到右试拉杆、按钮、钥匙和光学件。里侧可推箱压板。"
+
+
+func _open_gallery() -> void:
+	if $HUD/Reader.visible:
+		return
+	gallery.show()
+	get_tree().paused = true
+
+
+func _close_gallery() -> void:
+	gallery.hide()
+	get_tree().paused = false
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -66,16 +125,17 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _draw_alignment() -> void:
 	if not show_alignment:
 		return
-
 	var actor_shape: CollisionShape2D = player.get_node("CollisionShape2D")
 	_draw_shape(actor_shape, Color("#9ce5ff"))
 	var foot := alignment.to_local(actor_shape.global_position) + Vector2(0, 18)
 	alignment.draw_line(foot - Vector2(16, 0), foot + Vector2(16, 0), Color("#ffe7a0"))
-	if side == 2:
-		_draw_shape(crate.get_node("CollisionShape2D"), Color("#a3f6c9"))
-		_draw_shape(pressure_plate.get_node("CollisionShape2D"), Color("#ffd077"))
-	elif not gate_shape.disabled:
-		_draw_shape(gate_shape, Color("#ffd077"))
+	var world: Node2D = $Surface if side == 1 else $Inner
+	for device in world.get_children():
+		if device == player:
+			continue
+		var collision := device.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if collision and not collision.disabled and collision.shape is RectangleShape2D:
+			_draw_shape(collision, Color("#ffd077"))
 
 
 func _draw_shape(collision: CollisionShape2D, color: Color) -> void:

@@ -11,10 +11,9 @@ if (!$engine) {
     throw 'Godot was not found. Run Play TURN.cmd once to choose the Godot executable.'
 }
 
-$importCache = Join-Path $project '.godot/imported'
-$tileImport = Join-Path $PSScriptRoot 'assets/scene_lab/floor/left_00.png.import'
-if (!(Test-Path -LiteralPath $importCache -PathType Container) -or !(Test-Path -LiteralPath $tileImport -PathType Leaf)) {
-    Write-Output 'Importing TURN art assets...'
+$projectCache = Join-Path $project '.godot/global_script_class_cache.cfg'
+if (!(Test-Path -LiteralPath $projectCache -PathType Leaf)) {
+    Write-Output 'Preparing TURN project...'
     $import = Start-Process -FilePath $engine -WorkingDirectory $project -ArgumentList '--headless --editor --import' -WindowStyle Hidden -Wait -PassThru
     if ($import.ExitCode -ne 0) { exit $import.ExitCode }
 }
