@@ -4,13 +4,13 @@ TURN 是为 21 天 Game Jam 制作的 2D 横版解谜平台游戏。许衡在一
 
 ## 开发进度
 
-项目使用 Godot 和 GDScript，关卡制作指南以 Godot 4.6.3 标准版为基准。当前可玩内容是四房间开发样板 `RelayCircuit`，用于验证移动、双侧控制、跨世界机关和房间拼接。正篇开场尚在设计阶段。正式版将从正篇进入，四房间样板供团队内部制作与回归使用。
+项目使用 Godot 和 GDScript，关卡制作指南以 Godot 4.6.3 标准版为基准。当前可从生活区培养舱走到二层观察廊，取得 E-07 转运标签。四房间开发样板 RelayCircuit 保留独立入口，供团队制作与回归使用。
 
-## 运行开发样板
+## 运行游戏
 
-- 在 Godot 导入 `code/project.godot`，按 **F5** 运行默认样板。Windows 上也可以双击 `code/Play TURN.cmd`。
-- 按 **A/D** 或方向键移动，**Z** 跳跃，**C** 水平冲刺，**Tab** 交接控制，**X** 交互。**I** 查看状态，**R** 重开当前房间，**F4** 重开样板。
-- 在编辑器打开目标 Room 或 Level 场景后，按 **F6** 单独运行。跨房路线和进度请从完整 Level 测试。
+- 在 Godot 导入 `code/project.godot`，按 **F5** 从生活区开始。Windows 上也可以双击 `code/Play TURN.cmd`。
+- 按 **A/D** 或方向键移动，**S/↓** 按住下蹲，**Z** 跳跃，**C** 水平冲刺，**Tab** 交接控制，**X** 交互。**R** 重试当前房间，**F4** 从当前关卡组开头重来。样板中按 **I** 查看状态。
+- 在编辑器打开目标 Room 或 Level 场景后，按 **F6** 单独运行。打开 [RelayCircuit](code/scenes/levels/RelayCircuit.tscn) 后按 F6 可玩原四房间。
 
 ## 项目资料
 

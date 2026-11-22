@@ -66,10 +66,10 @@ func select_side(value: int, walked_across := false) -> void:
 	side = value
 	for room in rooms:
 		room.set_side(side)
+	active = residents[a if side == 1 else b]
 	a.visible = true
 	a.modulate.a = active.ghost_alpha if side == 2 else 1.0
 	b.visible = side == 2
-	active = residents[a if side == 1 else b]
 	for room in rooms:
 		room.get_node("HUD").visible = room == active
 	view.frame(active, a if side == 1 else b, room_pan_seconds if walked_across else 0.0)
@@ -135,7 +135,7 @@ func track(actor) -> void:
 		var next := Rect2(room.to_global(room.bounds.position), room.bounds.size)
 		if minf(current.end.x, next.end.x) <= maxf(current.position.x, next.position.x) and minf(current.end.y, next.end.y) <= maxf(current.position.y, next.position.y):
 			continue
-		var probe: Vector2 = actor.global_position
+		var probe: Vector2 = actor.get_node("CollisionShape2D").global_position
 		if (motion.x > 0 and is_equal_approx(current.end.x, next.position.x)) or (motion.x < 0 and is_equal_approx(current.position.x, next.end.x)):
 			probe.x += signf(motion.x) * half_size.x
 		elif (motion.y > 0 and is_equal_approx(current.end.y, next.position.y)) or (motion.y < 0 and is_equal_approx(current.position.y, next.end.y)):

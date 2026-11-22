@@ -27,4 +27,4 @@
 
 1. 从[制关任务模板](docs/AI_LEVEL_CREATION_PROMPT.md)整理房间目标、玩家要验证的规则和通关反例。做正篇时，再根据世界、美术和情节指引确认它所属的区域与揭示阶段。
 2. 用[关卡生成规范](docs/LEVEL_GENERATION_STANDARD.md)确认结构和验收，用[机关目录](docs/MECHANISM_CATALOG.md)核对装置是否已有实现。设计行为与组件能力有差距时，先定位差距再选制作方案。
-3. 当前 **F5** 启动开发样板。打开目标 Room 或自建 Level 后按 **F6**。结构检查和实际输入路线的说明见[关卡生成规范的验收章节](docs/LEVEL_GENERATION_STANDARD.md#每关提交前的验收)。
+3. 当前 **F5** 从生活区进入剧情关。四房间样板从 RelayCircuit.tscn 按 **F6**。打开目标 Room 或自建 Level 后按 **F6**。结构检查和实际输入路线的说明见[关卡生成规范的验收章节](docs/LEVEL_GENERATION_STANDARD.md#每关提交前的验收)。

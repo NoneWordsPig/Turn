@@ -19,7 +19,7 @@
 
 制作正篇时，先查 docs/plot_for_agent 的揭示顺序、docs/rules_for_agent 的区域和世界规则，以及 art/design_for_agent.md 的素材与绑定规格。根据当前场景的叙事阶段布置线索和能力，沿用样板结构时核对哪些开局操作适用于这一阶段。
 
-先给出改动文件、房间图和解谜路径。用 scenes/rooms/RoomTemplate.tscn 的副本制作各房，设置 Preview Map、双角色入口和重生标记。复制独立的 Level 场景与 TurnLevelMap 资源，在 Level 画布上按计划拼接 Room。普通共边的 Routes 留空，特殊传送另行登记。图块应可继续绘制，机关能拖放、调参。涉及新增能力时先对照目录说明差距。默认保留当前 F5 样板入口，使用 F6 测试目标 Room 或 Level。
+先给出改动文件、房间图和解谜路径。用 scenes/rooms/RoomTemplate.tscn 的副本制作各房，设置 Preview Map、双角色入口和重生标记。复制独立的 Level 场景与 TurnLevelMap 资源，在 Level 画布上按计划拼接 Room。普通共边的 Routes 留空，特殊传送另行登记。图块应可继续绘制，机关能拖放、调参。涉及新增能力时先对照目录说明差距。默认保留当前 F5 剧情入口，使用 F6 测试目标 Room 或 Level。
 
 完成后执行连接表检查，从目标 Level 的首房实走正常路线，并测试一次失败或绕路反例、设计为双向的接缝和竖井、跨房进度、死亡与重置。更新 changelog.md。交付场景路径、连接表、关键参数、操作步骤、测试结果和仍需人工试玩的问题。将本关的设计选择与公共引擎规则区分清楚。
 ```

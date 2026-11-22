@@ -17,12 +17,12 @@ title = "配重间"
 [node name="Terrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")
 modulate = Color(1, 0.82, 0.6, 1)
-tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAAAAAAAAAAKAAsAAAAAAAAAAAALAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAAAAsAAgAAAAAAAAABAAsAAgAAAAAAAAACAAsAAgADAAAAAAADAAsAAgAAAAAAAAAEAAsAAgAAAAAAAAAFAAsAAgAAAAAAAAAGAAsAAgADAAAAAAAHAAsAAgAAAAAAAAAIAAsAAgAAAAAAAAAJAAsAAgAAAAAAAAAKAAsAAgADAAAAAAALAAsAAgAAAAAAAAAMAAsAAgAAAAAAAAANAAsAAgAAAAAAAAAOAAsAAgADAAAAAAAPAAsAAgAAAAAAAAAQAAsAAgAAAAAAAAARAAsAAgAAAAAAAAASAAsAAgADAAAAAAAXAAsAAgAAAAAAAAA=")
 [node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(96, 332)
 
 [node name="Shutter" parent="Surface" instance=ExtResource("Door")]
-position = Vector2(352, 256)
+position = Vector2(352, 288)
 channel = "weight"
 scale = Vector2(1,1.5)
 [node name="Stamp" parent="Surface" instance=ExtResource("Token")]
@@ -31,7 +31,7 @@ flag = "seal"
 level_wide = true
 caption = "取得通行印记"
 [node name="ReturnShutter" parent="Surface" instance=ExtResource("Door")]
-position = Vector2(544, 256)
+position = Vector2(544, 288)
 scale = Vector2(1, 1.5)
 channel = &"weight"
 
@@ -40,7 +40,7 @@ visible = false
 [node name="Terrain" type="TileMapLayer" parent="Inner"]
 tile_set = ExtResource("Inner")
 modulate = Color(0.6, 0.78, 1, 1)
-tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAAAAAAAAAAKAAsAAAAAAAAAAAALAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAADAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAADAAAAAAAHAAsAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAAAAAAAAAAKAAsAAAADAAAAAAALAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAADAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAADAAAAAAAXAAsAAAAAAAAAAAA=")
 [node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(144, 332)
 collision_mask = 2
@@ -81,3 +81,30 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="Architecture" type="TileMapLayer" parent="."]
+z_index = -10
+modulate = Color(0.44, 0.50, 0.55, 1)
+collision_enabled = false
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAABAAYAAgADAAIAAAABAAcAAgADAAIAAAABAAgAAgADAAIAAAABAAkAAgADAAIAAAABAAoAAgADAAIAAAACAAYAAgAEAAIAAAADAAYAAgAEAAIAAAAEAAYAAgAEAAIAAAAFAAYAAgAEAAIAAAADAAgAAgACAAIAAAAHAAYAAgADAAIAAAAHAAcAAgADAAIAAAAHAAgAAgADAAIAAAAHAAkAAgADAAIAAAAHAAoAAgADAAIAAAAIAAYAAgAEAAIAAAAJAAYAAgAEAAIAAAAKAAYAAgAEAAIAAAALAAYAAgAEAAIAAAAJAAgAAgACAAIAAAANAAYAAgADAAIAAAANAAcAAgADAAIAAAANAAgAAgADAAIAAAANAAkAAgADAAIAAAANAAoAAgADAAIAAAAOAAYAAgAEAAIAAAAPAAYAAgAEAAIAAAAQAAYAAgAEAAIAAAARAAYAAgAEAAIAAAAPAAgAAgACAAIAAAATAAYAAgADAAIAAAATAAcAAgADAAIAAAATAAgAAgADAAIAAAATAAkAAgADAAIAAAATAAoAAgADAAIAAAAUAAYAAgAEAAIAAAAVAAYAAgAEAAIAAAAWAAYAAgAEAAIAAAAXAAYAAgAEAAIAAAAVAAgAAgACAAIAAAA=")
+
+[node name="Wayfinding0" type="Label" parent="."]
+offset_left = 215.0
+offset_top = 244.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.88, 0.88, 1)
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0.06, 0.10, 0.14, 1)
+theme_override_font_sizes/font_size = 14
+text = "配重 · 试装踏板"
+
+[node name="Wayfinding1" type="Label" parent="."]
+offset_left = 591.0
+offset_top = 266.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.88, 0.88, 1)
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0.06, 0.10, 0.14, 1)
+theme_override_font_sizes/font_size = 14
+text = "检修廊 ↓"

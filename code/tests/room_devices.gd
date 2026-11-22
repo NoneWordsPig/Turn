@@ -102,7 +102,8 @@ func run() -> void:
 		room.set_side(side)
 		var actor: CharacterBody2D = room.player
 		var start_x_at_edge: float = 30.0 if side == 1 else room.bounds.end.x - 30.0
-		var edge_x: float = 12.0 if side == 1 else room.bounds.end.x - 12.0
+		var half_width: float = actor.get_node("CollisionShape2D").shape.size.x * 0.5
+		var edge_x: float = half_width if side == 1 else room.bounds.end.x - half_width
 		var direction := "left" if side == 1 else "right"
 		actor.position = Vector2(start_x_at_edge, 270)
 		actor.reset_motion()

@@ -10,6 +10,8 @@
 [node name="RelayCircuit" type="Node2D" unique_id=1993898746]
 script = ExtResource("s")
 map = ExtResource("map")
+room_pan_seconds = 0.20
+room_pause_seconds = 0.24
 
 [node name="Terminal" parent="." unique_id=251342884 instance=ExtResource("Terminal")]
 position = Vector2(0, 384)

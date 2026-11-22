@@ -363,7 +363,7 @@ func _physics_process(delta: float) -> void:
 		if busy:
 			return
 	notice_time -= delta
-	var hint := "[X] " + str(target.caption) if target else "A/D 移动   Z 跳   C 冲刺   Tab 换人"
+	var hint := "[X] " + str(target.caption) if target else "A/D 移动   S/↓ 蹲   Z 跳   C 冲刺   Tab 换人"
 	if notice_time > 0:
 		hint = notice
 	status.text = "%s   |   %s\n%s" % [title, "A · 表世界" if side == 1 else "B · 里世界", hint]
