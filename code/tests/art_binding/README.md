@@ -1,6 +1,6 @@
 # 美术绑定测试房
 
-在 Godot 中打开 `res://tests/art_binding/ArtBindingDemo.tscn`，按 **F6**。左上会显示 **ART TEST**。开发样板从工程默认入口运行。
+Windows 上可以在资源管理器双击本目录的 `Play Art Test.cmd`。也可以在 Godot 中打开 `res://tests/art_binding/ArtBindingDemo.tscn`，按 **F6**。左上会显示 **ART TEST**。开发样板从工程默认入口运行。
 
 1. 表侧用 **A/D** 或方向键起跑、换向和松键。用 **Z** 跳上台阶，按 **V** 查看碰撞框和黄色脚底基准线。
 2. 试走到关着的表侧门前。用 **Tab** 切到里侧，将箱子推上压板，观察压板、箱子和半透明表侧门。停下来让箱子留在板上。
