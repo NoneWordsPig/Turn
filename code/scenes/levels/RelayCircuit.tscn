@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://bqg1fj20lapmn"]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/Atrium.tscn" id="Atrium"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/Counterweight.tscn" id="Counterweight"]
+[ext_resource type="PackedScene" uid="uid://dmxo81db7mw27" path="res://scenes/rooms/Gallery.tscn" id="Gallery"]
+[ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
+[ext_resource type="Script" uid="uid://dk88w6jh2xivb" path="res://scripts/rooms/level_start.gd" id="s"]
+[ext_resource type="PackedScene" uid="uid://ce62f8ard1x2y" path="res://scenes/rooms/Terminal.tscn" id="Terminal"]
+
+[node name="RelayCircuit" type="Node2D" unique_id=1993898746]
+script = ExtResource("s")
+map = ExtResource("map")
+
+[node name="Terminal" parent="." unique_id=251342884 instance=ExtResource("Terminal")]
+position = Vector2(0, 384)
+
+[node name="Atrium" parent="." unique_id=1298489153 instance=ExtResource("Atrium")]
+
+[node name="Counterweight" parent="." unique_id=158255806 instance=ExtResource("Counterweight")]
+position = Vector2(768, 0)
+
+[node name="Gallery" parent="." unique_id=1980765341 instance=ExtResource("Gallery")]
+position = Vector2(768, 384)

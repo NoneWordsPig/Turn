@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="lv"]
+
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="Player"]
+
+[ext_resource type="PackedScene" path="res://components/Exit.tscn" id="Exit"]
+
+[ext_resource type="PackedScene" path="res://components/Platform.tscn" id="Platform"]
+
+[node name="LevelTemplate" type="Node2D"]
+script = ExtResource("lv")
+level_title = "平台测试"
+
+[node name="Surface" type="Node2D" parent="."]
+visible = true
+
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+modulate = Color(0.96, 0.76, 0.46, 1)
+tile_map_data = PackedByteArray("AAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAkAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAAkAAAAAAAAAAAAJAAkAAAAAAAAAAAAKAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAkAAAAAAAAAAAAOAAkAAAAAAAAAAAAPAAkAAAAAAAAAAAAQAAkAAAAAAAAAAAARAAkAAAAAAAAAAAASAAkAAAAAAAAAAAATAAkAAAAAAAAAAAAUAAkAAAAAAAAAAAAVAAkAAAAAAAAAAAAWAAkAAAAAAAAAAAAXAAkAAAAAAAAAAAAYAAkAAAAAAAAAAAAZAAkAAAAAAAAAAAAaAAkAAAAAAAAAAAAbAAkAAAAAAAAAAAA=")
+tile_set = ExtResource("Surface")
+
+[node name="Exit" parent="Surface" instance=ExtResource("Exit")]
+position = Vector2(750, 250)
+
+[node name="Platform" parent="Surface" instance=ExtResource("Platform")]
+position = Vector2(410, 232)
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+modulate = Color(0.54, 0.72, 1, 1)
+tile_map_data = PackedByteArray("AAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAkAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAkAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAAkAAAAAAAAAAAAJAAkAAAAAAAAAAAAKAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAkAAAAAAAAAAAAOAAkAAAAAAAAAAAAPAAkAAAAAAAAAAAAQAAkAAAAAAAAAAAARAAkAAAAAAAAAAAASAAkAAAAAAAAAAAATAAkAAAAAAAAAAAAUAAkAAAAAAAAAAAAVAAkAAAAAAAAAAAAWAAkAAAAAAAAAAAAXAAkAAAAAAAAAAAAYAAkAAAAAAAAAAAAZAAkAAAAAAAAAAAAaAAkAAAAAAAAAAAAbAAkAAAAAAAAAAAA=")
+tile_set = ExtResource("Inner")
+
+[node name="B" parent="Inner" instance=ExtResource("Player")]
+position = Vector2(210, 265)
+collision_mask = 2
+modulate = Color(0.64, 0.84, 1, 1)
+
+[node name="A" parent="Surface" instance=ExtResource("Player")]
+position = Vector2(92, 265)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+offset_left = 14.0
+offset_top = 12.0
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="HUD/Panel"]
+text = "TURN"

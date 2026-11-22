@@ -1,0 +1,103 @@
+[gd_scene format=4 uid="uid://cwx52a057gqr8"]
+
+[ext_resource type="TileSet" uid="uid://cfllqrqt2vuaw" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
+[ext_resource type="PackedScene" uid="uid://dx8l7lx608cw" path="res://components/Player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
+[ext_resource type="Script" uid="uid://seok0a8rv5ul" path="res://scripts/rooms/room.gd" id="room"]
+[ext_resource type="TileSet" uid="uid://dsrjseyr2vypx" path="res://assets/tiles/Surface.tres" id="Surface"]
+
+[node name="Atrium" type="Node2D" unique_id=61274498]
+script = ExtResource("room")
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 768, 384)
+title = "中庭"
+
+[node name="Surface" type="Node2D" parent="." unique_id=784365293]
+
+[node name="Terrain" type="TileMapLayer" parent="Surface" unique_id=2081198269]
+modulate = Color(1, 0.82, 0.6, 1)
+tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAATAAsAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
+tile_set = ExtResource("Surface")
+
+[node name="A" parent="Surface" unique_id=749185972 groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(416, 332)
+
+[node name="Notes" parent="Surface" unique_id=1484651860 instance=ExtResource("Record")]
+position = Vector2(528, 350)
+caption = "双侧观测记录"
+body = "记录 01
+同一道门，里侧只剩轮廓。压下铜色踏板时，另一侧门上的指示会改变。"
+
+[node name="Inner" type="Node2D" parent="." unique_id=892736479]
+visible = false
+
+[node name="Terrain" type="TileMapLayer" parent="Inner" unique_id=1549143938]
+modulate = Color(0.6, 0.78, 1, 1)
+tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAATAAsAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
+tile_set = ExtResource("Inner")
+
+[node name="B" parent="Inner" unique_id=669360080 groups=["room_actors"] instance=ExtResource("player")]
+modulate = Color(0.6, 0.81, 1, 1)
+position = Vector2(464, 332)
+collision_mask = 2
+
+[node name="Entries" type="Node2D" parent="." unique_id=1721758177]
+
+[node name="Start" type="Node2D" parent="Entries" unique_id=593917693]
+
+[node name="A" type="Marker2D" parent="Entries/Start" unique_id=1563015569]
+position = Vector2(416, 332)
+
+[node name="B" type="Marker2D" parent="Entries/Start" unique_id=1636907668]
+position = Vector2(464, 332)
+
+[node name="FromWest" type="Node2D" parent="Entries" unique_id=171157483]
+
+[node name="A" type="Marker2D" parent="Entries/FromWest" unique_id=2027179900]
+position = Vector2(128, 332)
+
+[node name="B" type="Marker2D" parent="Entries/FromWest" unique_id=974667759]
+position = Vector2(160, 332)
+
+[node name="FromEast" type="Node2D" parent="Entries" unique_id=644770207]
+
+[node name="A" type="Marker2D" parent="Entries/FromEast" unique_id=1026192442]
+position = Vector2(640, 332)
+
+[node name="B" type="Marker2D" parent="Entries/FromEast" unique_id=1686762863]
+position = Vector2(672, 332)
+
+[node name="Respawn" type="Node2D" parent="." unique_id=1195004208]
+
+[node name="A" type="Marker2D" parent="Respawn" unique_id=1783194741]
+position = Vector2(416, 332)
+
+[node name="B" type="Marker2D" parent="Respawn" unique_id=208004135]
+position = Vector2(464, 332)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=889652466]
+
+[node name="Status" type="Label" parent="HUD" unique_id=999880000]
+offset_left = 18.0
+offset_top = 12.0
+
+[node name="Reader" type="PanelContainer" parent="HUD" unique_id=1688483178]
+visible = false
+offset_left = 190.0
+offset_top = 140.0
+offset_right = 770.0
+offset_bottom = 370.0
+
+[node name="Text" type="Label" parent="HUD/Reader" unique_id=454913751]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Curtain" type="ColorRect" parent="HUD" unique_id=234268901]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03, 0.05, 0.07, 0)
