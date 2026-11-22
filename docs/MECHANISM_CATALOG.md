@@ -1,15 +1,15 @@
 # TURN 机关目录
 
-目录以下以新 Room 为运行环境。`devices/` 指 `res://scenes/devices/`，`components/` 指旧组件目录。**样板**表示四房间通关路线实际用到，**组件**表示已有可配置实现，**组合**表示使用多个现成组件，**计划**表示尚无对应行为。画面可以替换，节点名、组和脚本接口应保留。
+本目录以 Room 为运行环境。`devices/` 指 `res://scenes/devices/`，`components/` 指共用组件目录。**样板**表示内部 `RelayCircuit` 的路线实际用到，**组件**表示已有可配置实现，**组合**表示用多个现成组件实现，**计划**表示尚无对应行为。更换画面时保留逻辑使用的节点、组和脚本接口。
 
-| 机关 / 状态 | 输入与输出 | Inspector 配置 | 所属世界、跨世界与跨房 |
+| 机关 / 实现状态 | 操作与可观察结果 | Inspector 配置 | 所属世界、跨世界与跨房 |
 | --- | --- | --- | --- |
-| Portal / 显式特殊通道 | 靠近按 E，通过连接表检查后切房 | Caption、Reach；目标、入口、条件、淡入淡出在 Routes | 直接放入 Surface 或 Inner，默认仅该侧使用；特殊连接可读全关标记。普通房间通过共边自动往返 |
+| Portal / 显式特殊通道 | 靠近按 X，通过连接表检查后切房 | Caption、Reach；目标、入口、条件、淡入淡出在 Routes | 直接放入 Surface 或 Inner，默认仅该侧使用；特殊连接可读全关标记。普通房间通过共边自动往返 |
 | Record / 样板 | 靠近交互，打开标题与正文，再按一次关闭 | Caption、Body、Pause Reading、Reach | 默认同侧，Rules 可改；文本内容随场景保存 |
 | Lever / 组件 | 交互翻转标记；Token 的一次置真模式可作按钮 | Flag、Level Wide、Reset On Death、Kind、Reach | 可驱动另一侧；Level Wide 可被其他房间读取 |
 | Plate / 样板 | 角色或指定类型箱子占用，写入标记。持续模式离开即释放，一次模式保持，翻转模式每次压下翻转 | Flag、Mode、Accept Player、Item Type、Reset On Death | 两侧对象可经 Usable In 筛选；写入本房实时状态 |
 | Door、Bridge、Platform / 样板或组件 | Door、Bridge 根据标记开闭实体；Platform 是固定落脚面 | 使用 `components/`；Channel、Solid When Powered，后者仅限门桥 | Solid In 决定谁碰得到；门桥可读本房或全关标记。将门或桥放在墙面或地面位置即可局部改变地形 |
-| Crate / 样板 | 从侧面持续移动推动，上表面可站立，可保持压板 | Item Type、Push Speed、Reset On Death；Rules/Solid In | 默认所属世界；双方承重时可实现 B 推、A 搭乘，组件测试覆盖。离房后位置保持，R 可复位 |
+| Crate / 样板 | 从侧面持续移动推动，上表面可站立，可保持压板 | Item Type、Push Speed、Reset On Death；Rules 的 Solid In、Usable In | 默认所属世界。可把同一箱体配置为 B 推、A 搭乘，组件测试覆盖。离房后位置保持，R 可复位 |
 | Spikes / 样板；往复危险物 / 组件 | 本世界角色碰到红色区域即在本房重生 | Travel、Period、Disabled By；Travel 非零时往复 | Rules/Usable In 选择受害侧；Disabled By 可读远端状态 |
 | 钥匙＋锁 / 样板 | Token 将 Flag 置真；Door 或有条件出口读取它 | 不同钥匙用不同 Flag。多钥匙锁用 Logic 或 Recipe 汇总 | Token 可选 Level Wide；样板通行印记跨两个 Room 生效，不消耗 |
 | 顺序、无序、计数收集 / 组件 | 拾取各有唯一 ID 的 Token。TurnRecipe 与全关标记计算输出，重复操作不重复计数 | Map/Recipes 中配置 Items、Output、Mode、Needed、Wrong Order；Collector 放在房中用 Output 显示进度 | 任一侧可收集，Token 均开 Level Wide。按序模式支持忽略错误或清空本组已有进度；计数模式在清单中任取 N 个 |
@@ -19,7 +19,15 @@
 | 弹簧、梯子、绳索、楼梯 / 组件或组合 | Lift 弹簧接触后提供向上速度；梯子和绳索在区域内按住跳跃向上；楼梯用可跳的图块台阶 | Style、Lift Speed、区域碰撞尺寸与摆位 | 按 Usable In 确定角色，仅当前房间。梯绳共用攀升行为，尚无摆绳物理 |
 | AND / OR / 组件 | 读取多个 Flag，写一个本地 Output | Logic 的 Inputs、Output、Condition | 可读来自任一世界的本地／全关状态。建议一层逻辑，避免自引用或循环 |
 | 单向平台 / 样板 | 上升时能穿过板底，下降时可站在亮色顶线上；落稳恢复冲刺 | 将 `components/OneWayPlatform.tscn` 拖入 Surface 或 Inner，顶线朝上 | 观察廊与终端室的两级竖井踏板均使用这个组件，普通实心平台仍用 Platform |
-| 可复位机关 / 组件 | 死亡按 Reset On Death 复位，R 重建 Room | Crate、Plate、Lever、Token 分别可调 | 当前房间中配置的机关响应任一角色死亡；全关持久标记只在显式配置时随死亡清除 |
+| 可复位机关 / 组件 | 死亡按 Reset On Death 复位。Level 中按 R 重置本房的机关和本地标记，保留全关标记 | Crate、Plate、Lever、Token 分别可调 | 当前房间中启用死亡复位的机关会响应任一角色死亡。清除机关标记时会检查本房和全关的同名项，配置时避免同名 |
+
+## 三种联动的区别
+
+| 类型 | 制作与验收 |
+| --- | --- |
+| 压板开门 · 样板已实现 | 同房的里侧 Plate 写 `weight`，表侧 Door 的 Channel 读 `weight`。观察压板占用变化和门的通行状态。 |
+| 共用箱体 · 组件已实现 | 一个 Crate 的 Solid In 允许两侧承重，Usable In 允许指定一侧推动。观察 B 推动同一箱体时 A 的搭乘状态。 |
+| 封装件双向传力 · 计划 | 设定中，表侧滑台与里侧锚点各有位置和行程。预期验收是卡住一端后，再推动另一端，两端的可移动行程随之受限。配对设定见[世界规则](rules_for_agent)与[情节设计](情节设计)。 |
 
 ## 已留出接口的方向
 

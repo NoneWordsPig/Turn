@@ -1,9 +1,21 @@
+@tool
 extends Node2D
 
 const LevelMap = preload("res://scripts/rooms/level_map.gd")
+const SIDE_WALL_THICKNESS := 16.0
 @export var preview_map: LevelMap
 ## 本地坐标中的房间矩形；在 Level 画布中与相邻 Room 共边。
-@export var bounds := Rect2(0,-256,768,640)
+@export var bounds := Rect2(0,-256,768,640):
+	set(value):
+		bounds = value
+		if Engine.is_editor_hint():
+			queue_redraw()
+## 在 Godot 的 2D 画布上标出房间边界。
+@export var show_bounds_in_editor := true:
+	set(value):
+		show_bounds_in_editor = value
+		if Engine.is_editor_hint():
+			queue_redraw()
 var host
 var solo_view
 var initial_slash := {}
@@ -11,9 +23,9 @@ var initial_slash := {}
 @export var fall_limit := 600.0
 @export_range(0.0, 1.0) var ghost_alpha := 0.30
 
-@onready var a = $Surface/A
-@onready var b = $Inner/B
-@onready var status: Label = $HUD/Status
+var a
+var b
+var status: Label
 var player
 var side := 1
 var flags: Dictionary
@@ -28,6 +40,11 @@ var devices: Array[Node] = []
 var original_colors := {}
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+	a = $Surface/A
+	b = $Inner/B
+	status = $HUD/Status
 	run = get_tree().get_meta("turn_run", {"map": preview_map, "flags": {}, "entry": &"Start"})
 	get_tree().set_meta("turn_run", run)
 	flags = run.flags
@@ -54,6 +71,7 @@ func _ready() -> void:
 	for actor in [a, b]:
 		actor.global_position = point.get_node(str(actor.name)).global_position
 	if not get_parent().has_method("select_side"):
+		build_side_walls([])
 		solo_view = preload("res://scripts/rooms/room_camera.gd").new()
 		add_child(solo_view)
 	set_side(run.get("side", 1))
@@ -64,6 +82,61 @@ func _ready() -> void:
 		busy = false
 		freeze(false)
 	run.fade = false
+
+func _draw() -> void:
+	if not Engine.is_editor_hint() or not show_bounds_in_editor or not bounds.has_area():
+		return
+	var color := Color("#ffdb66")
+	var top_right := Vector2(bounds.end.x, bounds.position.y)
+	var bottom_left := Vector2(bounds.position.x, bounds.end.y)
+	draw_dashed_line(bounds.position, top_right, color, 2.0)
+	draw_dashed_line(top_right, bounds.end, color, 2.0)
+	draw_dashed_line(bounds.end, bottom_left, color, 2.0)
+	draw_dashed_line(bottom_left, bounds.position, color, 2.0)
+	var caption := "Room  %s × %s" % [bounds.size.x, bounds.size.y]
+	draw_string(ThemeDB.fallback_font, bounds.position + Vector2(8, 20), caption,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
+
+func build_side_walls(rooms: Array) -> void:
+	var walls := StaticBody2D.new()
+	walls.name = "SideWalls"
+	walls.collision_layer = 3 # 表世界与里世界共用边界。
+	walls.collision_mask = 0
+	for direction: float in [-1.0, 1.0]:
+		var edge_x := bounds.position.x if direction < 0 else bounds.end.x
+		var wall_x := edge_x + direction * SIDE_WALL_THICKNESS * 0.5
+		var openings: Array[Vector2] = []
+		for neighbor in rooms:
+			if neighbor == self:
+				continue
+			var rect := Rect2(to_local(neighbor.to_global(neighbor.bounds.position)), neighbor.bounds.size)
+			var neighbor_edge := rect.end.x if direction < 0 else rect.position.x
+			if not is_equal_approx(edge_x, neighbor_edge):
+				continue
+			var top := maxf(bounds.position.y, rect.position.y)
+			var bottom := minf(bounds.end.y, rect.end.y)
+			if top < bottom:
+				openings.append(Vector2(top, bottom))
+		openings.sort_custom(func(first: Vector2, second: Vector2) -> bool: return first.x < second.x)
+		var wall_top := bounds.position.y
+		for opening in openings:
+			add_side_wall(walls, wall_x, wall_top, opening.x)
+			wall_top = maxf(wall_top, opening.y)
+		add_side_wall(walls, wall_x, wall_top, bounds.end.y)
+	if walls.get_child_count() > 0:
+		add_child(walls)
+	else:
+		walls.free()
+
+func add_side_wall(walls: StaticBody2D, x: float, top: float, bottom: float) -> void:
+	if bottom <= top:
+		return
+	var rectangle := RectangleShape2D.new()
+	rectangle.size = Vector2(SIDE_WALL_THICKNESS, bottom - top)
+	var collision := CollisionShape2D.new()
+	collision.shape = rectangle
+	collision.position = Vector2(x, (top + bottom) * 0.5)
+	walls.add_child(collision)
 
 func world_of(obj: Node) -> int:
 	return 2 if obj == b or $Inner.is_ancestor_of(obj) else 1
@@ -134,7 +207,7 @@ func nearest():
 	return best
 
 func read_note(heading: String, body: String, pause_player: bool) -> void:
-	$HUD/Reader/Text.text = heading + "\n\n" + body + "\n\n[E / 空格] 收起"
+	$HUD/Reader/Text.text = heading + "\n\n" + body + "\n\n[X] 收起"
 	$HUD/Reader.show()
 	freeze(pause_player)
 
@@ -252,6 +325,8 @@ func update_devices() -> void:
 					respawn(actor)
 
 func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	if busy:
 		return
 	if Input.is_action_just_pressed("reset_level") and run.map:
@@ -288,7 +363,7 @@ func _physics_process(delta: float) -> void:
 		if busy:
 			return
 	notice_time -= delta
-	var hint := "[E] " + str(target.caption) if target else "A/D 移动   Z 跳   C 冲刺   Tab 换人"
+	var hint := "[X] " + str(target.caption) if target else "A/D 移动   Z 跳   C 冲刺   Tab 换人"
 	if notice_time > 0:
 		hint = notice
 	status.text = "%s   |   %s\n%s" % [title, "A · 表世界" if side == 1 else "B · 里世界", hint]

@@ -98,4 +98,21 @@ func run() -> void:
 	validator.validate(broken)
 	check(str(validator.problems).contains("首房未拼入布局"), "validator rejects unplaced first room")
 	validator.free()
+	for side in [1, 2]:
+		room.set_side(side)
+		var actor: CharacterBody2D = room.player
+		var start_x_at_edge: float = 30.0 if side == 1 else room.bounds.end.x - 30.0
+		var edge_x: float = 12.0 if side == 1 else room.bounds.end.x - 12.0
+		var direction := "left" if side == 1 else "right"
+		actor.position = Vector2(start_x_at_edge, 270)
+		actor.reset_motion()
+		Input.action_press(direction)
+		await wait_ticks(22)
+		var stopped_at: Vector2 = actor.position
+		var stable := true
+		for frame in 12:
+			await wait_ticks(1)
+			stable = stable and actor.position.is_equal_approx(stopped_at) and actor.is_on_wall()
+		Input.action_release(direction)
+		check(stable and absf(stopped_at.x - edge_x) < 1.0, "standalone wall holds actor %s steadily at the edge" % actor.name)
 	quit(1 if errors else 0)

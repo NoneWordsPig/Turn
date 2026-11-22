@@ -1,4 +1,4 @@
-extends Camera2D
+extends "res://scripts/dash_camera.gd"
 
 ## 单个镜头负责整张拼接地图；人物在画面中段自由活动，靠近外缘才卷动。
 var room: Node2D
@@ -49,7 +49,7 @@ func update_view(delta: float) -> void:
 
 func _draw() -> void:
 	var size := get_viewport_rect().size
-	var screen := Rect2(-size * 0.5, size)
+	var screen := Rect2(offset - size * 0.5, size)
 	var window := Rect2(visible_bounds.position - global_position, visible_bounds.size).intersection(screen)
 	var matte := Color("#10181f")
 	if not window.has_area():
