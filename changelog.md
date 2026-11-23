@@ -6,6 +6,7 @@
 
 ### Added
 
+- 新增八房间音效试听关 `res://tests/audio-binging/AudioLab.tscn`。按 M 打开面板，可试听和切换每个触发态的备选。输入回放覆盖 73 个音效事件。
 - 在 Godot 的 2D 画布中用黄色虚线和尺寸标出 Room 的 Bounds。可在 Room 的检查器关闭 Show Bounds In Editor。
 
 ### Fixed

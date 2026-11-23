@@ -1,0 +1,278 @@
+extends SceneTree
+
+const LAB := preload("res://tests/audio-binging/AudioLab.tscn")
+
+var level
+var bank
+var seen := {}
+var previewed := {}
+var errors := PackedStringArray()
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func verify(value: bool, message: String) -> void:
+	if not value:
+		errors.append(message)
+		push_error(message)
+
+func frames(count: int) -> void:
+	for index in count:
+		await physics_frame
+
+func tap(action: StringName, held := 1) -> void:
+	Input.action_press(action)
+	await frames(held)
+	Input.action_release(action)
+	await frames(2)
+
+func walk(target: float, limit := 260, jump := false) -> bool:
+	var right: bool = level.a.global_position.x < target
+	var action := &"right" if right else &"left"
+	Input.action_press(action)
+	if jump:
+		Input.action_press(&"jump")
+	var success := false
+	for index in limit:
+		await physics_frame
+		var distance: float = target - level.a.global_position.x
+		if (right and distance < 4.0) or (not right and distance > -4.0):
+			success = true
+			break
+	Input.action_release(action)
+	if jump:
+		Input.action_release(&"jump")
+	await frames(4)
+	return success
+
+func go(x: float, jump := false) -> void:
+	var room_position: float = level.active.global_position.x
+	var target := room_position + x
+	verify(await walk(target, 240, jump), "%s 无法从 X %d 到达 X %d" % [
+		level.active.name, int(level.a.global_position.x - room_position), int(x),
+	])
+
+func room_is(expected: String) -> void:
+	verify(level.active.name == expected, "预期进入 %s，实际为 %s" % [expected, level.active.name])
+
+func mark(event_id: String, variant: int, previewing: bool) -> void:
+	if previewing:
+		previewed[event_id] = variant
+	else:
+		seen[event_id] = variant
+
+func select_variant(event_id: String, number: int) -> void:
+	var parts := event_id.rsplit("/", true, 1)
+	var group_index: int = bank.groups.find(parts[0])
+	bank.group_picker.select(group_index)
+	bank.group_picker.item_selected.emit(group_index)
+	for index in bank.event_picker.item_count:
+		if bank.event_picker.get_item_text(index) == parts[1]:
+			bank.event_picker.select(index)
+			bank.event_picker.item_selected.emit(index)
+			break
+	bank.variant_picker.select(number - 1)
+	bank.variant_picker.item_selected.emit(number - 1)
+
+func run() -> void:
+	level = LAB.instantiate()
+	root.add_child(level)
+	current_scene = level
+	bank = level.get_node("Audio")
+	bank.clip_played.connect(mark)
+	await frames(8)
+	check_bank()
+	await motion()
+	await switches()
+	await cargo()
+	await access()
+	await optics()
+	await power()
+	await structures()
+	await resonance()
+	await check_resets()
+	var unplayed := PackedStringArray()
+	for event_id in bank.catalog:
+		if not seen.has(event_id):
+			unplayed.append(event_id)
+	unplayed.sort()
+	print("Audio Lab · %d rooms · %d/%d live events · %d failures" % [
+		level.rooms.size(), seen.size(), bank.catalog.size(), errors.size(),
+	])
+	if not unplayed.is_empty():
+		print("Events still to exercise: ", unplayed)
+	verify(unplayed.is_empty(), "所有音效事件都应在实机路线触发")
+	bank.stop_all()
+	current_scene = null
+	level.queue_free()
+	for index in 15:
+		# Allow the audio mixer to retire voices before a fixed-FPS headless run exits.
+		OS.delay_msec(5)
+		await process_frame
+	quit(0 if errors.is_empty() else 1)
+
+func check_bank() -> void:
+	verify(bank.catalog.size() == 73, "目录应收录 73 个事件")
+	var files := 0
+	for event_id: String in bank.catalog:
+		for number in range(1, bank.catalog[event_id].size() + 1):
+			var stream: AudioStream = bank.stream_for(event_id, number)
+			verify(stream != null and stream.get_length() > 0.0, "无法加载 %s · %d" % [event_id, number])
+			if stream is AudioStreamWAV and bank.is_loop(event_id):
+				verify(stream.loop_mode == AudioStreamWAV.LOOP_FORWARD and stream.loop_end > 0, "循环端点无效 " + event_id)
+			files += 1
+	verify(files == 131, "应导入 131 条音效")
+	const STEP := "character/running/footstep"
+	bank.toggle_panel()
+	verify(bank.panel.visible, "试听面板应当展开")
+	select_variant(STEP, 3)
+	bank.preview()
+	verify(previewed.get(STEP) == 3, "试听应选择备选 3")
+	bank.toggle_panel()
+	verify(not bank.preview_player.playing, "隐藏面板应停止试听")
+
+func motion() -> void:
+	room_is("MotionLab")
+	await go(126)
+	verify(seen.get("character/running/footstep") == 3, "脚步的实机触发应使用同一备选")
+	await tap(&"dash")
+	await frames(20)
+	await tap(&"jump", 16)
+	await frames(30)
+	await go(111)
+	await tap(&"dash")
+	await frames(20)
+	await tap(&"turn")
+	await tap(&"turn")
+	await go(132)
+	await go(239, true)
+	await go(485)
+	await tap(&"jump", 20)
+	await frames(45)
+	await go(613)
+	await tap(&"jump", 20)
+	await frames(45)
+	await go(810)
+	room_is("SwitchBay")
+
+func switches() -> void:
+	await go(110)
+	await tap(&"interact")
+	await tap(&"interact")
+	await go(225)
+	await tap(&"interact")
+	await tap(&"interact")
+	await tap(&"interact")
+	await go(402)
+	await tap(&"interact")
+	await tap(&"interact")
+	await tap(&"interact")
+	await go(646)
+	await tap(&"interact")
+	await frames(18)
+	await go(810)
+	room_is("CargoBay")
+
+func cargo() -> void:
+	await go(180)
+	await tap(&"right", 100)
+	verify(level.active.flag_on(&"sound_cargo_plate"), "箱子应压住负载板")
+	verify(not bank.loops.has(level.active.get_node("Surface/Ballast")), "箱子顶住挡块后应停播摩擦循环")
+	await go(417, true)
+	await go(689)
+	await tap(&"interact")
+	await frames(25)
+	room_is("AccessBay")
+
+func access() -> void:
+	await go(635)
+	await tap(&"interact")
+	room_is("AccessBay")
+	verify(seen.has("mechanisms/portal/blocked"), "上锁通道应播放拒绝音")
+	await go(477)
+	await tap(&"interact")
+	await go(368)
+	await tap(&"interact")
+	await go(316)
+	await tap(&"interact")
+	await tap(&"interact")
+	await go(477)
+	await tap(&"interact")
+	await go(635)
+	await tap(&"interact")
+	await frames(25)
+	room_is("OpticsBay")
+
+func optics() -> void:
+	await go(463)
+	await tap(&"interact")
+	await tap(&"interact")
+	await tap(&"interact")
+	await go(238)
+	await tap(&"interact")
+	await go(-85)
+	room_is("PowerBay")
+	for source in bank.loops:
+		verify(not source.is_in_group("optics"), "离开光路间应停播两台光源")
+
+func power() -> void:
+	await tap(&"left", 34)
+	await frames(20)
+	verify(seen.has("mechanisms/spikes/hit") and seen.has("character/respawn/return"), "撞针后应有受击和重生音")
+	await go(656)
+	await tap(&"interact")
+	await tap(&"interact")
+	await tap(&"interact")
+	for x in [504, 384, 260]:
+		await go(x)
+		await tap(&"interact")
+		await frames(10)
+		await tap(&"interact")
+	await go(74)
+	await tap(&"interact")
+	await frames(25)
+	room_is("StructureBay")
+
+func structures() -> void:
+	await go(194)
+	await tap(&"interact")
+	await frames(95)
+	await go(415)
+	await frames(90)
+	verify(seen.has("mechanisms/fragile_floor/collapse"), "易碎地板踩住后应塌落")
+	await go(365)
+	await go(482, true)
+	await go(533)
+	await tap(&"dash")
+	await frames(18)
+	await tap(&"dash")
+	await frames(18)
+	await go(830)
+	room_is("ResonanceBay")
+
+func resonance() -> void:
+	await go(138)
+	await tap(&"interact")
+	await frames(365)
+	await go(330)
+	await tap(&"interact")
+	await tap(&"interact")
+	await go(452)
+	await tap(&"interact")
+	await frames(115)
+	await go(679)
+	await tap(&"interact")
+	verify(level.completed, "全线应能走到终点")
+	verify(bank.loops.is_empty(), "结束时应没有持续音")
+
+func check_resets() -> void:
+	await tap(&"reset")
+	verify(not level.completed and not level.active.flag_on(&"sound_resonance_dial"), "R 应清除终端房本地状态")
+	verify(level.active.flag_on(&"sound_access_clear"), "R 应保留跨房印记")
+	verify(bank.variant_number("character/running/footstep") == 3, "R 应保留当前选音")
+	await tap(&"reset_level")
+	level = current_scene
+	bank = level.get_node("Audio")
+	room_is("MotionLab")
+	verify(not level.active.flag_on(&"sound_access_clear"), "F4 应清除整关印记")
+	verify(bank.variant_number("character/running/footstep") == 1, "F4 应恢复默认备选")

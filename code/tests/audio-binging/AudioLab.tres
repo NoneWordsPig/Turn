@@ -1,0 +1,62 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/level_map.gd" id="map"]
+[ext_resource type="Script" path="res://scripts/rooms/route.gd" id="route"]
+[ext_resource type="Script" path="res://scripts/rooms/recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="AccessRecipe"]
+script = ExtResource("recipe")
+items = PackedStringArray("sound_access_one", "sound_access_two")
+output = &"sound_access_clear"
+mode = 2
+wrong_order = 1
+
+[sub_resource type="Resource" id="CargoBayToAccess"]
+script = ExtResource("route")
+source_room = "res://tests/audio-binging/rooms/CargoBay.tscn"
+exit_id = &"ToAccess"
+target_room = "res://tests/audio-binging/rooms/AccessBay.tscn"
+entry = &"Start"
+
+[sub_resource type="Resource" id="AccessBayToCargo"]
+script = ExtResource("route")
+source_room = "res://tests/audio-binging/rooms/AccessBay.tscn"
+exit_id = &"ToCargo"
+target_room = "res://tests/audio-binging/rooms/CargoBay.tscn"
+entry = &"FromAccess"
+
+[sub_resource type="Resource" id="AccessBayToOptics"]
+script = ExtResource("route")
+source_room = "res://tests/audio-binging/rooms/AccessBay.tscn"
+exit_id = &"ToOptics"
+target_room = "res://tests/audio-binging/rooms/OpticsBay.tscn"
+entry = &"Start"
+required_flag = &"sound_access_clear"
+
+[sub_resource type="Resource" id="OpticsBayToAccess"]
+script = ExtResource("route")
+source_room = "res://tests/audio-binging/rooms/OpticsBay.tscn"
+exit_id = &"ToAccess"
+target_room = "res://tests/audio-binging/rooms/AccessBay.tscn"
+entry = &"FromOptics"
+
+[sub_resource type="Resource" id="PowerBayToStructure"]
+script = ExtResource("route")
+source_room = "res://tests/audio-binging/rooms/PowerBay.tscn"
+exit_id = &"ToStructure"
+target_room = "res://tests/audio-binging/rooms/StructureBay.tscn"
+entry = &"Start"
+
+[sub_resource type="Resource" id="StructureBayToPower"]
+script = ExtResource("route")
+source_room = "res://tests/audio-binging/rooms/StructureBay.tscn"
+exit_id = &"ToPower"
+target_room = "res://tests/audio-binging/rooms/PowerBay.tscn"
+entry = &"FromStructure"
+
+[resource]
+script = ExtResource("map")
+layout = "res://tests/audio-binging/AudioLab.tscn"
+first_room = "res://tests/audio-binging/rooms/MotionLab.tscn"
+recipes = Array[ExtResource("recipe")]([SubResource("AccessRecipe")])
+routes = Array[ExtResource("route")]([SubResource("CargoBayToAccess"), SubResource("AccessBayToCargo"), SubResource("AccessBayToOptics"), SubResource("OpticsBayToAccess"), SubResource("PowerBayToStructure"), SubResource("StructureBayToPower")])
