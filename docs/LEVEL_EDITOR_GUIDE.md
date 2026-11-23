@@ -73,6 +73,13 @@ Demo 从中庭开始。A/D 或左右键移动，**Z 跳、C 水平冲刺、Tab �
 
 更多组件的参数、可复用范围和自动检查命令见 [机关目录](MECHANISM_CATALOG.md) 与 [关卡生成规范](LEVEL_GENERATION_STANDARD.md)。
 
+## 为角色和机关接入音效
+
+1. 在 [音效库](../music/README.md) 找到对应事件，例如 `character/jumping/takeoff` 或 `mechanisms/pressure_plate/press`。比较 `备选1`、`备选2` 等文件，记下选用编号。
+2. 把选定文件复制到 `code/assets/audio/sfx/` 对应的事件路径，等 Godot 完成导入。在场景中添加 `AudioStreamPlayer2D` 并将导入资源拖到 **Stream**。需要跟随界面或控制侧播放的音效可用 `AudioStreamPlayer`。
+3. 在事件真正发生时调用播放器。起跳与落地分别接物理事件，按钮和压板分别接按下、回弹。门桥与接收器读实际通路或得光状态。连续音在动作开始时启动，在结束、重生或离场时停止。
+4. 单房按 **F6** 比较音量与触发时间，再从完整 Level 验证跨世界反馈和跨房停播。播放时机和素材来源见 [音效接入指引](../music/for_agent.md)。
+
 ## 旧版 Relay 单场景原型
 
 下面保留旧关的制作方式，适用于 `res://levels/` 下的 Relay 和 LevelTemplate。四房间样板使用上面的 Room 工作流。
