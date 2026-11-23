@@ -7,9 +7,9 @@
 | 任务 | 入口 |
 | --- | --- |
 | 理解玩法、设计状态和验证目标 | [游戏设计](docs/game_design.md) |
-| 判断某区域长什么样、表里角色能看到或碰到什么 | [场景与世界规则 · Agent](docs/rules_for_agent)，设定背景见[世界观架构](docs/世界观架构.md) |
-| 编排场景、首次揭示和记录 | [情节编排 · Agent](docs/plot_for_agent)，可用的玩家文案见[情节设计](docs/情节设计) |
-| 制作角色、机关或可拼图块，绑定 Godot 中的视觉状态 | [美术制作与绑定 · Agent](art/design_for_agent.md)，整体方向见[美术设计](art/basic_design) |
+| 判断某区域长什么样、表里角色能看到或碰到什么 | [场景与世界规则 · Agent](docs/rules_for_agent.md)，设定背景见[世界观架构](docs/世界观架构.md) |
+| 编排剧情关、首次揭示、记录和过场 | [游戏剧情](docs/游戏剧情.md)，站内研究前史见[世界故事线](docs/世界故事线.md) |
+| 制作角色、机关或可拼图块，绑定 Godot 中的视觉状态 | [美术制作与绑定 · Agent](art/design_for_agent.md)，整体方向见[美术设计](art/basic_design.md) |
 | 在 Godot 编辑器里画房、摆机关、试玩和打包 | [关卡制作指南](docs/LEVEL_EDITOR_GUIDE.md) |
 | 搭建 Room 和 Level，配置接缝、重生和验收 | [关卡生成规范](docs/LEVEL_GENERATION_STANDARD.md) |
 | 查已有机关、Inspector 参数和可组合能力 | [机关目录](docs/MECHANISM_CATALOG.md) |
@@ -25,6 +25,6 @@
 
 ## 开始一个制关任务
 
-1. 从[制关任务模板](docs/AI_LEVEL_CREATION_PROMPT.md)整理房间目标、玩家要验证的规则和通关反例。做正篇时，再根据世界、美术和情节指引确认它所属的区域与揭示阶段。
+1. 从[制关任务模板](docs/AI_LEVEL_CREATION_PROMPT.md)整理房间目标、玩家要验证的规则和通关反例。做正篇时，确认本游戏关处于哪个揭示阶段。承担剧情任务时，再标注对应剧情关和触发点。
 2. 用[关卡生成规范](docs/LEVEL_GENERATION_STANDARD.md)确认结构和验收，用[机关目录](docs/MECHANISM_CATALOG.md)核对装置是否已有实现。设计行为与组件能力有差距时，先定位差距再选制作方案。
 3. 当前 **F5** 启动开发样板。打开目标 Room 或自建 Level 后按 **F6**。结构检查和实际输入路线的说明见[关卡生成规范的验收章节](docs/LEVEL_GENERATION_STANDARD.md#每关提交前的验收)。
