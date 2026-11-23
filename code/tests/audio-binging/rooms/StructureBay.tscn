@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://tests/audio-binging/audio_player.gd" id="player"]
 [ext_resource type="Script" path="res://tests/audio-binging/audio_station.gd" id="station"]
 
+[ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="WorldRules"]
+
 [sub_resource type="RectangleShape2D" id="GuideWallShape"]
 size = Vector2(28, 128)
 
@@ -26,11 +28,14 @@ preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 768, 384)
 title = "07 · 结构试验间"
 fall_limit = 380.0
+surface_skin = "scene_store"
+window_centers = PackedFloat32Array(652)
+beam_centers = PackedFloat32Array(72, 291, 580)
 
 [node name="Backdrop" type="Polygon2D" parent="."]
 z_index = -10
 polygon = PackedVector2Array(0, 0, 768, 0, 768, 384, 0, 384)
-color = Color(0.2, 0.1725, 0.2314, 1)
+color = Color(0.1804, 0.1686, 0.2, 1)
 
 [node name="Directions" type="Label" parent="."]
 offset_left = 24.0
@@ -55,6 +60,9 @@ script = ExtResource("player")
 position = Vector2(63, 270)
 caption = "返回动力间"
 reach = 37.0
+
+[node name="Rules" parent="Surface/ToPower" instance=ExtResource("WorldRules")]
+usable_in = 3
 
 
 [node name="WallToggle" parent="Surface" instance=ExtResource("Lever")]

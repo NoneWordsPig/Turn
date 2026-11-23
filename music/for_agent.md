@@ -12,7 +12,7 @@
 | --- | --- |
 | `jumping/takeoff`、`jumping/land` | 物理接受起跳、下降后首次接地。落地接跑复用同一事件，缓冲跳在同一帧发生时仍保留各自转换。 |
 | `dashing/start`、`recover`、`wall_hit` | 冲刺被接受时放启动音。自然结束放收势音，实际撞墙放撞击音。 |
-| `running/footstep`、`stop`、`turning/pivot` | 实际接地跑动时按落脚帧或累计地面位移播放。停步和转向各用一次状态变化。 |
+| `running/footstep`、`stop` | 实际接地跑动时按落脚帧或累计地面位移播放。停步时播放一次。转身静音，保留 `turning/pivot/` 目录。 |
 | `button/press`、`button/release` | 有效操作才播压下。回弹按按钮的实体或动画释放事件；单次按钮可在短过渡后调用。 |
 | `pressure_plate/press`、`pressure_plate/release` | 使用压板当前占用与上一帧的变化，持续、一次和翻转模式共用实体反馈。 |
 | 门、桥、光接收器 | 使用碰撞通路和照射结果的变化。初始化、回房和重置时先同步端点；跨世界机关以结果发生侧为准。 |
@@ -49,7 +49,6 @@
 | `character/respawn/return` | `备选1.wav`（A / teleport_003.wav，0.41 秒） · `备选2.wav`（L / Blinl (stuff:save point).wav，2.97 秒） |
 | `character/running/footstep` | `备选1.ogg`（K / footstep_concrete_000.ogg，0.11 秒） · `备选2.ogg`（Y / steps_platform.ogg，0.46 秒） · `备选3.ogg`（Y / steps_platform2.ogg，0.46 秒） · `备选4.ogg`（K / footstep_wood_001.ogg，0.25 秒） |
 | `character/running/stop` | `备选1.ogg`（I / scratch_001.ogg，0.14 秒） · `备选2.ogg`（K / impactGeneric_light_000.ogg，0.14 秒） |
-| `character/turning/pivot` | `scratch_002.ogg`（I / scratch_002.ogg，0.14 秒） |
 | `mechanisms/breakable_wall/break` | `备选1.wav`（L / Brick.wav，1.48 秒） · `备选2.ogg`（Y / explode.ogg，0.58 秒） · `备选3.wav`（A / explosion_001.wav，1.08 秒） |
 | `mechanisms/breakable_wall/crack` | `备选1.ogg`（K / impactMining_002.ogg，0.80 秒） · `备选2.ogg`（K / impactGlass_light_002.ogg，0.21 秒） |
 | `mechanisms/bridge/deploy` | `备选1.ogg`（Y / cogs.ogg，1.51 秒） · `备选2.ogg`（Y / boxopen.ogg，1.36 秒） |

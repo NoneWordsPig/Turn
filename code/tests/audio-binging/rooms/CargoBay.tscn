@@ -12,17 +12,24 @@
 [ext_resource type="Script" path="res://tests/audio-binging/audio_crate.gd" id="crate"]
 [ext_resource type="Script" path="res://tests/audio-binging/audio_player.gd" id="player"]
 
+[ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="WorldRules"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
+
 [node name="CargoBay" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 768, 384)
 title = "03 · 配重间"
 fall_limit = 380.0
+surface_skin = "scene_store"
+window_centers = PackedFloat32Array(457)
+beam_centers = PackedFloat32Array(74, 204, 552, 694)
 
 [node name="Backdrop" type="Polygon2D" parent="."]
 z_index = -10
 polygon = PackedVector2Array(0, 0, 768, 0, 768, 384, 0, 384)
-color = Color(0.2, 0.1804, 0.2196, 1)
+color = Color(0.1451, 0.1569, 0.1882, 1)
 
 [node name="Directions" type="Label" parent="."]
 offset_left = 24.0
@@ -30,7 +37,7 @@ offset_top = 78.0
 offset_right = 744.0
 theme_override_colors/font_color = Color(0.86, 0.91, 0.95, 1)
 theme_override_font_sizes/font_size = 16
-text = "先走过脚踏板试听，再把木箱推到矮挡块。箱子压住负载板后，跳过箱子和挡块，经闸门到右端升降通道。"
+text = "先走过脚踏板试听，再把木箱推到矮挡块。箱子压住负载板后，跳过挡块，经闸门到升降通道。里侧的压板也能打开闸门。"
 horizontal_alignment = 1
 autowrap_mode = 3
 [node name="Surface" type="Node2D" parent="."]
@@ -59,14 +66,22 @@ flag = &"sound_cargo_plate"
 accept_player = false
 
 
+[node name="GateInputs" parent="Surface" instance=ExtResource("Logic")]
+inputs = PackedStringArray("sound_cargo_plate", "sound_cargo_relay")
+output = &"sound_cargo_ready"
+condition = 1
+
 [node name="LoadGate" parent="Surface" instance=ExtResource("Door")]
 position = Vector2(553, 224)
-channel = &"sound_cargo_plate"
+channel = &"sound_cargo_ready"
 
 
 [node name="ToAccess" parent="Surface" instance=ExtResource("Portal")]
 position = Vector2(690, 270)
 caption = "升降通道 → 通行校验"
+
+[node name="Rules" parent="Surface/ToAccess" instance=ExtResource("WorldRules")]
+usable_in = 3
 
 [node name="Inner" type="Node2D" parent="."]
 visible = false
@@ -79,6 +94,10 @@ position = Vector2(85, 270)
 script = ExtResource("player")
 collision_mask = 2
 modulate = Color(0.60,0.81,1,1)
+[node name="RelayPad" parent="Inner" instance=ExtResource("Plate")]
+position = Vector2(468, 281)
+flag = &"sound_cargo_relay"
+
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]
 [node name="A" type="Marker2D" parent="Entries/Start"]

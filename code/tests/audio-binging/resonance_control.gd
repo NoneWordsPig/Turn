@@ -9,16 +9,19 @@ extends Node2D
 
 var time_left := 0.0
 var notch := 0
+var timer_started := false
 
 func restore() -> void:
 	time_left = 0.0
 	notch = 0
+	timer_started = false
 	queue_redraw()
 
 func use(room) -> void:
 	match kind:
 		0:
 			time_left = 6.0
+			timer_started = true
 			room.write_flag(output, true, false)
 			room.sound("mechanisms/timed_switch/trigger", self)
 		1:

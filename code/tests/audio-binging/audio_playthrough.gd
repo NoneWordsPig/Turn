@@ -27,7 +27,8 @@ func tap(action: StringName, held := 1) -> void:
 	await frames(2)
 
 func walk(target: float, limit := 260, jump := false) -> bool:
-	var right: bool = level.a.global_position.x < target
+	var actor: Node2D = level.active.player
+	var right := actor.global_position.x < target
 	var action := &"right" if right else &"left"
 	Input.action_press(action)
 	if jump:
@@ -35,7 +36,7 @@ func walk(target: float, limit := 260, jump := false) -> bool:
 	var success := false
 	for index in limit:
 		await physics_frame
-		var distance: float = target - level.a.global_position.x
+		var distance := target - actor.global_position.x
 		if (right and distance < 4.0) or (not right and distance > -4.0):
 			success = true
 			break
@@ -49,7 +50,7 @@ func go(x: float, jump := false) -> void:
 	var room_position: float = level.active.global_position.x
 	var target := room_position + x
 	verify(await walk(target, 240, jump), "%s 无法从 X %d 到达 X %d" % [
-		level.active.name, int(level.a.global_position.x - room_position), int(x),
+		level.active.name, int(level.active.player.global_position.x - room_position), int(x),
 	])
 
 func room_is(expected: String) -> void:
@@ -82,6 +83,8 @@ func run() -> void:
 	bank.clip_played.connect(mark)
 	await frames(8)
 	check_bank()
+	check_art()
+	await verify_locked_seam()
 	await motion()
 	await switches()
 	await cargo()
@@ -112,7 +115,8 @@ func run() -> void:
 	quit(0 if errors.is_empty() else 1)
 
 func check_bank() -> void:
-	verify(bank.catalog.size() == 73, "目录应收录 73 个事件")
+	verify(bank.catalog.size() == 72, "目录应收录 72 个有音效的事件")
+	verify(not bank.catalog.has("character/turning/pivot") and not bank.groups.has("character/turning"), "面板应跳过空的转身目录")
 	var files := 0
 	for event_id: String in bank.catalog:
 		for number in range(1, bank.catalog[event_id].size() + 1):
@@ -121,7 +125,7 @@ func check_bank() -> void:
 			if stream is AudioStreamWAV and bank.is_loop(event_id):
 				verify(stream.loop_mode == AudioStreamWAV.LOOP_FORWARD and stream.loop_end > 0, "循环端点无效 " + event_id)
 			files += 1
-	verify(files == 131, "应导入 131 条音效")
+	verify(files == 130, "应导入 130 条音效")
 	const STEP := "character/running/footstep"
 	bank.toggle_panel()
 	verify(bank.panel.visible, "试听面板应当展开")
@@ -130,6 +134,29 @@ func check_bank() -> void:
 	verify(previewed.get(STEP) == 3, "试听应选择备选 3")
 	bank.toggle_panel()
 	verify(not bank.preview_player.playing, "隐藏面板应停止试听")
+
+func check_art() -> void:
+	for actor in [level.a, level.b]:
+		var art := actor.get_node("Art") as AnimatedSprite2D
+		verify(art.sprite_frames.get_frame_count(&"idle") > 0 and not actor.get_node("Body").visible, "两侧角色应使用美术帧")
+	for room in level.rooms:
+		for world in ["Surface", "Inner"]:
+			var terrain = room.get_node(world + "/TerrainArt")
+			verify(terrain.tile_sources["center_00"] != null, "%s/%s 应使用 art 地块" % [room.name, world])
+		var has_art: bool = not room.room_art.bindings.is_empty() or not room.get_node("Surface").find_children("*", "Sprite2D", true, false).is_empty()
+		verify(has_art, "%s 应装配机关贴图" % room.name)
+		for visual in room.room_art.bindings:
+			verify(visual.sprite_frames.get_animation_names().size() > 0, "%s 缺少 %s 贴图" % [room.name, visual.part])
+
+func verify_locked_seam() -> void:
+	await tap(&"turn")
+	verify(is_equal_approx(level.b.modulate.a, 1.0), "里侧角色应在当前世界完整显示")
+	await go(132)
+	await go(239, true)
+	verify(not await walk(810, 200), "灵不能先跨过动作试验场的共边")
+	room_is("MotionLab")
+	verify(level.a.global_position.x < 768 and level.b.global_position.x < 768, "两侧都应该留在首房")
+	await tap(&"turn")
 
 func motion() -> void:
 	room_is("MotionLab")
@@ -154,6 +181,15 @@ func motion() -> void:
 	await frames(45)
 	await go(810)
 	room_is("SwitchBay")
+	await tap(&"turn")
+	room_is("MotionLab")
+	await go(810)
+	room_is("SwitchBay")
+	await go(-28)
+	room_is("MotionLab")
+	await go(810)
+	room_is("SwitchBay")
+	await tap(&"turn")
 
 func switches() -> void:
 	await go(110)
@@ -174,6 +210,16 @@ func switches() -> void:
 	room_is("CargoBay")
 
 func cargo() -> void:
+	await tap(&"turn")
+	room_is("SwitchBay")
+	await go(810)
+	room_is("CargoBay")
+	await go(689)
+	await tap(&"interact")
+	await frames(25)
+	room_is("CargoBay")
+	verify(level.active.notice == "肉身需先抵达目标房间", "灵先用升降通道时应有拒绝提示")
+	await tap(&"turn")
 	await go(180)
 	await tap(&"right", 100)
 	verify(level.active.flag_on(&"sound_cargo_plate"), "箱子应压住负载板")
@@ -183,6 +229,12 @@ func cargo() -> void:
 	await tap(&"interact")
 	await frames(25)
 	room_is("AccessBay")
+	await tap(&"turn")
+	room_is("CargoBay")
+	await tap(&"interact")
+	await frames(25)
+	room_is("AccessBay")
+	await tap(&"turn")
 
 func access() -> void:
 	await go(635)
@@ -275,4 +327,5 @@ func check_resets() -> void:
 	bank = level.get_node("Audio")
 	room_is("MotionLab")
 	verify(not level.active.flag_on(&"sound_access_clear"), "F4 应清除整关印记")
+	verify(level.surface_visits.size() == 1, "F4 应恢复表侧通行进度")
 	verify(bank.variant_number("character/running/footstep") == 1, "F4 应恢复默认备选")

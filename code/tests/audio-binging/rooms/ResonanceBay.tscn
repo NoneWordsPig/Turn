@@ -18,11 +18,14 @@ preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 768, 384)
 title = "08 · 共振终端"
 fall_limit = 380.0
+surface_skin = "scene_lab"
+window_centers = PackedFloat32Array(174, 431)
+beam_centers = PackedFloat32Array(65, 286, 575, 723)
 
 [node name="Backdrop" type="Polygon2D" parent="."]
 z_index = -10
 polygon = PackedVector2Array(0, 0, 768, 0, 768, 384, 0, 384)
-color = Color(0.1451, 0.1725, 0.2627, 1)
+color = Color(0.1412, 0.1529, 0.2235, 1)
 
 [node name="Directions" type="Label" parent="."]
 offset_left = 24.0

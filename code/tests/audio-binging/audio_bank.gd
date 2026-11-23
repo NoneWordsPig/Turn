@@ -28,7 +28,7 @@ func _ready() -> void:
 				continue
 			var group: String = category.path_join(folder.trim_suffix("/"))
 			var group_path := ASSET_ROOT.path_join(group)
-			groups.append(group)
+			var has_events := false
 			for event_dir in ResourceLoader.list_directory(group_path):
 				if not event_dir.ends_with("/"):
 					continue
@@ -42,6 +42,9 @@ func _ready() -> void:
 				)
 				if not variants.is_empty():
 					catalog[event] = variants
+					has_events = true
+			if has_events:
+				groups.append(group)
 	groups.sort()
 	build_panel()
 
@@ -178,6 +181,11 @@ func build_panel() -> void:
 	toggle.pressed.connect(toggle_panel)
 
 	panel = PanelContainer.new()
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.075, 0.098, 0.13, 0.98)
+	panel_style.border_color = Color("#5a6881")
+	panel_style.set_border_width_all(1)
+	panel.add_theme_stylebox_override("panel", panel_style)
 	ui.add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	panel.offset_left = -382

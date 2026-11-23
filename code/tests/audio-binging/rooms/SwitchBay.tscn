@@ -19,11 +19,14 @@ preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 768, 384)
 title = "02 · 开关与滑门"
 fall_limit = 380.0
+surface_skin = "scene_live"
+window_centers = PackedFloat32Array(157, 607)
+beam_centers = PackedFloat32Array(53, 311, 480, 736)
 
 [node name="Backdrop" type="Polygon2D" parent="."]
 z_index = -10
 polygon = PackedVector2Array(0, 0, 768, 0, 768, 384, 0, 384)
-color = Color(0.1882, 0.2, 0.2078, 1)
+color = Color(0.2, 0.1686, 0.1922, 1)
 
 [node name="Directions" type="Label" parent="."]
 offset_left = 24.0

@@ -20,7 +20,6 @@ func _physics_process(delta: float) -> void:
 	dash_hit_body = null
 	var grounded := is_on_floor()
 	var old_x := position.x
-	var old_facing := facing
 	var was_dashing := dash_time > 0.0
 	var dash_accepted := controlled and charged and (queued_dash or Input.is_action_just_pressed("dash"))
 	var jump_pressed := queued_jump or Input.is_action_just_pressed("jump")
@@ -44,8 +43,6 @@ func _physics_process(delta: float) -> void:
 		mute_landing = false
 	var direction := Input.get_axis("left", "right") if controlled else 0.0
 	var grounded_run := grounded and is_on_floor() and not (was_dashing or dash_accepted or jump_accepted)
-	if grounded_run and old_facing != facing and direction != 0.0:
-		action_sound.emit("character/turning/pivot")
 	var distance := absf(position.x - old_x)
 	var running := grounded_run and direction != 0.0 and distance > 0.3
 	if running:

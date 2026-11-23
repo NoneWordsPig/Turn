@@ -6,6 +6,7 @@
 
 ### Added
 
+- 音效试听关接入生活区、实验区、仓库区和里侧美术。共边和升降通道由肉身先抵达后开放给灵，去掉转身音效并保留目录。
 - 新增八房间音效试听关 `res://tests/audio-binging/AudioLab.tscn`。按 M 打开面板，可试听和切换每个触发态的备选。输入回放覆盖 73 个音效事件。
 - 在 Godot 的 2D 画布中用黄色虚线和尺寸标出 Room 的 Bounds。可在 Room 的检查器关闭 Show Bounds In Editor。
 

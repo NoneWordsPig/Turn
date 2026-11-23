@@ -12,18 +12,22 @@
 [ext_resource type="Script" path="res://tests/audio-binging/audio_player.gd" id="player"]
 [ext_resource type="Script" path="res://tests/audio-binging/audio_station.gd" id="station"]
 
+[ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="WorldRules"]
+
 [node name="PowerBay" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 768, 384)
 title = "06 · 动力与危险物"
 fall_limit = 380.0
+surface_skin = "scene_store"
+beam_centers = PackedFloat32Array(74, 229, 396, 560, 699)
 initial_flags = Array[StringName]([&"sound_power_rail_off", &"sound_power_laser_off", &"sound_power_steam_off"])
 
 [node name="Backdrop" type="Polygon2D" parent="."]
 z_index = -10
 polygon = PackedVector2Array(0, 0, 768, 0, 768, 384, 0, 384)
-color = Color(0.2235, 0.1647, 0.2039, 1)
+color = Color(0.149, 0.1647, 0.2039, 1)
 
 [node name="Directions" type="Label" parent="."]
 offset_left = 24.0
@@ -61,7 +65,7 @@ disabled_by = &"sound_power_spikes_off"
 [node name="RailToggle" parent="Surface" instance=ExtResource("Lever")]
 position = Vector2(504, 270)
 script = ExtResource("station")
-caption = "电轨开关"
+caption = "电轨旁路"
 flag = &"sound_power_rail_off"
 
 
@@ -77,7 +81,7 @@ metadata/audio_part = "electrified_rail"
 [node name="LaserToggle" parent="Surface" instance=ExtResource("Lever")]
 position = Vector2(384, 270)
 script = ExtResource("station")
-caption = "激光开关"
+caption = "激光旁路"
 flag = &"sound_power_laser_off"
 
 
@@ -93,7 +97,7 @@ metadata/audio_part = "laser_hazard"
 [node name="SteamToggle" parent="Surface" instance=ExtResource("Lever")]
 position = Vector2(260, 270)
 script = ExtResource("station")
-caption = "蒸汽开关"
+caption = "蒸汽旁路"
 flag = &"sound_power_steam_off"
 
 
@@ -109,6 +113,9 @@ metadata/audio_part = "steam_vent"
 [node name="ToStructure" parent="Surface" instance=ExtResource("Portal")]
 position = Vector2(74, 270)
 caption = "升降通道 → 结构间"
+
+[node name="Rules" parent="Surface/ToStructure" instance=ExtResource("WorldRules")]
+usable_in = 3
 
 [node name="Inner" type="Node2D" parent="."]
 visible = false

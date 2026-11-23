@@ -13,17 +13,22 @@
 [ext_resource type="Script" path="res://tests/audio-binging/audio_player.gd" id="player"]
 [ext_resource type="Script" path="res://tests/audio-binging/audio_station.gd" id="station"]
 
+[ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="WorldRules"]
+
 [node name="AccessBay" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 768, 384)
 title = "04 · 通行校验室"
 fall_limit = 380.0
+surface_skin = "scene_lab"
+window_centers = PackedFloat32Array(134, 482)
+beam_centers = PackedFloat32Array(72, 263, 617, 747)
 
 [node name="Backdrop" type="Polygon2D" parent="."]
 z_index = -10
 polygon = PackedVector2Array(0, 0, 768, 0, 768, 384, 0, 384)
-color = Color(0.1608, 0.1961, 0.2431, 1)
+color = Color(0.149, 0.2078, 0.2471, 1)
 
 [node name="Directions" type="Label" parent="."]
 offset_left = 24.0
@@ -49,11 +54,17 @@ position = Vector2(733, 270)
 caption = "返回配重间"
 reach = 36.0
 
+[node name="Rules" parent="Surface/ToCargo" instance=ExtResource("WorldRules")]
+usable_in = 3
+
 
 [node name="ToOptics" parent="Surface" instance=ExtResource("Portal")]
 position = Vector2(635, 270)
 caption = "光学通道 · 需两块印记"
 reach = 44.0
+
+[node name="Rules" parent="Surface/ToOptics" instance=ExtResource("WorldRules")]
+usable_in = 3
 
 
 [node name="SealDisplay" parent="Surface" instance=ExtResource("Collector")]
