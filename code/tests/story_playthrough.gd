@@ -40,7 +40,7 @@ func walk(actor: Node2D, x: float) -> void:
 	await ticks(5)
 
 func run() -> void:
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://scenes/story/quarters/Quarters.tscn")
 	await ticks(10)
 	var quarters = current_scene
 	var body = quarters.get_node("Body")

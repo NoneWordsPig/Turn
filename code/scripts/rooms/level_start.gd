@@ -150,7 +150,7 @@ func track(actor) -> void:
 	var point: Vector2 = old.to_local(actor.global_position)
 	if old.bounds.grow_individual(half_size.x, half_size.y, half_size.x, half_size.y).has_point(point):
 		return
-	if point.y > minf(old.fall_limit, old.bounds.end.y):
+	if point.y > minf(old.fall_y(), old.bounds.end.y):
 		old.respawn(actor)
 
 func _physics_process(delta: float) -> void:
@@ -182,7 +182,7 @@ func _physics_process(delta: float) -> void:
 		if room_pause_left > 0.0:
 			return
 	var target_side := side
-	if not active.get_node("HUD/Reader").visible and Input.is_action_just_pressed("turn"):
+	if not active.get_node("HUD/Reader").visible and Input.is_action_just_pressed("turn") and map.permits_turn(active.flags):
 		target_side = 3-side
 	if target_side != side:
 		select_side(target_side)

@@ -9,6 +9,8 @@ const DashCamera = preload("res://scripts/dash_camera.gd")
 ## 空中水平加速度相对地面的比例。
 @export_range(0.1, 1.0, 0.05) var air_control := 0.7
 @export_range(40, 180) var crouch_speed := 80.0
+## 跑步循环的播放帧率。待机动画单独计时。
+@export_range(1.0, 24.0, 0.5) var run_animation_fps := 10.0
 @export_group("Jump")
 @export_range(100, 750) var jump_speed := 470.0
 @export_range(400, 2000) var gravity := 1250.0
@@ -81,7 +83,7 @@ func _process(delta: float) -> void:
 		figure_row = row
 		figure_clock = 0.0
 	elif not finished:
-		figure_clock = fmod(figure_clock + delta * (18.0 if running else 5.0), 8.0)
+		figure_clock = fmod(figure_clock + delta * (run_animation_fps if running else 5.0), 8.0)
 	$Figure.frame = row * 8 + int(figure_clock)
 	$Figure.scale.x = facing * 1.1
 

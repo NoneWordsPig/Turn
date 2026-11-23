@@ -1,6 +1,6 @@
 [gd_resource type="TileSet" format=3 uid="uid://cfllqrqt2vuaw"]
 
-[ext_resource type="Texture2D" path="res://assets/art/inner.png" id="inner"]
+[ext_resource type="Texture2D" uid="uid://4qia8pd78rsx" path="res://assets/art/inner.png" id="inner"]
 
 [sub_resource type="TileSetAtlasSource" id="atlas_inner"]
 resource_name = "里侧"

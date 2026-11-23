@@ -5,11 +5,17 @@ const LevelMap = preload("res://scripts/rooms/level_map.gd")
 const SIDE_WALL_THICKNESS := 16.0
 @export var preview_map: LevelMap
 ## 本地坐标中的房间矩形；在 Level 画布中与相邻 Room 共边。
-@export var bounds := Rect2(0,-256,768,640):
+@export var bounds := Rect2(0, 0, 1024, 576):
 	set(value):
 		bounds = value
 		if Engine.is_editor_hint():
 			queue_redraw()
+## 按 32 像素一格修改房间宽高。Bounds 保留左上角坐标和精确像素值。
+@export_custom(PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR) var size_in_tiles: Vector2i:
+	get:
+		return Vector2i((bounds.size / 32).round())
+	set(value):
+		bounds = Rect2(bounds.position, Vector2(value.maxi(1) * 32))
 ## 在 Godot 的 2D 画布上标出房间边界。
 @export var show_bounds_in_editor := true:
 	set(value):
@@ -20,7 +26,8 @@ var host
 var solo_view
 var initial_slash := {}
 @export var title := "房间"
-@export var fall_limit := 600.0
+## 自定义重生线的本地 Y 坐标，0 随房间下边界自动计算。
+@export var fall_limit := 0.0
 @export_range(0.0, 1.0) var ghost_alpha := 0.30
 
 var a
@@ -37,7 +44,11 @@ var inspecting := false
 var notice := ""
 var notice_time := 0.0
 var devices: Array[Node] = []
+var floor_doors: Array[Area2D] = []
 var original_colors := {}
+
+func fall_y() -> float:
+	return fall_limit if fall_limit != 0 else maxf(600, bounds.end.y + 32)
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -51,6 +62,8 @@ func _ready() -> void:
 	for world in [$Surface, $Inner]:
 		for obj in world.get_children():
 			devices.append(obj)
+			if obj.is_in_group("floor_doors"):
+				floor_doors.append(obj)
 			if obj.is_in_group("optics"):
 				initial_slash[obj] = obj.slash
 			original_colors[obj] = obj.modulate
@@ -342,32 +355,42 @@ func _physics_process(delta: float) -> void:
 		return
 	if $HUD/Reader.visible:
 		for actor in [a, b]:
-			if not host and actor.position.y > fall_limit:
+			if not host and actor.position.y > fall_y():
 				respawn(actor)
 		update_devices()
 		if Input.is_action_just_pressed("interact"):
 			$HUD/Reader.hide()
 			freeze(false)
 		return
-	if not host and Input.is_action_just_pressed("turn"):
+	var can_turn: bool = not run.map or run.map.permits_turn(flags)
+	if not host and can_turn and Input.is_action_just_pressed("turn"):
 		set_side(3 - side)
 	if Input.is_action_just_pressed("inspect_state"):
 		inspecting = not inspecting
 	for actor in [a, b]:
-		if not host and actor.position.y > fall_limit:
+		if not host and actor.position.y > fall_y():
 			respawn(actor)
 	update_devices()
+	for door in floor_doors:
+		if accepts(door, side) and door.overlaps_body(player):
+			if run.map and run.map.next_floor:
+				change_room(run.map.next_floor, &"Start", false)
+				return
+			tell("请在本层地图的 Next Floor 选择下一层总图")
 	var target = nearest()
 	if target and Input.is_action_just_pressed("interact"):
 		target.use(self)
 		if busy:
 			return
 	notice_time -= delta
-	var hint := "[X] " + str(target.caption) if target else "A/D 移动   S/↓ 蹲   Z 跳   C 冲刺   Tab 换人"
+	var hint := "[X] " + str(target.caption) if target else ""
 	if notice_time > 0:
 		hint = notice
-	status.text = "%s   |   %s\n%s" % [title, "A · 表世界" if side == 1 else "B · 里世界", hint]
+	status.text = hint
 	if inspecting:
+		status.text = "%s   |   %s" % [title, "A · 表世界" if side == 1 else "B · 里世界"]
+		if hint:
+			status.text += "\n" + hint
 		status.text += "\n%s  A%s  B%s\n房间 %s   关卡 %s" % [scene_file_path.get_file(), Vector2i(a.position), Vector2i(b.position), local, flags]
 		for obj in devices:
 			if obj.is_in_group("receivers"):

@@ -25,7 +25,7 @@ func add_device(room, side: String, kind: String, id: String, pos: Vector2):
 	return obj
 
 func run() -> void:
-	var room = load("res://scenes/rooms/RoomTemplate.tscn").instantiate()
+	var room = load("res://tests/fixtures/FlatRoom.tscn").instantiate()
 	room.preview_map = room.preview_map.duplicate(true)
 	var recipe = RECIPE.new()
 	recipe.mode = 2
@@ -52,9 +52,29 @@ func run() -> void:
 	var logic = add_device(room,"Surface","Logic","Lock",Vector2.ZERO)
 	logic.inputs = PackedStringArray(["water","ordered"])
 	logic.output = &"open"
+	var gate = preload("res://components/Door.tscn").instantiate()
+	gate.corner_origin = true
+	gate.size_in_tiles = Vector2(2, 3)
+	gate.channel = &"brush_test"
+	gate.position = Vector2(768, 160)
+	room.get_node("Surface").add_child(gate)
+	var original_gate = preload("res://components/Door.tscn").instantiate()
+	original_gate.position = Vector2(880, 160)
+	room.get_node("Surface").add_child(original_gate)
 	root.add_child(room)
 	current_scene = room
 	await wait_ticks(8)
+	var gate_shape: CollisionShape2D = gate.get_node("CollisionShape2D")
+	check(gate_shape.shape.size == Vector2(64, 96) and gate_shape.position == Vector2(32, 48)
+		and gate.get_node("Plate").polygon[2] == Vector2(64, 96), "painted gate covers its rectangle in artwork and collision")
+	gate.size_in_tiles = Vector2(1, 2)
+	check(gate_shape.shape.size == Vector2(32, 64) and gate_shape.position == Vector2(16, 32)
+		and original_gate.get_node("CollisionShape2D").shape.size == Vector2(32, 128), "resizing keeps the corner fixed and other instances independent")
+	room.write_flag(&"brush_test", true, false)
+	await wait_ticks(2)
+	check(gate_shape.disabled, "the entire painted gate responds to its channel")
+	check(room.solo_view.zoom == Vector2.ONE and room.solo_view.get_viewport_rect().size == room.bounds.size
+		and room.solo_view.get_screen_center_position().is_equal_approx(room.bounds.get_center()), "standard room fits the full camera at fixed scale")
 	check(room.flag_on(&"water") and spikes.get_node("Teeth").modulate.a < 0.2, "mirror lights sensor and disables opposite hazard")
 	mirror.use(room)
 	await wait_ticks(2)

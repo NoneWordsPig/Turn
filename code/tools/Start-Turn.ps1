@@ -1,4 +1,4 @@
-param([switch]$Verify)
+param([switch]$Verify, [switch]$Editor)
 $ErrorActionPreference = 'Stop'
 $project = (Get-Item -LiteralPath (Join-Path $PSScriptRoot '..')).FullName
 Set-Location -LiteralPath $project
@@ -22,10 +22,11 @@ if (!$engine -or !(Test-Path -LiteralPath $engine -PathType Leaf)) {
     [IO.File]::WriteAllText($cache, $engine)
 }
 if ($Verify) {
-    foreach ($test in 'validate_level', 'player_feel', 'circuit_playthrough', 'room_devices', 'playthrough', 'story_playthrough') {
+    foreach ($test in 'validate_level', 'handmade_floors', 'player_feel', 'circuit_playthrough', 'room_devices', 'playthrough', 'story_playthrough') {
         $process = Start-Process -FilePath $engine -WorkingDirectory $project -ArgumentList "--headless --fixed-fps 60 --script res://tests/$test.gd" -Wait -PassThru -WindowStyle Hidden
         if ($process.ExitCode -ne 0) { exit $process.ExitCode }
     }
     exit 0
 }
-Start-Process -FilePath $engine -WorkingDirectory $project -ArgumentList '--path .'
+$arguments = if ($Editor) { '--editor --path . res://floors/01_living/Living.tscn' } else { '--path .' }
+Start-Process -FilePath $engine -WorkingDirectory $project -ArgumentList $arguments

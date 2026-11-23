@@ -4,6 +4,7 @@
 
 | 机关 / 实现状态 | 操作与可观察结果 | Inspector 配置 | 所属世界、跨世界与跨房 |
 | --- | --- | --- | --- |
+| FloorDoor / 换层门 | 当前可控角色走进门框，直接进入下一层首房 | 楼层地图的 Next Floor 指向目标总图，门的原点贴地 | 拖到 Surface 或 Inner 的直接子节点，默认对所属侧生效。层内普通房间靠共边往返 |
 | Portal / 显式特殊通道 | 靠近按 X，通过连接表检查后切房 | Caption、Reach；目标、入口、条件、淡入淡出在 Routes | 直接放入 Surface 或 Inner，默认仅该侧使用；特殊连接可读全关标记。普通房间通过共边自动往返 |
 | Record / 样板 | 靠近交互，打开标题与正文，再按一次关闭 | Caption、Body、Pause Reading、Reach | 默认同侧，Rules 可改；文本内容随场景保存 |
 | Lever / 组件 | 交互翻转标记；Token 的一次置真模式可作按钮 | Flag、Level Wide、Reset On Death、Kind、Reach | 可驱动另一侧；Level Wide 可被其他房间读取 |

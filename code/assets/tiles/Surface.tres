@@ -1,8 +1,8 @@
 [gd_resource type="TileSet" format=3 uid="uid://dsrjseyr2vypx"]
 
-[ext_resource type="Texture2D" path="res://assets/art/lab.png" id="lab"]
-[ext_resource type="Texture2D" path="res://assets/art/live.png" id="live"]
-[ext_resource type="Texture2D" path="res://assets/art/store.png" id="store"]
+[ext_resource type="Texture2D" uid="uid://ds0qp2vxe8mmb" path="res://assets/art/lab.png" id="lab"]
+[ext_resource type="Texture2D" uid="uid://dj8lxn5fuauir" path="res://assets/art/live.png" id="live"]
+[ext_resource type="Texture2D" uid="uid://k2y415302xtk" path="res://assets/art/store.png" id="store"]
 
 [sub_resource type="TileSetAtlasSource" id="atlas_lab"]
 resource_name = "实验区"
@@ -49,7 +49,6 @@ texture_region_size = Vector2i(32, 32)
 4:3/0 = 0
 5:3/0 = 0
 
-
 [sub_resource type="TileSetAtlasSource" id="atlas_live"]
 resource_name = "生活区"
 texture = ExtResource("live")
@@ -94,7 +93,6 @@ texture_region_size = Vector2i(32, 32)
 3:3/0 = 0
 4:3/0 = 0
 5:3/0 = 0
-
 
 [sub_resource type="TileSetAtlasSource" id="atlas_store"]
 resource_name = "仓库区"
