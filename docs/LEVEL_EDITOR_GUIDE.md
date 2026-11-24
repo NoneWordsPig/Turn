@@ -1,12 +1,16 @@
-# TURN 关卡制作指南
+# 《单人同行》 关卡制作指南
 
 用 Godot 4.6.3 标准版打开项目。本文的 `res://` 指仓库的 `code/`。以下以开发样板说明编辑器操作。正篇的能力开放与剧情节点查[游戏剧情](游戏剧情.md)，Room、Level 与验收规则查[关卡生成规范](LEVEL_GENERATION_STANDARD.md)。
 
 ## 启动游戏
 
-Windows 双击 `code/Edit TURN.cmd`，直接打开一层总图。也可以在 Godot 项目管理器导入 `code/project.godot`。**F5** 从手作一层开始。打开单间按 **F6** 试地形，打开楼层总图按 **F6** 试接缝和换层。**F8** 停止。旧剧情原型可打开 `res://scenes/story/quarters/Quarters.tscn` 按 F6。
+Windows 双击 `code/Edit TURN.cmd`，直接打开一层总图。也可以在 Godot 项目管理器导入 `code/project.godot`。**F5** 打开标题界面，新建游戏先进入双侧联调参考关，通关后进入生活区。打开单间按 **F6** 试地形，打开楼层总图按 **F6** 试接缝和换层。**F8** 停止。旧剧情原型可打开 `res://scenes/story/quarters/Quarters.tscn` 按 F6。
 
-Windows 上也可以双击 `code/Play TURN.cmd` 进入生活区。启动器在 PATH 中查找 `godot.exe`。首次找不到时，在弹窗中选已解压的 Godot 4.6.3 可执行文件。下次可直接双击启动，想更换引擎时删除本机的 `code/.godot/launcher-path.txt`。
+Windows 上也可以双击 `code/Play TURN.cmd` 打开标题界面。启动器在 PATH 中查找 `godot.exe`。首次找不到时，在弹窗中选已解压的 Godot 4.6.3 可执行文件。下次可直接双击启动，想更换引擎时删除本机的 `code/.godot/launcher-path.txt`。
+
+从标题进入会启用三槽楼层存档。测试流程可在标题新建存档，走过 FloorDoor 后按 Esc 或手柄 Start 打开暂停菜单，返回标题后读取该存档。控制器键位见[游戏设计](game_design.md#71-基础操作)。
+
+菜单自动回归可用 `godot --headless --path code --fixed-fps 60 --script res://tests/main_menu.gd` 从仓库根目录启动。测试使用 `code/.godot/` 中的独立目录存放临时存档和设置。
 
 ## 从空房手搭第一层
 
@@ -61,7 +65,7 @@ Windows 上也可以双击 `code/Play TURN.cmd` 进入生活区。启动器在 P
 
 Demo 从中庭开始。A/D 或左右键移动，**S/↓ 下蹲、Z 跳、C 水平冲刺、Tab 换人、X 交互**。按 I 看当前房间、两人的位置和标记，R 重开当前房间，F4 从整关开头重来。按 F8 停止。
 
-先读中庭的记录，按住右键沿地面进入配重间。A 被门挡住时换成 B，从中庭同样向右走。B 把箱子留在踏板上，A 穿门取得印记。继续向右落入下层观察廊，向左越过尖刺就进入终端室。用印记通过门，走到旗帜按 X。西井可沿三级踏板跳回中庭。路线见[内部样板拓扑](LEVEL_GENERATION_STANDARD.md#relaycircuit-内部样板拓扑)。
+先读中庭的记录，按住右键沿地面进入配重间。A 被门挡住时换成 B，从中庭同样向右走。B 把箱子留在踏板上，A 穿门取得印记。再切到 B，在踏板左方按 X 转动棱镜，确认光束向右照亮接收器。切回 A，继续向右落入下层观察廊，向左越过尖刺就进入终端室。终端双项计数到 2/2 后通过联锁门，按 X 提交，再按 X 进入生活区。西井可沿三级踏板跳回中庭。路线见[内部样板拓扑](LEVEL_GENERATION_STANDARD.md#relaycircuit-内部样板拓扑)。
 
 ## 试玩与调整角色手感
 
@@ -133,6 +137,12 @@ Demo 从中庭开始。A/D 或左右键移动，**S/↓ 下蹲、Z 跳、C 水�
 
 定稿源 WAV 归档到 `feature/music` 的 `music/sfx/`。音效试听关和美术测试留在 `test`，对应路径分别是 `code/tests/audio-binging/` 和 `code/tests/art_binding/`。按目录同步的操作见 [音效库说明](../music/README.md#将定稿同步到音乐分支)。
 
+### 路标和可阅读的记录
+
+使用 RoomTemplate 的 `HUD/Reader` 和 `scenes/devices/Record.tscn`。在记录实例填写 **Caption** 和 **Body**，勾选 **Pause Reading** 可在阅读时冻结角色。房间调用 `read_note()` 后，全屏压暗、纸页浮现，长文可用方向键或滚轮翻阅，当前设备的交互键收起。正文里的 `{interact}`、`{turn}`、`{jump}`、`{crouch}` 会替换成玩家当前键位。场景路牌保留方向和目的地，把长说明放入纸页。
+
+从中庭进入配重间，推动里侧箱子并留在踏板上。检查角色的手和箱沿是否持续接触、踏板是否压下、表侧滑门是否打开。再看检修廊的拉杆、伸缩桥和地刺。机关动画、声音与原图的对应关系见[美术指南](../art/design_for_agent.md#把现有素材接入可玩的关卡)和[音效指南](../music/for_agent.md#参考关的接线实例)。
+
 ## 旧版 Relay 单场景原型
 
 下面保留旧关的制作方式，适用于 `res://levels/` 下的 Relay 和 LevelTemplate。四房间样板使用上面的 Room 工作流。
@@ -180,6 +190,6 @@ Demo 从中庭开始。A/D 或左右键移动，**S/↓ 下蹲、Z 跳、C 水�
 
 ## 后续接手
 
-关卡保存地形、出生点、机关实例和出口路径。公共组件在 `res://components/`，机制脚本在 `res://scripts/`。美术资源放 `res://assets/art/`，音乐放 `res://assets/music/`。以后添加标题界面，可把标题场景设为项目主场景，再由开始按钮加载首关；关卡仍可 F6 运行。入场动画可放在所属场景的 AnimationPlayer。Tab 是项目设置 **Input Map → turn** 的原型绑定，操作方式可在这里替换；更换后同步更新操作提示。
+关卡保存地形、出生点、机关实例和出口路径。公共组件在 `res://components/`，机制脚本在 `res://scripts/`。美术资源放 `res://assets/art/`，音效放 `res://assets/audio/`。标题和暂停界面位于 `res://main_menu/`。修改标题 PNG 后运行 `./code/tools/Sync-PixelArt.ps1` 同步运行用素材。入场动画可放在所属场景的 AnimationPlayer。默认键位在项目设置 **Input Map** 维护。玩家可在标题或暂停菜单进入 **设置 → 键位设置** 分设备修改，恢复默认会重新载入 Input Map。
 
 图块工具参考 [Godot 原生 TileMapLayer](https://docs.godotengine.org/en/4.6/classes/class_tilemaplayer.html)。

@@ -1,4 +1,5 @@
 extends Node2D
+const Bindings = preload("res://main_menu/bindings.gd")
 
 @export var level_title := "测试关卡"
 ## 玩家低于此 Y 坐标时恢复本关初始状态。
@@ -99,13 +100,13 @@ func update_hud() -> void:
 	var lever = nearest_switch()
 	var hint := "向右寻找出口"
 	if lever:
-		hint = "X  拨动开关 %s" % lever.channel
+		hint = "{interact} 拨动开关 %s" % lever.channel
 	if notice_left > 0:
 		hint = notice
 	if player.finished:
-		hint = "已完成 · R 再试一次"
+		hint = "已完成 · {reset} 再试一次"
 	var world_name := "B · Inner / 里世界" if inner else "A · Surface / 表世界"
-	hud.text = "%s    |    %s\n%s\nA D / ← → 移动    Z 跳跃    C 冲刺    Tab 换人    R 重置    I 检查" % [level_title, world_name, hint]
+	hud.text = Bindings.format_hints("%s    |    %s\n%s\n{left} {right} 移动    {jump} 跳跃    {dash} 冲刺    {turn} 换人    {reset} 重置" % [level_title, world_name, hint])
 	if inspecting:
 		var states := PackedStringArray()
 		for device in get_tree().get_nodes_in_group("receivers"):

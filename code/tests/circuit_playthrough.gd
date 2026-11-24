@@ -81,7 +81,7 @@ func run() -> void:
 	await walk(528)
 	await interact_with_x()
 	var reader: Control = level.active.get_node("HUD/Reader")
-	check(reader.visible and reader.get_node("Text").text.contains("[X]"), "physical X opens note and reader advertises X")
+	check(reader.visible and reader.get_node("CloseHint").text.contains("[X]"), "physical X opens note and reader advertises X")
 	await interact_with_x()
 	check(not reader.visible, "physical X closes note")
 	# Leave braking distance before the leading edge reaches the seam.
@@ -140,18 +140,47 @@ func run() -> void:
 	Input.action_press("crouch")
 	Input.action_press("right")
 	await ticks(48)
+	check(a.figure_row in [a.Motion.CROUCH_IDLE, a.Motion.CROUCH_WALK] and is_equal_approx(a.get_node("Figure").scale.y, 1.1), "crouch uses authored frames with a stationary foot anchor")
 	Input.action_release("right")
 	Input.action_release("crouch")
 	check(a.global_position.x < 1110, "crouching cannot bypass unpowered gate")
 	await tap("turn")
 	check(level.active.name == &"Atrium" and level.active.b.controlled, "control and camera return to B")
+	await walk(986)
+	Input.action_press("right")
+	await ticks(7)
+	var push_frames := {}
+	var steady_contact := true
+	var reached_loop := false
+	var ballast = level.get_node("Counterweight/Inner/Ballast")
+	var spacing: float = ballast.global_position.x - b.global_position.x
+	for tick in 12:
+		await ticks(1)
+		steady_contact = steady_contact and absf((ballast.global_position.x - b.global_position.x) - spacing) < 0.35
+		if b.figure_row == b.Motion.PUSH_LOOP:
+			reached_loop = true
+			push_frames[b.get_node("Figure").frame] = true
+		else:
+			steady_contact = steady_contact and not reached_loop and b.figure_row == b.Motion.PUSH_IN
+	Input.action_release("right")
+	check(steady_contact and push_frames.size() >= 2, "continuous push keeps contact and advances the push loop")
 	await walk(1024)
 	check(level.active.name == &"Counterweight" and level.active.flag_on(&"weight"), "B walks across and pushes box onto plate")
 	await walk(975)
+	await interact_with_x()
+	check(not level.active.flag_on(&"calibrated"), "prism requires the surface seal")
 	await tap("turn")
 	await walk(1216)
 	await interact_with_x()
 	check(level.active.flag_on(&"seal"), "A takes seal beyond gate")
+	check(not level.get_node("Terminal").flag_on(&"ready"), "seal alone cannot unlock the terminal")
+	await tap("turn")
+	await interact_with_x()
+	check(level.active.flag_on(&"calibrated"), "authorized inner prism lights the paired detector")
+	await interact_with_x()
+	check(not level.get_node("Terminal").flag_on(&"ready"), "breaking the inner light path closes the surface interlock again")
+	await interact_with_x()
+	await tap("turn")
 	await walk(1424)
 	await ticks(44)
 	check(level.active.name == &"Gallery" and a.is_on_floor(), "drop through lower shared edge")
@@ -217,6 +246,12 @@ func run() -> void:
 	check(constant_zoom, "fixed 1x zoom on every sampled frame including room pans")
 	await interact_with_x()
 	check(level.completed, "finish connected circuit")
+	check(level.active.get_node("Surface/Checklist/Label").text == "2 / 2", "terminal confirms both inputs")
+	await interact_with_x()
+	await ticks(5)
+	check(current_scene.scene_file_path == "res://floors/01_living/Living.tscn", "completed reference opens the campaign via Next Floor")
+	change_scene_to_file("res://scenes/levels/RelayCircuit.tscn")
+	await ticks(10)
 	await tap("reset_level")
 	await ticks(10)
 	check(current_scene.active.name == &"Atrium" and not current_scene.active.flag_on(&"seal"), "restart whole layout")

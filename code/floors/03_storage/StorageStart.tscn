@@ -1,4 +1,6 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
 [ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="Resource" path="res://floors/03_storage/Storage.tres" id="map"]
 [ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
@@ -40,15 +42,8 @@ position = Vector2(188, 268)
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 18.0
 offset_top = 12.0
-[node name="Reader" type="PanelContainer" parent="HUD"]
-visible = false
-offset_left = 190.0
-offset_top = 140.0
-offset_right = 770.0
-offset_bottom = 370.0
-[node name="Text" type="Label" parent="HUD/Reader"]
-autowrap_mode = 3
-horizontal_alignment = 1
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
 [node name="Curtain" type="ColorRect" parent="HUD"]
 anchor_right = 1.0
 anchor_bottom = 1.0

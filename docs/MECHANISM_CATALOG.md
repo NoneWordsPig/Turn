@@ -1,6 +1,6 @@
-# TURN 机关目录
+# 《单人同行》 机关目录
 
-本目录以 Room 为运行环境。`devices/` 指 `res://scenes/devices/`，`components/` 指共用组件目录。**样板**表示内部 `RelayCircuit` 的路线实际用到，**组件**表示已有可配置实现，**组合**表示用多个现成组件实现，**计划**表示尚无对应行为。更换画面时保留逻辑使用的节点、组和脚本接口。
+本目录以 Room 为运行环境。`devices/` 指 `res://scenes/devices/`，`components/` 指共用组件目录。**样板**表示开场参考关 `RelayCircuit` 的路线实际用到，**组件**表示已有可配置实现，**组合**表示用多个现成组件实现，**计划**表示尚无对应行为。更换画面时保留逻辑使用的节点、组和脚本接口。
 
 | 机关 / 实现状态 | 操作与可观察结果 | Inspector 配置 | 所属世界、跨世界与跨房 |
 | --- | --- | --- | --- |
@@ -21,6 +21,8 @@
 | AND / OR / 组件 | 读取多个 Flag，写一个本地 Output | Logic 的 Inputs、Output、Condition | 可读来自任一世界的本地／全关状态。建议一层逻辑，避免自引用或循环 |
 | 单向平台 / 样板 | 上升时能穿过板底，下降时可站在亮色顶线上；落稳恢复冲刺 | 将 `components/OneWayPlatform.tscn` 拖入 Surface 或 Inner，顶线朝上 | 观察廊与终端室的两级竖井踏板均使用这个组件，普通实心平台仍用 Platform |
 | 可复位机关 / 组件 | 死亡按 Reset On Death 复位。Level 中按 R 重置本房的机关和本地标记，保留全关标记 | Crate、Plate、Lever、Token 分别可调 | 当前房间中启用死亡复位的机关会响应任一角色死亡。清除机关标记时会检查本房和全关的同名项，配置时避免同名 |
+
+双侧联调参考关还可检查 Optic 的 Required Flag 和 Goal 的 Required Flag。前者限制旋转，后者限制结算。终端用 Logic 联合检查印记和实时光路。
 
 ## 三种联动的区别
 

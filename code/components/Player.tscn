@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://dd88jc7q1xtbr" path="res://scripts/dash_camera.gd" id="camera"]
 [ext_resource type="Script" uid="uid://bcos2jhk5he3g" path="res://scripts/dash_trail.gd" id="trail"]
 
-[ext_resource type="Texture2D" path="res://assets/art/traveller.png" id="art"]
+[ext_resource type="Texture2D" path="res://assets/art/actor_motion.png" id="art"]
 
 [sub_resource type="RectangleShape2D" id="Box"]
 resource_local_to_scene = true
@@ -21,8 +21,8 @@ script = ExtResource("trail")
 
 [node name="Figure" type="Sprite2D" parent="."]
 texture = ExtResource("art")
-hframes = 8
-vframes = 4
+hframes = 9
+vframes = 32
 centered = false
 offset = Vector2(-32, -52)
 position = Vector2(0, 20)

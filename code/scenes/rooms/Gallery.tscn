@@ -1,11 +1,18 @@
 [gd_scene format=4 uid="uid://dmxo81db7mw27"]
 
+[ext_resource type="StyleBox" path="res://interface/sign_panel.tres" id="sign"]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
 [ext_resource type="TileSet" uid="uid://cfllqrqt2vuaw" path="res://assets/tiles/Inner.tres" id="Inner"]
 [ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
 [ext_resource type="PackedScene" uid="uid://dx8l7lx608cw" path="res://components/Player.tscn" id="player"]
 [ext_resource type="Script" uid="uid://seok0a8rv5ul" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
 [ext_resource type="TileSet" uid="uid://dsrjseyr2vypx" path="res://assets/tiles/Surface.tres" id="Surface"]
+
+[ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="bridge"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="lever"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Lift.tscn" id="lift"]
 
 [node name="Gallery" type="Node2D" unique_id=1365311191]
 script = ExtResource("room")
@@ -26,6 +33,7 @@ position = Vector2(192, 140)
 
 [node name="Teeth" parent="Surface" unique_id=685723461 instance=ExtResource("Spikes")]
 position = Vector2(384, 153)
+disabled_by = &"service"
 
 [node name="Inner" type="Node2D" parent="." unique_id=1875792292]
 visible = false
@@ -40,6 +48,19 @@ tile_set = ExtResource("Inner")
 modulate = Color(0.6, 0.81, 1, 1)
 position = Vector2(144, 140)
 collision_mask = 2
+
+[node name="Safety" parent="Inner" instance=ExtResource("lever")]
+position = Vector2(544, 144)
+flag = &"service"
+caption = "接通检修桥与地刺保险"
+
+[node name="ServiceBridge" parent="Surface" instance=ExtResource("bridge")]
+position = Vector2(384, 125)
+channel = &"service"
+size_in_tiles = Vector2(3, 0.25)
+
+[node name="Lift" parent="Inner" instance=ExtResource("lift")]
+position = Vector2(652, 151)
 
 [node name="Entries" type="Node2D" parent="." unique_id=2140471409]
 position = Vector2(0, 32)
@@ -68,17 +89,7 @@ offset_left = 18.0
 offset_top = 12.0
 metadata/_edit_use_anchors_ = true
 
-[node name="Reader" type="PanelContainer" parent="HUD" unique_id=744441141]
-visible = false
-offset_left = 190.0
-offset_top = 140.0
-offset_right = 770.0
-offset_bottom = 370.0
-
-[node name="Text" type="Label" parent="HUD/Reader" unique_id=2143204137]
-layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
 
 [node name="Curtain" type="ColorRect" parent="HUD" unique_id=1814757600]
 anchors_preset = 15
@@ -97,6 +108,7 @@ tile_set = ExtResource("Surface")
 tile_map_data = PackedByteArray("AAABAAEAAAADAAIAAAABAAIAAAADAAIAAAABAAMAAAADAAIAAAABAAQAAAADAAIAAAABAAUAAAADAAIAAAACAAEAAAAEAAIAAAADAAEAAAAEAAIAAAAEAAEAAAAEAAIAAAAFAAEAAAAEAAIAAAADAAMAAAABAAIAAAAHAAEAAAADAAIAAAAHAAIAAAADAAIAAAAHAAMAAAADAAIAAAAHAAQAAAADAAIAAAAHAAUAAAADAAIAAAAIAAEAAAAEAAIAAAAJAAEAAAAEAAIAAAAKAAEAAAAEAAIAAAALAAEAAAAEAAIAAAAJAAMAAAABAAIAAAANAAEAAAADAAIAAAANAAIAAAADAAIAAAANAAMAAAADAAIAAAANAAQAAAADAAIAAAANAAUAAAADAAIAAAAOAAEAAAAEAAIAAAAPAAEAAAAEAAIAAAAQAAEAAAAEAAIAAAARAAEAAAAEAAIAAAAPAAMAAAABAAIAAAATAAEAAAADAAIAAAATAAIAAAADAAIAAAATAAMAAAADAAIAAAATAAQAAAADAAIAAAATAAUAAAADAAIAAAAUAAEAAAAEAAIAAAAVAAEAAAAEAAIAAAAWAAEAAAAEAAIAAAAXAAEAAAAEAAIAAAAVAAMAAAABAAIAAAA=")
 
 [node name="Wayfinding0" type="Label" parent="."]
+theme_override_styles/normal = ExtResource("sign")
 offset_left = 60.0
 offset_top = 98.0
 mouse_filter = 2
@@ -107,6 +119,7 @@ theme_override_font_sizes/font_size = 14
 text = "← 终端室"
 
 [node name="Wayfinding1" type="Label" parent="."]
+theme_override_styles/normal = ExtResource("sign")
 offset_left = 457.0
 offset_top = 105.0
 mouse_filter = 2

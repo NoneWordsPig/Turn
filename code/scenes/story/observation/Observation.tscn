@@ -1,5 +1,7 @@
 [gd_scene format=4 uid="uid://bp6e2hpcshri7"]
 
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
 [ext_resource type="Texture2D" uid="uid://ioc7qnfvink8" path="res://assets/art/coupled_anchor_scene_inner_idle_00.png" id="anchor"]
 [ext_resource type="Texture2D" uid="uid://dlywnx744nkpr" path="res://assets/art/crate_scene_lab_idle_00.png" id="control"]
 [ext_resource type="Texture2D" uid="uid://ybbm5tkv8alm" path="res://assets/art/sliding_door_scene_lab_closed_00.png" id="gate"]
@@ -300,19 +302,4 @@ theme_override_colors/font_outline_color = Color(0.06, 0.1, 0.14, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 19
 
-[node name="Reader" type="Panel" parent="HUD" unique_id=1054939406]
-visible = false
-offset_left = 160.0
-offset_top = 100.0
-offset_right = 800.0
-offset_bottom = 430.0
-
-[node name="Text" type="Label" parent="HUD/Reader" unique_id=266299498]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 12.0
-offset_right = 612.0
-offset_bottom = 318.0
-theme_override_font_sizes/font_size = 17
-vertical_alignment = 1
-autowrap_mode = 3
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]

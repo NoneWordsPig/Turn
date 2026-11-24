@@ -1,0 +1,49 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/spikes_lab.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="armed_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="safe_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="arm_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="arm_1"]
+atlas = ExtResource("atlas")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="arm_2"]
+atlas = ExtResource("atlas")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="arm_3"]
+atlas = ExtResource("atlas")
+region = Rect2(96, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="disarm_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="disarm_1"]
+atlas = ExtResource("atlas")
+region = Rect2(32, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="disarm_2"]
+atlas = ExtResource("atlas")
+region = Rect2(64, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="disarm_3"]
+atlas = ExtResource("atlas")
+region = Rect2(96, 96, 32, 32)
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("armed_0")}], "loop": false, "name": &"armed", "speed": 20.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("safe_0")}], "loop": false, "name": &"safe", "speed": 20.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("arm_0")}, {"duration": 1.0, "texture": SubResource("arm_1")}, {"duration": 1.0, "texture": SubResource("arm_2")}, {"duration": 1.0, "texture": SubResource("arm_3")}], "loop": false, "name": &"arm", "speed": 20.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("disarm_0")}, {"duration": 1.0, "texture": SubResource("disarm_1")}, {"duration": 1.0, "texture": SubResource("disarm_2")}, {"duration": 1.0, "texture": SubResource("disarm_3")}], "loop": false, "name": &"disarm", "speed": 20.0}]

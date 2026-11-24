@@ -3,24 +3,36 @@ extends CharacterBody2D
 @export var reset_on_death := true
 @export_range(30, 300) var push_speed := 135.0
 var origin: Vector2
+const MechanismArt = preload("res://scripts/rooms/mechanism_art.gd")
+var skin: MechanismArt
+var sliding_left := 0.0
 
 func _ready() -> void:
 	origin = position
+	skin = MechanismArt.attach(self, "crate")
+	skin.scale = $Box.scale
+	$Box.hide()
+	skin.show_state("idle")
 
 func restore() -> void:
 	position = origin
+	sliding_left = 0
+	skin.show_state("idle")
 	velocity = Vector2.ZERO
 
 func _physics_process(delta: float) -> void:
+	sliding_left = maxf(0, sliding_left - delta)
+	if sliding_left == 0:
+		skin.show_state("idle", "", "crate/slide_stop")
 	velocity = Vector2(0, minf(velocity.y + 1250 * delta, 800))
 	move_and_slide()
 	if position.y > get_parent().get_parent().fall_y():
 		restore()
 
-func push(pusher: CharacterBody2D, direction: float, delta: float) -> void:
+func push(pusher: CharacterBody2D, direction: float, delta: float) -> float:
 	var room = get_parent().get_parent()
 	if not room.accepts(self, room.world_of(pusher)):
-		return
+		return 0.0
 	var dx := direction * push_speed * delta
 	# Move only as far as the box and any riders can go.
 	for actor in get_tree().get_nodes_in_group("room_actors"):
@@ -28,6 +40,12 @@ func push(pusher: CharacterBody2D, direction: float, delta: float) -> void:
 			var contact := KinematicCollision2D.new()
 			if actor.test_move(actor.global_transform, Vector2.DOWN * 2, contact) and contact.get_collider() == self:
 				if actor.test_move(actor.global_transform, Vector2(dx, 0)):
-					return
+					return 0.0
 	# CharacterBody2D already follows the velocity of its floor.
+	var before := position.x
 	move_and_collide(Vector2(dx, 0))
+	var moved := position.x - before
+	if absf(moved) > 0.01:
+		sliding_left = 0.06
+		skin.show_state("sliding", "", "crate/slide_start")
+	return moved

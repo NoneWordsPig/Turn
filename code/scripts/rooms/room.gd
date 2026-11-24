@@ -1,5 +1,6 @@
 @tool
 extends Node2D
+const Bindings = preload("res://main_menu/bindings.gd")
 
 const LevelMap = preload("res://scripts/rooms/level_map.gd")
 const SIDE_WALL_THICKNESS := 16.0
@@ -56,6 +57,8 @@ func _ready() -> void:
 	a = $Surface/A
 	b = $Inner/B
 	status = $HUD/Status
+	status.add_theme_stylebox_override("normal", preload("res://interface/sign_panel.tres"))
+	status.hide()
 	run = get_tree().get_meta("turn_run", {"map": preview_map, "flags": {}, "entry": &"Start"})
 	get_tree().set_meta("turn_run", run)
 	flags = run.flags
@@ -173,7 +176,7 @@ func set_side(which: int) -> void:
 		obj.visible = bool(rule(obj, "visible_in", 3 if home == 1 else 2) & side)
 		obj.modulate = original_colors[obj]
 		if home != side:
-			obj.modulate.a *= ghost_alpha
+			obj.modulate.a *= 0.72 if obj == a else ghost_alpha
 			obj.z_index = -2
 		else:
 			obj.z_index = 0
@@ -181,6 +184,8 @@ func set_side(which: int) -> void:
 		solo_view.frame(self, player)
 	# Draw actors on top of floor fixtures.
 	player.z_index = 2
+	if side == 2:
+		b.modulate = Color.WHITE
 
 func freeze(value: bool) -> void:
 	for actor in [a, b]:
@@ -220,8 +225,7 @@ func nearest():
 	return best
 
 func read_note(heading: String, body: String, pause_player: bool) -> void:
-	$HUD/Reader/Text.text = heading + "\n\n" + body + "\n\n[X] 收起"
-	$HUD/Reader.show()
+	$HUD/Reader.present(heading + "\n\n" + body)
 	freeze(pause_player)
 
 func fade(from: float, to: float) -> void:
@@ -330,6 +334,7 @@ func update_devices() -> void:
 			obj.refresh(powered)
 		elif obj.is_in_group("hazards"):
 			var disabled := flag_on(obj.disabled_by)
+			obj.set_safe(disabled)
 			obj.get_node("Teeth").modulate.a = 0.18 if disabled else 1.0
 			if disabled:
 				continue
@@ -351,7 +356,8 @@ func _physics_process(delta: float) -> void:
 		change_room(scene_file_path, &"Start", false)
 		return
 	if finished:
-		status.text = title + "  ·  样板关完成！  F4 重新开始"
+		status.show()
+		status.text = title + "  ·  样板关完成！  " + Bindings.hint("reset_level") + " 重新开始"
 		return
 	if $HUD/Reader.visible:
 		for actor in [a, b]:
@@ -359,7 +365,7 @@ func _physics_process(delta: float) -> void:
 				respawn(actor)
 		update_devices()
 		if Input.is_action_just_pressed("interact"):
-			$HUD/Reader.hide()
+			$HUD/Reader.dismiss()
 			freeze(false)
 		return
 	var can_turn: bool = not run.map or run.map.permits_turn(flags)
@@ -383,9 +389,10 @@ func _physics_process(delta: float) -> void:
 		if busy:
 			return
 	notice_time -= delta
-	var hint := "[X] " + str(target.caption) if target else ""
+	var hint := Bindings.hint("interact") + " " + str(target.caption) if target else ""
 	if notice_time > 0:
 		hint = notice
+	status.visible = inspecting or not hint.is_empty()
 	status.text = hint
 	if inspecting:
 		status.text = "%s   |   %s" % [title, "A · 表世界" if side == 1 else "B · 里世界"]

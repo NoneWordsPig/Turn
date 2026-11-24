@@ -72,6 +72,7 @@ func run() -> void:
 		and original_gate.get_node("CollisionShape2D").shape.size == Vector2(32, 128), "resizing keeps the corner fixed and other instances independent")
 	room.write_flag(&"brush_test", true, false)
 	await wait_ticks(2)
+	check(gate.skin.animation == &"opening" and gate.skin.voice.stream != null, "gate opening drives matching animated frames and sound")
 	check(gate_shape.disabled, "the entire painted gate responds to its channel")
 	check(room.solo_view.zoom == Vector2.ONE and room.solo_view.get_viewport_rect().size == room.bounds.size
 		and room.solo_view.get_screen_center_position().is_equal_approx(room.bounds.get_center()), "standard room fits the full camera at fixed scale")

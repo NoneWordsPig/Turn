@@ -1,4 +1,5 @@
 extends Node2D
+const Bindings = preload("res://main_menu/bindings.gd")
 ## 共边换房：先更新角色归属，再通知镜头和其他监听者。
 signal room_entered(actor: CharacterBody2D, previous: Node2D, destination: Node2D)
 const LevelMap = preload("res://scripts/rooms/level_map.gd")
@@ -68,8 +69,9 @@ func select_side(value: int, walked_across := false) -> void:
 		room.set_side(side)
 	active = residents[a if side == 1 else b]
 	a.visible = true
-	a.modulate.a = active.ghost_alpha if side == 2 else 1.0
+	a.modulate.a = 0.72 if side == 2 else 1.0
 	b.visible = side == 2
+	b.modulate = Color.WHITE
 	for room in rooms:
 		room.get_node("HUD").visible = room == active
 	view.frame(active, a if side == 1 else b, room_pan_seconds if walked_across else 0.0)
@@ -168,6 +170,8 @@ func _physics_process(delta: float) -> void:
 		completed = false
 		return
 	if completed:
+		if map.next_floor and Input.is_action_just_pressed("interact"):
+			active.change_room(map.next_floor, &"Start", false)
 		return
 	if room_pause_left > 0.0:
 		var actor = a if side == 1 else b
@@ -192,4 +196,7 @@ func _physics_process(delta: float) -> void:
 	active._physics_process(delta)
 	if active.finished:
 		completed = true
-		active.status.text = active.title + "  ·  样板关完成！  F4 重新开始"
+		active.status.show()
+		active.status.text = active.title + "  ·  联调完成"
+		if map.next_floor:
+			active.status.text += "    " + Bindings.hint("interact") + " 前往下一层"

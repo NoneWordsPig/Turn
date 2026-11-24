@@ -49,7 +49,12 @@ var queued_dash := false
 const CROUCH_HEIGHT := 22.0
 var crouching := false
 var figure_clock := 0.0
-var figure_row := -1
+enum Motion { IDLE, RUN, CROUCH_IN, CROUCH_IDLE, CROUCH_WALK, CROUCH_OUT, PUSH_IN, PUSH_LOOP, PUSH_HOLD, PUSH_OUT, RISE, APEX, FALL, DASH, CROUCH_START, CROUCH_STOP }
+const FRAME_COUNTS := [8, 8, 4, 4, 6, 4, 3, 6, 2, 3, 4, 3, 9, 5, 2, 2]
+const FRAME_RATES := [5, 18, 24, 6, 12, 24, 24, 14, 6, 24, 24, 24, 12, 50, 24, 24]
+var figure_row := Motion.IDLE
+var push_contact := 0.0
+var crate_moving := false
 @onready var collider: CollisionShape2D = $CollisionShape2D
 @onready var standing_size: Vector2 = collider.shape.size
 
@@ -65,7 +70,7 @@ func set_crouching(value: bool) -> void:
 	var height := CROUCH_HEIGHT if value else standing_size.y
 	collider.shape.size.y = height
 	collider.position.y = (standing_size.y - height) / 2.0
-	$Figure.scale.y = 1.1 * height / standing_size.y
+	_set_motion(Motion.CROUCH_IN if value else Motion.CROUCH_OUT)
 
 func can_stand() -> bool:
 	# 只检查头顶将要占据的空间，脚下的平台不参与判定。
@@ -76,19 +81,60 @@ func can_stand() -> bool:
 	query.exclude = [get_rid()]
 	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
-func _process(delta: float) -> void:
-	var running := absf(velocity.x) > 12.0 and is_on_floor() and not crouching
-	var row := (2 if collision_mask == 2 else 0) + int(running)
-	if row != figure_row:
+func _set_motion(row: Motion) -> void:
+	if figure_row != row:
 		figure_row = row
 		figure_clock = 0.0
-	elif not finished:
-		figure_clock = fmod(figure_clock + delta * (run_animation_fps if running else 5.0), 8.0)
-	$Figure.frame = row * 8 + int(figure_clock)
+
+func _motion() -> Motion:
+	var playing := figure_clock < float(FRAME_COUNTS[figure_row])
+	if dash_time > 0:
+		return Motion.DASH
+	if crouching:
+		if figure_row == Motion.CROUCH_IN and playing:
+			return Motion.CROUCH_IN
+		if absf(velocity.x) > 8:
+			if figure_row not in [Motion.CROUCH_START, Motion.CROUCH_WALK] or (figure_row == Motion.CROUCH_START and playing):
+				return Motion.CROUCH_START
+			return Motion.CROUCH_WALK
+		if figure_row == Motion.CROUCH_WALK or (figure_row == Motion.CROUCH_STOP and playing):
+			return Motion.CROUCH_STOP
+		return Motion.CROUCH_IDLE
+	if figure_row == Motion.CROUCH_OUT and playing:
+		return Motion.CROUCH_OUT
+	if not is_on_floor():
+		if absf(velocity.y) < 55:
+			return Motion.APEX
+		return Motion.RISE if velocity.y < 0 else Motion.FALL
+	if push_contact > 0:
+		if figure_row not in [Motion.PUSH_IN, Motion.PUSH_LOOP, Motion.PUSH_HOLD]:
+			return Motion.PUSH_IN
+		if figure_row == Motion.PUSH_IN and playing:
+			return Motion.PUSH_IN
+		return Motion.PUSH_LOOP if crate_moving else Motion.PUSH_HOLD
+	if figure_row in [Motion.PUSH_IN, Motion.PUSH_LOOP, Motion.PUSH_HOLD] or (figure_row == Motion.PUSH_OUT and playing):
+		return Motion.PUSH_OUT
+	return Motion.RUN if absf(velocity.x) > 12 else Motion.IDLE
+
+func _process(delta: float) -> void:
+	if not finished:
+		_set_motion(_motion())
+		var rate := run_animation_fps if figure_row == Motion.RUN else float(FRAME_RATES[figure_row])
+		figure_clock += delta * rate
+	var count := int(FRAME_COUNTS[figure_row])
+	var one_shot := figure_row in [Motion.CROUCH_IN, Motion.CROUCH_OUT, Motion.PUSH_IN, Motion.PUSH_OUT, Motion.RISE, Motion.APEX, Motion.DASH, Motion.CROUCH_START, Motion.CROUCH_STOP]
+	var frame_index := mini(int(figure_clock), count - 1) if one_shot else int(figure_clock) % count
+	if figure_row == Motion.FALL:
+		var band := int(velocity.y > jump_speed * 0.45) + int(velocity.y > jump_speed * 0.90)
+		frame_index = band * 3 + int(figure_clock) % 3
+	var row := figure_row + (FRAME_COUNTS.size() if collision_mask == 2 else 0)
+	$Figure.frame_coords = Vector2i(frame_index, row)
 	$Figure.scale.x = facing * 1.1
 
 func reset_motion() -> void:
 	set_crouching(false)
+	push_contact = 0
+	_set_motion(Motion.IDLE)
 	velocity = Vector2.ZERO
 	dash_time = 0
 	$Trail.clear()
@@ -117,6 +163,7 @@ func _physics_process(delta: float) -> void:
 	buffer = maxf(0, buffer - delta)
 	grace = coyote_time if can_jump else maxf(0, grace - delta)
 	var direction := Input.get_axis("left", "right") if controlled else 0.0
+	push_contact = maxf(0, push_contact - delta) if direction * facing > 0 else 0.0
 	if direction and dash_time <= 0:
 		facing = signf(direction)
 	if controlled and dash_time <= 0:
@@ -181,8 +228,14 @@ func _physics_process(delta: float) -> void:
 	if controlled and direction:
 		for index in get_slide_collision_count():
 			var hit := get_slide_collision(index)
-			if absf(hit.get_normal().x) > 0.9 and hit.get_collider().has_method("push"):
-				hit.get_collider().push(self, direction, delta)
+			if hit.get_normal().x * signf(direction) < -0.9 and hit.get_collider().has_method("push"):
+				var moved: float = hit.get_collider().push(self, direction, delta)
+				crate_moving = absf(moved) > 0.01
+				push_contact = 0.09
+				if crate_moving:
+					move_and_collide(Vector2(moved, 0))
+					velocity.x = moved / delta
+				break
 	can_jump = is_on_floor()
 	if can_jump:
 		charged = true
