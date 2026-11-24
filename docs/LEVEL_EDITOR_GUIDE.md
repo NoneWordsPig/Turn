@@ -12,7 +12,9 @@ Windows 上也可以双击 `code/Play TURN.cmd` 启动 Demo。启动器在 PATH 
 
 Demo 从中庭开始。A/D 或左右键移动，**Z 跳、C 水平冲刺、Tab 切换肉身与灵的控制、X 交互**。按 I 看当前房间、两人的位置和标记，R 重开当前房间，F4 从整关开头重来。按 F8 停止。
 
-先读中庭的记录，按住右键沿地面进入配重间。A 被门挡住时换成 B，从中庭同样向右走。B 把箱子留在踏板上，A 穿门取得印记。继续向右落入下层观察廊，向左越过尖刺就进入终端室。用印记通过门，走到旗帜按 X。接缝和西侧竖井的回程状态见[内部样板拓扑](LEVEL_GENERATION_STANDARD.md#relaycircuit-内部样板拓扑)。
+手柄试配使用左摇杆左右移动，**A** 跳跃，**B** 冲刺，**X** 交互，按住 **RB** 下蹲，**LB** 换侧。下蹲可以慢走，头顶有空间时松开 RB 即站起。独立窗口支持拖动缩放，画面和界面保持 16:9。
+
+先读中庭的记录，按住右键沿地面进入配重间。A 被门挡住时换成 B，灵已在配重间默认点位。B 把箱子留在踏板上，A 穿门取得印记。继续向右落入下层观察廊，向左越过尖刺就进入终端室。用印记通过门，走到旗帜按 X。接缝和西侧竖井的回程状态见[内部样板拓扑](LEVEL_GENERATION_STANDARD.md#relaycircuit-内部样板拓扑)。
 
 ## 试玩与调整角色手感
 
@@ -51,7 +53,7 @@ Demo 从中庭开始。A/D 或左右键移动，**Z 跳、C 水平冲刺、Tab �
 
 1. 左下 **文件系统** 展开 `res://scenes/rooms/`，双击 `RoomTemplate.tscn`。选 **场景 → 场景另存为**，保存为 `Practice.tscn`。点场景树第一行，把 Inspector 的 **Title** 改为“练习间”。Ctrl+S 保存，按 **F6**：应该只打开这个房间。
 2. 在场景树展开 **Surface** 与 **Inner**。点世界节点右侧眼睛，让要画的一侧可见，另一侧隐藏。点这一侧的 **Terrain**，底部 TileMap 面板选方块，用画笔左键画，右键擦除。两个世界分别画地面。需要墙只挡 A 时，只在 Surface 的 Terrain 上叠方块。B 会看见浅色轮廓并能穿过该处。
-3. 展开 **Entries → Start**，用 W 移动其下 A、B 两个十字标记到各自世界的安全地板上方约 20 像素。这里决定开局或 R 重置的位置。走过邻房边界时角色沿原坐标继续运动。然后展开 **Respawn**，分别拖动 A、B，让它们在掉落或碰到尖刺后回到另一块安全地面。运行时看不到这些十字。演员实例在 Surface/A、Inner/B；它们的 Inspector 可调速度、跳跃、冲刺。
+3. 展开 **Entries → Start**，用 W 移动其下 A、B 两个十字标记到各自世界的安全地板上方约 20 像素。这里决定开局和 R 重置的位置。肉身换房时灵也用目标房的 **Start/B**，并在那里等候首次换侧。然后展开 **Respawn**，分别拖动 A、B，让它们在掉落或碰到尖刺后回到另一块安全地面。运行时看不到这些十字。演员实例在 Surface/A、Inner/B；它们的 Inspector 可调速度、跳跃、冲刺。
 4. 选 **Inner**，从文件系统拖 `scenes/devices/Lever.tscn` 到画布，确认场景树中它直接位于 Inner 下，改名 Handle。右侧 **Flag** 填 `practice_gate`，**Caption** 填“试拉手柄”。再选 **Surface**，拖 `components/Door.tscn`，改名 Gate，让门底贴地，把 **Channel** 填成同一个 `practice_gate`，保持 **Solid When Powered** 关闭。误放可在树中重新拖动父子关系，删除用 Delete。
 5. F6，先让 A 试着穿门。Tab 换 B，靠近手柄按 X，再换 A，门应可通过。按 I 确认标记变化，按 R 门应复原。点 **调试 → 可见碰撞形状 / Visible Collision Shapes** 后重新运行可看实体范围。画面中的表侧轮廓与碰撞显示是两回事。
 6. 想换成压板谜题：将 Inner 的手柄删去，拖入 **Plate** 和 **Crate**。Plate 的 **Flag** 填原来的标记，**Mode** 选持续，取消 **Accept Player**，**Item Type** 填 box。压板窄矩形覆盖地面上方，箱底贴地，左右留推动空间。用 B 推上去再退开，验证只有箱子留下时门才开。
@@ -60,14 +62,14 @@ Demo 从中庭开始。A/D 或左右键移动，**Z 跳、C 水平冲刺、Tab �
 
 2D 画布上的黄色虚线标出房间的 **Bounds**，左上角显示宽和高。在单个 Room 或拼接后的 Level 都能看到，修改 Bounds 后虚线会自动更新。想暂时隐藏，可选中 Room 根节点，在 Inspector 关闭 **Show Bounds In Editor**。
 
-运行时，左右边缘没有贴邻房间的部分会自动生成隐形墙，A、B 都会被挡住。F6 单测时两边都会封住。要试共边通行，请运行拼接后的 Level。
+运行时，左右边缘只有共边开口供肉身穿越，灵待在肉身所在房。F6 单房时左右两边封住。要试共边通行，请运行拼接后的 Level。
 
 试玩镜头时，先在中庭按住向右。角色跨过接缝后，两位角色和机关会短暂停住，镜头滑入配重间。暂停期间可提前按 Z 或 C，恢复时会接收按键。想调整节奏，在 Level 场景选根节点，修改 Inspector 中的 **Room Pan Seconds**（镜头滑动，默认 0.28 秒）和 **Room Pause Seconds**（玩法暂停总时长，默认 0.34 秒，设为 0 可关闭暂停）。想改变房内画面范围，选 Room 调整 **Bounds**，再检查相邻开口是否仍然对齐。
 
 1. 分别另存一份地图 `res://resources/RelayCircuit.tres` 和启动场景 `res://scenes/levels/RelayCircuit.tscn`（在文件系统中复制并重命名也可）。双击新的启动场景，点根节点，把新地图从文件系统拖到 Inspector 的 **Map**。打开自己的 Room，在根节点 **Preview Map** 也拖入同一新地图。保存。
 2. 在新 Level 的场景树选根节点。移除**副本里的**原样板房间实例，再从文件系统将自己的两个 Room 拖到根节点下。保留原 Room 文件。新地图的 **Layout** 指回这个 Level，**First Room** 选择首房，普通连接的 **Routes** 留空。
 3. 例如两间房都从 RoomTemplate 复制，根节点的 **Bounds** 保持模板值（左端 0、宽 768）。在 Level 里将左房 **Position** 设为 (0,0)，右房设为 (768,0)。两房地面画在同一行，边缘留空。按 F6，持续向右，接缝处应直接走过去，再向左走回来。改变房间宽度时同步改 Bounds 和邻房 Position。
-4. 上房 Bounds 的底边贴下房顶边，在相同世界 X 坐标留出能容下角色的竖井，下面放安全落脚点。需要往返时，在两侧各自验证踏板间的高差，以及最后一跳是否有实地可落脚。
+4. 上房 Bounds 的底边贴下房顶边，在相同世界 X 坐标留出能容下肉身的竖井，下面放安全落脚点。需要往返时，验证表侧踏板高差、最后一跳的落脚面，以及首次换到里侧时默认点位是否安全。
 5. 需要钥匙才能通过时，在路上摆实体 Door，令 Channel 读取 Token 写入的 Level Wide 标记。只有设计明确说明的传送或跨 Level 才放 Portal，并在 Routes 填 Source Room、Exit Id、Target Room、Entry、条件与转场。
 6. 打开自己的 Level 启动场景按 F6，即可从新地图的首房玩完整路线。直接 F6 某个 Room 时，之前房间取得的标记为空；验证跨房门锁请从整个 Level 开始。菜单 **项目 → 将项目打包为 ZIP** 可分享可编辑工程，或在仓库根目录运行 `./code/tools/Export-Level.ps1 -Level scenes/levels/RelayCircuit.tscn -OutZip ./Circuit.zip`，收件人解压后导入 project.godot。
 

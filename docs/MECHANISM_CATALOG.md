@@ -4,7 +4,7 @@
 
 | 机关 / 实现状态 | 操作与可观察结果 | Inspector 配置 | 所属世界、跨世界与跨房 |
 | --- | --- | --- | --- |
-| Portal / 显式特殊通道 | 靠近按 X，通过连接表检查后切房 | Caption、Reach；目标、入口、条件、淡入淡出在 Routes | 直接放入 Surface 或 Inner，默认仅该侧使用；特殊连接可读全关标记。普通房间通过共边自动往返 |
+| Portal / 显式特殊通道 | 肉身靠近按 X，通过连接表检查后切房，灵跟到目标房默认点 | Caption、Reach，目标、入口、条件、淡入淡出在 Routes | 特殊连接可读全关标记；普通房间由肉身穿过共边 |
 | Record / 样板 | 靠近交互，打开标题与正文，再按一次关闭 | Caption、Body、Pause Reading、Reach | 默认同侧，Rules 可改；文本内容随场景保存 |
 | Lever / 组件 | 交互翻转标记；Token 的一次置真模式可作按钮 | Flag、Level Wide、Reset On Death、Kind、Reach | 可驱动另一侧；Level Wide 可被其他房间读取 |
 | Plate / 样板 | 角色或指定类型箱子占用，写入标记。持续模式离开即释放，一次模式保持，翻转模式每次压下翻转 | Flag、Mode、Accept Player、Item Type、Reset On Death | 两侧对象可经 Usable In 筛选；写入本房实时状态 |

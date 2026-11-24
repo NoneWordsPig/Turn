@@ -90,7 +90,6 @@ func run() -> void:
 	var half_width: float = level.active.bounds.size.x * 0.5
 	var edge_center := cam.get_screen_center_position().x
 	check(cam == level.view and absf(edge_center + half_width - 768.0) < 1 and a.global_position.x - edge_center > half_width * 0.85, "camera holds inside atrium while A reaches screen edge")
-	var b_start: Vector2 = b.global_position
 	var crossings := []
 	level.room_entered.connect(func(actor, previous, destination):
 		crossings.append([actor, previous.name, destination.name, actor.global_position.x]))
@@ -128,19 +127,25 @@ func run() -> void:
 	check(crossings.size() == 1 and crossings[0][0] == a and crossings[0][3] < 768, "front edge signals entry once before center crosses")
 	check(old_view_held and saw_slide, "neighbour revealed by camera pan only after crossing")
 	await walk(800)
+	await tap("turn")
+	await walk(875)
+	check(b.global_position.x < 881, "B can move away from its spawn within the room")
+	await tap("turn")
 	await walk(739)
 	check(level.active.name == &"Atrium", "walk back across same seam")
+	check(b.awaiting_control and b.global_position == level.active.get_node("Entries/Start/B").global_position, "returning to an old room parks B at its default spawn")
 	check(crossings.size() == 2 and crossings[1][2] == &"Atrium" and crossings[1][3] > 768, "left edge immediately signals return")
 	await ticks(24)
 	check(absf(cam.get_screen_center_position().x - edge_center) < 1, "reverse pan settles back inside atrium")
 	await walk(1070)
-	check(b.global_position == b_start and level.residents[b].name == &"Atrium", "B stays in original room")
+	var spirit_start: Vector2 = level.active.get_node("Entries/Start/B").global_position
+	check(b.global_position == spirit_start and level.residents[b] == level.active and b.awaiting_control, "B follows A and waits at the new room's default spawn")
 	await walk(1110)
 	check(a.global_position.x < 1110, "surface gate blocks A")
 	await tap("turn")
-	check(level.active.name == &"Atrium" and level.active.b.controlled, "control and camera return to B")
+	check(level.active.name == &"Counterweight" and b.controlled and not b.awaiting_control and absf(b.global_position.x - spirit_start.x) < 0.1 and absf(b.global_position.y - spirit_start.y) < 3.0, "first Tab takes control of B at the new room's spawn")
 	await walk(1024)
-	check(level.active.name == &"Counterweight" and level.active.flag_on(&"weight"), "B walks across and pushes box onto plate")
+	check(level.active.name == &"Counterweight" and level.active.flag_on(&"weight"), "B pushes the room's box onto the plate")
 	await walk(975)
 	await tap("turn")
 	await walk(1216)
@@ -161,7 +166,8 @@ func run() -> void:
 	check(a.global_position.x < 1120 and a.global_position.x > 1040 and a.is_on_floor(), "cross gallery spikes on foot")
 	await tap("reset")
 	await ticks(8)
-	check(level.active.name == &"Gallery" and level.active.flag_on(&"seal") and level.residents[b].name == &"Counterweight", "R resets only occupied room")
+	var reset_spirit: Vector2 = level.active.get_node("Entries/Start/B").global_position
+	check(level.active.name == &"Gallery" and level.active.flag_on(&"seal") and b.global_position == reset_spirit and b.awaiting_control, "R resets both actors and preserves the level seal")
 	# Approach left shaft from below, jump onto the step, then out onto the upper floor.
 	await walk(724)
 	check(level.active.name == &"Terminal", "lower rooms share a walkable seam")

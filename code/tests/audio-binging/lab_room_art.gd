@@ -63,7 +63,7 @@ func bind(room, device: Node2D, skin: String) -> void:
 		device.add_child(label)
 		place_label(room, device, label)
 	elif device is Lift:
-		bind_lift(device, skin)
+		bind_lift(room, device, skin)
 	elif device.has_node("TopLine"):
 		bind_platform(device, skin)
 	elif device.is_in_group("collectors"):
@@ -133,10 +133,10 @@ func bind_fixture(room, device, skin: String) -> void:
 			part(room, device, skin, "fragile_floor", [], Vector2(-16, 9), &"tile_left")
 			part(room, device, skin, "fragile_floor", [], Vector2(16, 9), &"tile_right")
 
-func bind_lift(device, skin: String) -> void:
+func bind_lift(room, device, skin: String) -> void:
 	if device.style == 0:
-		device.get_node("Mark").hide()
-		sprite(device, "items/pressure_plate/%s/up_00.png" % skin, Vector2(0, -8))
+		var visual := part(room, device, skin, "pressure_plate", ["Mark"], Vector2(0, -8))
+		device.launched.connect(visual.play_spring_release)
 	elif not device.rope:
 		device.self_modulate.a = 0.0
 		for row in 4:

@@ -1,108 +1,95 @@
 # TURN 音效接入 · Agent 指引
 
-## 路径与命名
+## 路径与播放
 
-- 用 `character/<动作>/<事件>` 或 `mechanisms/<机关 ID>/<事件>` 引用音效，完整源路径前缀是 `music/sfx/`。追加事件前先查 [机关目录](../docs/MECHANISM_CATALOG.md) 和 [美术绑定指南](../art/design_for_agent.md)，优先沿用同一机关 ID。
-- 单个来源文件保留原名。多个可用素材按 `备选1`、`备选2` 连续编号，扩展名保留。以数字解析编号，默认选择 1，切换只作用于该事件。单个原创占位音命名为 `临时.wav`。下表中所有原创素材均为 44.1 kHz、16 位单声道 PCM。
-- `music/sfx/` 位于 Godot 项目根目录之外。将选定素材复制到工程内，保留事件路径，例如 `code/assets/audio/sfx/character/jumping/takeoff/` 对应 `res://assets/audio/sfx/character/jumping/takeoff/`。独立测试可在测试目录保存运行副本。使用 Godot 导入的 `AudioStream`；归档的 Ogg 均为 Vorbis。新增 Opus 源时应先转码到 WAV 或 Ogg Vorbis。
+- 事件 ID 使用 `character/<动作>/<触发态>` 或 `mechanisms/<机关>/<触发态>`，源路径前缀是 `music/sfx/`。正式关用 `code/assets/audio/sfx/` 下的 Godot 导入资源；独立试听关的副本位于 `code/tests/audio-binging/audio/`。
+- 同一事件的备选连续编号为 `备选1.wav`、`备选2.wav` 等。默认使用备选 1，选择仅影响对应事件。源库与试听副本使用 44.1 kHz、16 位单声道 PCM。转身和跑停目录用 `.gitkeep` 保留。
+- 成功操作、状态变化或实际碰撞触发单次音。门桥等机关按结算后的实际状态触发。同一机关在过渡期间反向时停止原过渡声，角色实际撞墙时切到碰撞声。
+- 一次性过渡优先按 **帧数 ÷ FPS** 定长。例如滑门 6 帧 / 20 FPS 对应 300 毫秒，桥与碎裂 5 帧 / 18 FPS 对应 278 毫秒，压板 3 帧 / 18 FPS 对应 167 毫秒。滑门最后一小段用于到位声。
+- 起跳在物理接受跳跃时播 100 毫秒的轻呵，落地在首次接地时播放。跳板确认弹起时同时启动回弹音和回弹动画。按压、回弹分别按视觉状态切换，倒计时随刻度变化逐次播放。
+- `*_loop` 和 `fragile_floor/warning` 是持续事件，文件是短循环单元。按实际状态启动，在运动、受力、通电、喷气或预警结束时停播。各发声实例独立控制，离场和房间复位时清理。素材单元和一次性过渡都受 400 毫秒上限约束。
 
-## 选取播放时机
+## 素材与时长
 
-| 事件 | 播放条件 |
-| --- | --- |
-| `jumping/takeoff`、`jumping/land` | 物理接受起跳、下降后首次接地。落地接跑复用同一事件，缓冲跳在同一帧发生时仍保留各自转换。 |
-| `dashing/start`、`recover`、`wall_hit` | 冲刺被接受时放启动音。自然结束放收势音，实际撞墙放撞击音。 |
-| `running/footstep`、`stop` | 实际接地跑动时按落脚帧或累计地面位移播放。停步时播放一次。转身静音，保留 `turning/pivot/` 目录。 |
-| `button/press`、`button/release` | 有效操作才播压下。回弹按按钮的实体或动画释放事件；单次按钮可在短过渡后调用。 |
-| `pressure_plate/press`、`pressure_plate/release` | 使用压板当前占用与上一帧的变化，持续、一次和翻转模式共用实体反馈。 |
-| 门、桥、光接收器 | 使用碰撞通路和照射结果的变化。初始化、回房和重置时先同步端点；跨世界机关以结果发生侧为准。 |
-| `*_loop` | 每个持续发声的实例有独立播放器或实例键。进入有效状态启动，退出、重置或所在房间失活时停止。`countdown_tick` 随时间刻度变化放一次。 |
+下表的每个成品都是项目原创合成。脚步与落地保留物理触点，提示音使用较柔和的振荡音，运动机构用短摩擦和回弹或到位声。安装 Python 与 NumPy 后，从仓库根目录运行以下命令。默认校验两套文件的数量、时长、PCM 格式和循环接缝，传入 `--write` 重新生成并同步副本。
 
-角色全局反馈、界面和测试面板可用 `AudioStreamPlayer`。场景机关可用 `AudioStreamPlayer2D`，跟随机关并限制有效距离。把音效接到成功操作、碰撞或状态边沿，连续帧的状态读取只负责维护循环。验收时比较候选切换、重复交互、房间重进、重生和循环停止。已有玩法以机关目录为准，归档中的共振、易碎地面等声音也可供独立演示使用。
+```powershell
+python music/tools/build_sfx.py
+python music/tools/build_sfx.py --write
+```
 
-## 素材来源
-
-下列原包在本地 `GameAudioLibrary/archives/`。归档引用的原包素材为 CC0，项目生成的临时音在表中单独标明。
-
-| 代号 | 素材包与作者 |
-| --- | --- |
-| A | Retro 8-bit SFX 免费样包，alfa_afdas，`Retro8BitSFX_FreeSample_36.zip` |
-| I | Interface Sounds，Kenney，`kenney_interfaceSounds.zip` |
-| K | Impact Sounds，Kenney，`kenney_impact-sounds.zip` |
-| L | Platformer SFX，Listener，`Sound Pack_Platformer.zip` |
-| Y | Platformer Sounds，yd，`yd-Sounds.zip` |
-
-| 事件路径 | 归档文件、来源与时长 |
-| --- | --- |
-| `character/climbing/ladder_step` | `备选1.ogg`（Y / steps_stairs.ogg，0.45 秒） · `备选2.ogg`（Y / steps_chain.ogg，0.35 秒） |
-| `character/climbing/rope_grip` | `临时.wav`（原创临时单次音，0.23 秒） |
-| `character/control_handoff/to_inner` | `备选1.wav`（A / teleport_001.wav，0.57 秒） · `备选2.ogg`（I / switch_001.ogg，0.62 秒） |
-| `character/control_handoff/to_outer` | `备选1.wav`（A / teleport_002.wav，0.51 秒） · `备选2.ogg`（I / switch_002.ogg，0.61 秒） |
-| `character/dashing/recover` | `临时.wav`（原创临时单次音，0.19 秒） |
-| `character/dashing/start` | `临时.wav`（原创临时单次音，0.27 秒） |
-| `character/dashing/wall_hit` | `备选1.ogg`（K / impactMetal_medium_000.ogg，0.27 秒） · `备选2.ogg`（K / impactWood_medium_000.ogg，0.33 秒） · `备选3.wav`（A / hit_001.wav，0.23 秒） |
-| `character/jumping/land` | `备选1.ogg`（K / impactSoft_medium_000.ogg，0.12 秒） · `备选2.ogg`（K / impactMetal_medium_000.ogg，0.27 秒） · `备选3.ogg`（Y / landing.ogg，0.41 秒） |
-| `character/jumping/takeoff` | `备选1.wav`（A / jump_002.wav，0.21 秒） · `备选2.wav`（A / jump_001.wav，0.26 秒） · `备选3.wav`（L / Jump.wav，1.48 秒） |
-| `character/pull_push/effort` | `临时.wav`（原创临时单次音，0.30 秒） |
-| `character/pull_push/grip` | `impactSoft_medium_002.ogg`（K / impactSoft_medium_002.ogg，0.14 秒） |
-| `character/pull_push/release` | `drop_001.ogg`（I / drop_001.ogg，0.11 秒） |
-| `character/respawn/return` | `备选1.wav`（A / teleport_003.wav，0.41 秒） · `备选2.wav`（L / Blinl (stuff:save point).wav，2.97 秒） |
-| `character/running/footstep` | `备选1.ogg`（K / footstep_concrete_000.ogg，0.11 秒） · `备选2.ogg`（Y / steps_platform.ogg，0.46 秒） · `备选3.ogg`（Y / steps_platform2.ogg，0.46 秒） · `备选4.ogg`（K / footstep_wood_001.ogg，0.25 秒） |
-| `character/running/stop` | `备选1.ogg`（I / scratch_001.ogg，0.14 秒） · `备选2.ogg`（K / impactGeneric_light_000.ogg，0.14 秒） |
-| `mechanisms/breakable_wall/break` | `备选1.wav`（L / Brick.wav，1.48 秒） · `备选2.ogg`（Y / explode.ogg，0.58 秒） · `备选3.wav`（A / explosion_001.wav，1.08 秒） |
-| `mechanisms/breakable_wall/crack` | `备选1.ogg`（K / impactMining_002.ogg，0.80 秒） · `备选2.ogg`（K / impactGlass_light_002.ogg，0.21 秒） |
-| `mechanisms/bridge/deploy` | `备选1.ogg`（Y / cogs.ogg，1.51 秒） · `备选2.ogg`（Y / boxopen.ogg，1.36 秒） |
-| `mechanisms/bridge/retract` | `临时.wav`（原创临时单次音，0.54 秒） |
-| `mechanisms/button/press` | `备选1.ogg`（I / click_001.ogg，0.10 秒） · `备选2.ogg`（I / toggle_001.ogg，0.14 秒） |
-| `mechanisms/button/release` | `备选1.ogg`（I / click_002.ogg，0.01 秒） · `备选2.ogg`（I / drop_001.ogg，0.11 秒） |
-| `mechanisms/collector/complete` | `备选1.ogg`（I / confirmation_002.ogg，0.54 秒） · `备选2.wav`（L / Blink (relic:artifact).wav，2.97 秒） |
-| `mechanisms/collector/wrong_order` | `备选1.ogg`（I / error_003.ogg，0.53 秒） · `备选2.wav`（A / error_002.wav，0.27 秒） |
-| `mechanisms/coupled_anchor/engage` | `备选1.ogg`（K / impactTin_medium_002.ogg，0.13 秒） · `备选2.ogg`（Y / boxopen.ogg，1.36 秒） |
-| `mechanisms/coupled_anchor/settle` | `impactMetal_light_003.ogg`（K / impactMetal_light_003.ogg，0.48 秒） |
-| `mechanisms/coupled_anchor/strained_loop` | `临时.wav`（原创临时循环，2.00 秒） |
-| `mechanisms/crate/slide_loop` | `临时.wav`（原创临时循环，2.00 秒） |
-| `mechanisms/crate/slide_start` | `impactWood_medium_000.ogg`（K / impactWood_medium_000.ogg，0.33 秒） |
-| `mechanisms/crate/slide_stop` | `备选1.ogg`（K / impactWood_heavy_001.ogg，0.31 秒） · `备选2.ogg`（K / impactWood_medium_002.ogg，0.33 秒） |
-| `mechanisms/door_lock/relock` | `备选1.ogg`（I / toggle_004.ogg，0.07 秒） · `备选2.ogg`（K / impactMetal_light_000.ogg，0.35 秒） |
-| `mechanisms/door_lock/unlock` | `备选1.ogg`（I / toggle_003.ogg，0.14 秒） · `备选2.ogg`（I / confirmation_001.ogg，0.29 秒） |
-| `mechanisms/electrified_rail/active_loop` | `临时.wav`（原创临时循环，2.00 秒） |
-| `mechanisms/electrified_rail/power_off` | `临时.wav`（原创临时单次音，0.20 秒） |
-| `mechanisms/electrified_rail/power_on` | `备选1.ogg`（I / glitch_003.ogg，0.01 秒） · `备选2.wav`（A / powerup_002.wav，0.48 秒） |
-| `mechanisms/fragile_floor/collapse` | `备选1.ogg`（K / impactPlank_medium_000.ogg，0.78 秒） · `备选2.ogg`（Y / explode.ogg，0.58 秒） |
-| `mechanisms/fragile_floor/warning` | `临时.wav`（原创临时单次音，0.42 秒） |
-| `mechanisms/goal/complete` | `备选1.ogg`（I / confirmation_004.ogg，0.49 秒） · `备选2.wav`（A / powerup_003.wav，0.58 秒） |
-| `mechanisms/key/collect` | `备选1.wav`（A / coin_001.wav，0.17 秒） · `备选2.ogg`（I / confirmation_001.ogg，0.29 秒） · `备选3.wav`（L / Blink (crystal:bottom).wav，2.97 秒） |
-| `mechanisms/laser_hazard/activate` | `备选1.wav`（A / laser_001.wav，0.15 秒） · `备选2.wav`（L / Blaster_short.wav，1.48 秒） |
-| `mechanisms/laser_hazard/active_loop` | `临时.wav`（原创临时循环，2.00 秒） |
-| `mechanisms/laser_hazard/deactivate` | `临时.wav`（原创临时单次音，0.23 秒） |
-| `mechanisms/lever/switch_off` | `备选1.ogg`（I / switch_002.ogg，0.61 秒） · `备选2.ogg`（I / toggle_002.ogg，0.14 秒） |
-| `mechanisms/lever/switch_on` | `备选1.ogg`（I / switch_001.ogg，0.62 秒） · `备选2.ogg`（I / toggle_001.ogg，0.14 秒） |
-| `mechanisms/moving_wall/move_loop` | `临时.wav`（原创临时循环，2.00 秒） |
-| `mechanisms/moving_wall/move_start` | `cogs.ogg`（Y / cogs.ogg，1.51 秒） |
-| `mechanisms/moving_wall/move_stop` | `impactMetal_heavy_001.ogg`（K / impactMetal_heavy_001.ogg，0.36 秒） |
-| `mechanisms/optic_emitter/active_loop` | `临时.wav`（原创临时循环，2.00 秒） |
-| `mechanisms/optic_mirror/rotate` | `备选1.ogg`（I / switch_003.ogg，0.50 秒） · `备选2.ogg`（K / impactGlass_light_002.ogg，0.21 秒） |
-| `mechanisms/optic_prism/rotate` | `备选1.ogg`（I / glass_002.ogg，0.13 秒） · `备选2.ogg`（I / scroll_002.ogg，1.00 秒） |
-| `mechanisms/optic_receiver/dim` | `备选1.wav`（A / blip_002.wav，0.05 秒） · `备选2.ogg`（I / close_001.ogg，0.15 秒） |
-| `mechanisms/optic_receiver/light_up` | `备选1.ogg`（I / confirmation_001.ogg，0.29 秒） · `备选2.wav`（A / powerup_001.wav，0.53 秒） · `备选3.wav`（A / blip_001.wav，0.13 秒） |
-| `mechanisms/portal/blocked` | `备选1.ogg`（I / error_001.ogg，0.16 秒） · `备选2.wav`（A / error_001.wav，0.29 秒） |
-| `mechanisms/portal/enter` | `备选1.wav`（A / teleport_001.wav，0.57 秒） · `备选2.wav`（A / teleport_002.wav，0.51 秒） · `备选3.wav`（A / teleport_003.wav，0.41 秒） |
-| `mechanisms/pressure_plate/press` | `备选1.ogg`（K / impactPlate_light_000.ogg，0.54 秒） · `备选2.ogg`（I / switch_001.ogg，0.62 秒） |
-| `mechanisms/pressure_plate/release` | `备选1.ogg`（K / impactPlate_light_001.ogg，0.65 秒） · `备选2.ogg`（I / switch_002.ogg，0.61 秒） |
-| `mechanisms/record/close` | `备选1.ogg`（I / close_001.ogg，0.15 秒） · `备选2.ogg`（I / minimize_004.ogg，0.42 秒） |
-| `mechanisms/record/open` | `备选1.ogg`（I / open_001.ogg，0.15 秒） · `备选2.ogg`（I / maximize_004.ogg，0.42 秒） |
-| `mechanisms/sliding_door/closing` | `备选1.wav`（原创临时单次音，0.68 秒） · `备选2.ogg`（K / impactMetal_heavy_000.ogg，0.17 秒） |
-| `mechanisms/sliding_door/opening` | `备选1.ogg`（Y / door_open.ogg，1.64 秒） · `备选2.ogg`（Y / cogs.ogg，1.51 秒） |
-| `mechanisms/spikes/arm` | `备选1.ogg`（K / impactMetal_medium_002.ogg，0.12 秒） · `备选2.ogg`（I / switch_003.ogg，0.50 秒） |
-| `mechanisms/spikes/disarm` | `备选1.ogg`（I / switch_005.ogg，0.61 秒） · `备选2.ogg`（K / impactMetal_light_004.ogg，0.21 秒） |
-| `mechanisms/spikes/hit` | `备选1.wav`（A / hit_002.wav，0.15 秒） · `备选2.ogg`（K / impactPunch_medium_001.ogg，0.40 秒） |
-| `mechanisms/spikes/movement_loop` | `临时.wav`（原创临时循环，2.00 秒） |
-| `mechanisms/spring/launch` | `备选1.wav`（原创临时单次音，0.32 秒） · `备选2.wav`（A / jump_003.wav，0.15 秒） |
-| `mechanisms/steam_vent/active_loop` | `临时.wav`（原创临时循环，2.00 秒） |
-| `mechanisms/steam_vent/start` | `临时.wav`（原创临时单次音，0.24 秒） |
-| `mechanisms/steam_vent/stop` | `临时.wav`（原创临时单次音，0.35 秒） |
-| `mechanisms/timed_switch/countdown_tick` | `备选1.ogg`（I / tick_001.ogg，0.02 秒） · `备选2.ogg`（I / tick_002.ogg，0.02 秒） |
-| `mechanisms/timed_switch/expired` | `备选1.ogg`（I / bong_001.ogg，0.12 秒） · `备选2.wav`（A / error_003.wav，0.38 秒） |
-| `mechanisms/timed_switch/trigger` | `备选1.ogg`（I / click_003.ogg，0.01 秒） · `备选2.wav`（A / select_002.wav，0.12 秒） |
-| `mechanisms/tuning_dial/matched` | `备选1.ogg`（I / confirmation_003.ogg，0.32 秒） · `备选2.wav`（A / powerup_002.wav，0.48 秒） |
-| `mechanisms/tuning_dial/step` | `备选1.ogg`（I / tick_004.ogg，0.05 秒） · `备选2.ogg`（I / scroll_001.ogg，1.00 秒） · `备选3.ogg`（I / switch_003.ogg，0.50 秒） |
+| 事件路径 | 每条时长（毫秒） | 文件数 | 播放方式 |
+| --- | ---: | ---: | --- |
+| `character/climbing/ladder_step` | 86 | 2 | 单次 |
+| `character/climbing/rope_grip` | 104 | 1 | 单次 |
+| `character/control_handoff/to_inner` | 184 | 2 | 单次 |
+| `character/control_handoff/to_outer` | 184 | 2 | 单次 |
+| `character/dashing/recover` | 67 | 1 | 单次 |
+| `character/dashing/start` | 150 | 1 | 单次 |
+| `character/dashing/wall_hit` | 96 | 3 | 单次 |
+| `character/jumping/land` | 100 | 3 | 单次 |
+| `character/jumping/takeoff` | 100 | 1 | 单次 |
+| `character/pull_push/effort` | 134 | 1 | 单次 |
+| `character/pull_push/grip` | 80 | 1 | 单次 |
+| `character/pull_push/release` | 72 | 1 | 单次 |
+| `character/respawn/return` | 225 | 2 | 单次 |
+| `character/running/footstep` | 91 | 4 | 单次 |
+| `mechanisms/breakable_wall/break` | 278 | 3 | 单次 |
+| `mechanisms/breakable_wall/crack` | 89 | 2 | 单次 |
+| `mechanisms/bridge/deploy` | 278 | 2 | 单次 |
+| `mechanisms/bridge/retract` | 278 | 1 | 单次 |
+| `mechanisms/button/press` | 125 | 2 | 单次 |
+| `mechanisms/button/release` | 125 | 2 | 单次 |
+| `mechanisms/collector/complete` | 256 | 2 | 单次 |
+| `mechanisms/collector/wrong_order` | 168 | 2 | 单次 |
+| `mechanisms/coupled_anchor/engage` | 200 | 2 | 单次 |
+| `mechanisms/coupled_anchor/settle` | 200 | 1 | 单次 |
+| `mechanisms/coupled_anchor/strained_loop` | 333 | 1 | 循环单元 |
+| `mechanisms/crate/slide_loop` | 320 | 1 | 循环单元 |
+| `mechanisms/crate/slide_start` | 131 | 1 | 单次 |
+| `mechanisms/crate/slide_stop` | 135 | 2 | 单次 |
+| `mechanisms/door_lock/relock` | 200 | 2 | 单次 |
+| `mechanisms/door_lock/unlock` | 200 | 2 | 单次 |
+| `mechanisms/electrified_rail/active_loop` | 250 | 1 | 循环单元 |
+| `mechanisms/electrified_rail/power_off` | 109 | 1 | 单次 |
+| `mechanisms/electrified_rail/power_on` | 126 | 2 | 单次 |
+| `mechanisms/fragile_floor/collapse` | 278 | 2 | 单次 |
+| `mechanisms/fragile_floor/warning` | 333 | 1 | 循环单元 |
+| `mechanisms/goal/complete` | 310 | 2 | 单次 |
+| `mechanisms/key/collect` | 250 | 3 | 单次 |
+| `mechanisms/laser_hazard/activate` | 115 | 2 | 单次 |
+| `mechanisms/laser_hazard/active_loop` | 240 | 1 | 循环单元 |
+| `mechanisms/laser_hazard/deactivate` | 105 | 1 | 单次 |
+| `mechanisms/lever/switch_off` | 200 | 2 | 单次 |
+| `mechanisms/lever/switch_on` | 200 | 2 | 单次 |
+| `mechanisms/moving_wall/move_loop` | 333 | 1 | 循环单元 |
+| `mechanisms/moving_wall/move_start` | 130 | 1 | 单次 |
+| `mechanisms/moving_wall/move_stop` | 128 | 1 | 单次 |
+| `mechanisms/optic_emitter/active_loop` | 300 | 1 | 循环单元 |
+| `mechanisms/optic_mirror/rotate` | 208 | 2 | 单次 |
+| `mechanisms/optic_prism/rotate` | 208 | 2 | 单次 |
+| `mechanisms/optic_receiver/dim` | 167 | 2 | 单次 |
+| `mechanisms/optic_receiver/light_up` | 167 | 3 | 单次 |
+| `mechanisms/portal/blocked` | 117 | 2 | 单次 |
+| `mechanisms/portal/enter` | 320 | 3 | 单次 |
+| `mechanisms/pressure_plate/press` | 167 | 2 | 单次 |
+| `mechanisms/pressure_plate/release` | 167 | 2 | 单次 |
+| `mechanisms/record/close` | 250 | 2 | 单次 |
+| `mechanisms/record/open` | 250 | 2 | 单次 |
+| `mechanisms/sliding_door/closing` | 300 | 2 | 单次 |
+| `mechanisms/sliding_door/opening` | 300 | 2 | 单次 |
+| `mechanisms/spikes/arm` | 200 | 2 | 单次 |
+| `mechanisms/spikes/disarm` | 200 | 2 | 单次 |
+| `mechanisms/spikes/hit` | 123 | 2 | 单次 |
+| `mechanisms/spikes/movement_loop` | 320 | 1 | 循环单元 |
+| `mechanisms/spring/launch` | 167 | 2 | 单次 |
+| `mechanisms/steam_vent/active_loop` | 320 | 1 | 循环单元 |
+| `mechanisms/steam_vent/start` | 147 | 1 | 单次 |
+| `mechanisms/steam_vent/stop` | 161 | 1 | 单次 |
+| `mechanisms/timed_switch/countdown_tick` | 37 | 2 | 单次 |
+| `mechanisms/timed_switch/expired` | 133 | 2 | 单次 |
+| `mechanisms/timed_switch/trigger` | 125 | 2 | 单次 |
+| `mechanisms/tuning_dial/matched` | 200 | 2 | 单次 |
+| `mechanisms/tuning_dial/step` | 200 | 3 | 单次 |
+| `character/running/stop` | 0 | 0 | 静音 |
+| `character/turning/pivot` | 0 | 0 | 静音 |

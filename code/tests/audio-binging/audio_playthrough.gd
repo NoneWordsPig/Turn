@@ -1,6 +1,26 @@
 extends SceneTree
 
 const LAB := preload("res://tests/audio-binging/AudioLab.tscn")
+const TRANSITION_CLIPS := {
+	"lever": {"switch_on": "switch_on", "switch_off": "switch_off"},
+	"button": {"press": "press", "release": "release"},
+	"pressure_plate": {"press": "press", "release": "release"},
+	"sliding_door": {"opening": "opening", "closing": "closing"},
+	"bridge": {"deploy": "deploy", "retract": "retract"},
+	"door_lock": {"unlock": "unlock", "relock": "relock"},
+	"record": {"open": "open", "close": "open"},
+	"key": {"collect": "collect"},
+	"optic_mirror": {"rotate": "rotate_a_to_b"},
+	"optic_prism": {"rotate": "rotate_a_to_b"},
+	"optic_receiver": {"light_up": "light_up", "dim": "dim"},
+	"spikes": {"arm": "arm", "disarm": "disarm"},
+	"breakable_wall": {"break": "breaking"},
+	"fragile_floor": {"collapse": "collapse", "warning": "warning"},
+	"timed_switch": {"trigger": "trigger"},
+	"tuning_dial": {"step": "step"},
+	"coupled_anchor": {"engage": "engage", "settle": "settle"},
+	"spring": {"launch": "release"},
+}
 
 var level
 var bank
@@ -24,6 +44,18 @@ func tap(action: StringName, held := 1) -> void:
 	Input.action_press(action)
 	await frames(held)
 	Input.action_release(action)
+	await frames(2)
+
+func tap_pad(button: JoyButton) -> void:
+	var event := InputEventJoypadButton.new()
+	event.device = 1
+	event.button_index = button
+	event.pressed = true
+	Input.parse_input_event(event)
+	await frames(1)
+	var release := event.duplicate() as InputEventJoypadButton
+	release.pressed = false
+	Input.parse_input_event(release)
 	await frames(2)
 
 func walk(target: float, limit := 260, jump := false) -> bool:
@@ -84,6 +116,7 @@ func run() -> void:
 	await frames(8)
 	check_bank()
 	check_art()
+	check_transition_lengths()
 	await verify_locked_seam()
 	await motion()
 	await switches()
@@ -115,17 +148,22 @@ func run() -> void:
 	quit(0 if errors.is_empty() else 1)
 
 func check_bank() -> void:
-	verify(bank.catalog.size() == 72, "目录应收录 72 个有音效的事件")
+	verify(bank.catalog.size() == 71, "目录应收录 71 个有音效的事件")
 	verify(not bank.catalog.has("character/turning/pivot") and not bank.groups.has("character/turning"), "面板应跳过空的转身目录")
+	verify(not bank.catalog.has("character/running/stop"), "跑步停止时应保持安静")
 	var files := 0
 	for event_id: String in bank.catalog:
 		for number in range(1, bank.catalog[event_id].size() + 1):
 			var stream: AudioStream = bank.stream_for(event_id, number)
-			verify(stream != null and stream.get_length() > 0.0, "无法加载 %s · %d" % [event_id, number])
+			verify(stream is AudioStreamWAV and stream.get_length() > 0.0, "无法加载 %s · %d" % [event_id, number])
+			if stream:
+				verify(stream.get_length() <= 0.4, "音效超过 400 毫秒 " + event_id)
 			if stream is AudioStreamWAV and bank.is_loop(event_id):
 				verify(stream.loop_mode == AudioStreamWAV.LOOP_FORWARD and stream.loop_end > 0, "循环端点无效 " + event_id)
 			files += 1
-	verify(files == 130, "应导入 130 条音效")
+	verify(files == 126, "应导入 126 条音效")
+	var takeoff: Array = bank.catalog["character/jumping/takeoff"]
+	verify(takeoff == ["轻呵.wav"], "起跳只使用一条短促的轻呵音")
 	const STEP := "character/running/footstep"
 	bank.toggle_panel()
 	verify(bank.panel.visible, "试听面板应当展开")
@@ -148,8 +186,33 @@ func check_art() -> void:
 		for visual in room.room_art.bindings:
 			verify(visual.sprite_frames.get_animation_names().size() > 0, "%s 缺少 %s 贴图" % [room.name, visual.part])
 
+func check_transition_lengths() -> void:
+	var checked := {}
+	for room in level.rooms:
+		for visual in room.room_art.bindings:
+			var part: String = "spring" if visual.get_parent().has_signal("launched") else visual.part
+			for event: String in TRANSITION_CLIPS.get(part, {}):
+				var key := "mechanisms/%s/%s" % [part, event]
+				if checked.has(key):
+					continue
+				var clip: StringName = TRANSITION_CLIPS[part][event]
+				var sprite_frames: SpriteFrames = visual.sprite_frames
+				var duration := 0.0
+				for index in sprite_frames.get_frame_count(clip):
+					duration += sprite_frames.get_frame_duration(clip, index)
+				duration /= sprite_frames.get_animation_speed(clip)
+				for variant in range(1, bank.catalog[key].size() + 1):
+					var stream: AudioStream = bank.stream_for(key, variant)
+					verify(absf(stream.get_length() - duration) <= 1.0 / 60.0, "音效长度与动画相差超过一帧 " + key)
+				checked[key] = true
+	var expected := 0
+	for part in TRANSITION_CLIPS.values():
+		expected += part.size()
+	verify(checked.size() == expected, "所有机关动画都应参与时长核对")
+
 func verify_locked_seam() -> void:
-	await tap(&"turn")
+	await tap_pad(JOY_BUTTON_LEFT_SHOULDER)
+	verify(level.side == 2, "LB 应切到里侧")
 	verify(is_equal_approx(level.b.modulate.a, 1.0), "里侧角色应在当前世界完整显示")
 	await go(132)
 	await go(239, true)
@@ -157,6 +220,11 @@ func verify_locked_seam() -> void:
 	room_is("MotionLab")
 	verify(level.a.global_position.x < 768 and level.b.global_position.x < 768, "两侧都应该留在首房")
 	await tap(&"turn")
+
+func check_spirit_spawn() -> void:
+	var spawn: Vector2 = level.active.get_node("Entries/Start/B").global_position
+	verify(level.residents[level.b] == level.active and level.b.global_position == spawn and level.b.awaiting_control,
+		"灵应跟到目标房间，并在默认位置等候首次切换")
 
 func motion() -> void:
 	room_is("MotionLab")
@@ -181,23 +249,30 @@ func motion() -> void:
 	await frames(45)
 	await go(810)
 	room_is("SwitchBay")
+	check_spirit_spawn()
 	await tap(&"turn")
-	room_is("MotionLab")
-	await go(810)
 	room_is("SwitchBay")
-	await go(-28)
-	room_is("MotionLab")
-	await go(810)
-	room_is("SwitchBay")
+	verify(not level.b.awaiting_control, "首次切换应唤醒灵")
+	await go(157)
+	var position_before: Vector2 = level.b.global_position
+	await tap(&"turn")
+	await tap(&"turn")
+	verify(level.b.global_position.distance_to(position_before) < 1.0, "同房切换应保留灵的位置")
 	await tap(&"turn")
 
 func switches() -> void:
 	await go(110)
-	await tap(&"interact")
-	await tap(&"interact")
+	await tap_pad(JOY_BUTTON_X)
+	verify(level.active.get_node("HUD/Reader").visible, "手柄 X 应打开记录")
+	await tap_pad(JOY_BUTTON_X)
+	verify(not level.active.get_node("HUD/Reader").visible, "手柄 X 应关闭记录")
 	await go(225)
 	await tap(&"interact")
+	var shutter: Node2D = level.active.get_node("Surface/Shutter")
+	var opening_voice = bank.transition_voices.get(shutter)
+	verify(is_instance_valid(opening_voice), "开门应启动该门的声音")
 	await tap(&"interact")
+	verify(not is_instance_valid(opening_voice) and bank.transition_voices.has(shutter), "反向关门时应结束旧的开门声")
 	await tap(&"interact")
 	await go(402)
 	await tap(&"interact")
@@ -210,15 +285,14 @@ func switches() -> void:
 	room_is("CargoBay")
 
 func cargo() -> void:
+	check_spirit_spawn()
 	await tap(&"turn")
-	room_is("SwitchBay")
-	await go(810)
 	room_is("CargoBay")
 	await go(689)
 	await tap(&"interact")
 	await frames(25)
 	room_is("CargoBay")
-	verify(level.active.notice == "肉身需先抵达目标房间", "灵先用升降通道时应有拒绝提示")
+	verify(level.active.notice == "由肉身通过后，灵会跟进", "灵操作升降通道时应有跟随提示")
 	await tap(&"turn")
 	await go(180)
 	await tap(&"right", 100)
@@ -229,10 +303,8 @@ func cargo() -> void:
 	await tap(&"interact")
 	await frames(25)
 	room_is("AccessBay")
+	check_spirit_spawn()
 	await tap(&"turn")
-	room_is("CargoBay")
-	await tap(&"interact")
-	await frames(25)
 	room_is("AccessBay")
 	await tap(&"turn")
 
@@ -327,5 +399,5 @@ func check_resets() -> void:
 	bank = level.get_node("Audio")
 	room_is("MotionLab")
 	verify(not level.active.flag_on(&"sound_access_clear"), "F4 应清除整关印记")
-	verify(level.surface_visits.size() == 1, "F4 应恢复表侧通行进度")
+	check_spirit_spawn()
 	verify(bank.variant_number("character/running/footstep") == 1, "F4 应恢复默认备选")

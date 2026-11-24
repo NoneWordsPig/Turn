@@ -30,6 +30,9 @@ func _enter_tree() -> void:
 	for action: StringName in BINDINGS:
 		original_bindings[action] = InputMap.action_get_events(action)
 		InputMap.action_erase_events(action)
+		for event: InputEvent in original_bindings[action]:
+			if not event is InputEventKey:
+				InputMap.action_add_event(action, event)
 		for key: int in BINDINGS[action]:
 			var event := InputEventKey.new()
 			event.physical_keycode = key

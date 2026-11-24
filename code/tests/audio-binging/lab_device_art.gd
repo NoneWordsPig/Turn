@@ -35,6 +35,9 @@ func _physics_process(delta: float) -> void:
 		if state != next:
 			state = next
 			_play(EXTRA_TRANSITIONS[part].get(state, state))
+	elif part == "record" and state == &"open" and not room.get_node("HUD/Reader").visible:
+		state = &"idle"
+		play_backwards(&"open")
 	super._physics_process(delta)
 	if part == "timed_switch" and animation == &"countdown":
 		pause()
@@ -44,6 +47,9 @@ func _physics_process(delta: float) -> void:
 
 func _read_state(delta: float) -> StringName:
 	match part:
+		"pressure_plate":
+			if device.has_signal("launched"):
+				return &"up"
 		"button":
 			if device.button_press_revision == room.audio_revision and room.flag_on(device.flag):
 				return &"down"
@@ -64,6 +70,11 @@ func _read_state(delta: float) -> StringName:
 				return &"collapsed"
 			return &"warning" if device.warning > 0.0 else steady_piece
 	return super._read_state(delta)
+
+func play_spring_release() -> void:
+	if sprite_frames.has_animation(&"release"):
+		stop()
+		play(&"release")
 
 func draw_part(path: String, position_in_art: Vector2) -> void:
 	var texture: Texture2D = library.texture("scenes/%s/%s_00.png" % [skin, path])

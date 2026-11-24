@@ -10,11 +10,13 @@ extends Node2D
 var time_left := 0.0
 var notch := 0
 var timer_started := false
+var matched_delay := 0.0
 
 func restore() -> void:
 	time_left = 0.0
 	notch = 0
 	timer_started = false
+	matched_delay = 0.0
 	queue_redraw()
 
 func use(room) -> void:
@@ -23,15 +25,14 @@ func use(room) -> void:
 			time_left = 6.0
 			timer_started = true
 			room.write_flag(output, true, false)
-			room.sound("mechanisms/timed_switch/trigger", self)
+			room.sound("mechanisms/timed_switch/trigger", self, true)
 		1:
 			notch = (notch + 1) % 3
 			var matched := notch == 2
 			room.write_flag(output, matched, false)
 			room.tell("调谐档位 %d%s" % [notch + 1, " · 匹配" if matched else ""])
-			room.sound("mechanisms/tuning_dial/step", self)
-			if matched:
-				room.sound("mechanisms/tuning_dial/matched", self)
+			room.sound("mechanisms/tuning_dial/step", self, true)
+			matched_delay = 4.0 / 20.0 if matched else 0.0
 		2:
 			for flag in inputs:
 				if not room.flag_on(flag):
@@ -40,15 +41,21 @@ func use(room) -> void:
 			if time_left <= 0.0:
 				time_left = 1.8
 				room.write_flag(output, false, false)
-				room.sound("mechanisms/coupled_anchor/engage", self)
+				room.sound("mechanisms/coupled_anchor/engage", self, true)
 	queue_redraw()
 
 func audio_update(room) -> void:
+	var delta := get_physics_process_delta_time()
 	if kind == 1:
+		if matched_delay > 0.0:
+			matched_delay = maxf(0.0, matched_delay - delta)
+			if is_zero_approx(matched_delay):
+				matched_delay = 0.0
+				room.sound("mechanisms/tuning_dial/matched", self)
 		return
 	if time_left > 0.0:
 		var tick := ceili(time_left)
-		time_left = maxf(0.0, time_left - get_physics_process_delta_time())
+		time_left = maxf(0.0, time_left - delta)
 		if time_left == 0.0:
 			room.write_flag(output, kind == 2, false)
 			room.sound("mechanisms/timed_switch/expired" if kind == 0 else "mechanisms/coupled_anchor/settle", self)

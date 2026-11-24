@@ -68,8 +68,9 @@ func _ready() -> void:
 	if not point:
 		push_error("入口不存在：" + str(run.entry))
 		point = $Entries/Start
-	for actor in [a, b]:
-		actor.global_position = point.get_node(str(actor.name)).global_position
+	a.global_position = point.get_node("A").global_position
+	b.global_position = $Entries/Start/B.global_position
+	b.awaiting_control = true
 	if not get_parent().has_method("select_side"):
 		build_side_walls([])
 		solo_view = preload("res://scripts/rooms/room_camera.gd").new()
@@ -102,6 +103,10 @@ func build_side_walls(rooms: Array) -> void:
 	walls.name = "SideWalls"
 	walls.collision_layer = 3 # 表世界与里世界共用边界。
 	walls.collision_mask = 0
+	var inner_walls := StaticBody2D.new()
+	inner_walls.name = "InnerRoomWalls"
+	inner_walls.collision_layer = 2
+	inner_walls.collision_mask = 0
 	for direction: float in [-1.0, 1.0]:
 		var edge_x := bounds.position.x if direction < 0 else bounds.end.x
 		var wall_x := edge_x + direction * SIDE_WALL_THICKNESS * 0.5
@@ -121,21 +126,37 @@ func build_side_walls(rooms: Array) -> void:
 		var wall_top := bounds.position.y
 		for opening in openings:
 			add_side_wall(walls, wall_x, wall_top, opening.x)
+			add_side_wall(inner_walls, wall_x, opening.x, opening.y)
 			wall_top = maxf(wall_top, opening.y)
 		add_side_wall(walls, wall_x, wall_top, bounds.end.y)
+	for neighbor in rooms:
+		var rect := Rect2(to_local(neighbor.to_global(neighbor.bounds.position)), neighbor.bounds.size)
+		if is_equal_approx(rect.end.y, bounds.position.y):
+			var left := maxf(bounds.position.x, rect.position.x)
+			var right := minf(bounds.end.x, rect.end.x)
+			if left < right:
+				var center := Vector2((left + right) * 0.5, bounds.position.y - SIDE_WALL_THICKNESS * 0.5)
+				add_wall(inner_walls, center, Vector2(right - left, SIDE_WALL_THICKNESS))
 	if walls.get_child_count() > 0:
 		add_child(walls)
 	else:
 		walls.free()
+	if inner_walls.get_child_count() > 0:
+		add_child(inner_walls)
+	else:
+		inner_walls.free()
 
 func add_side_wall(walls: StaticBody2D, x: float, top: float, bottom: float) -> void:
 	if bottom <= top:
 		return
+	add_wall(walls, Vector2(x, (top + bottom) * 0.5), Vector2(SIDE_WALL_THICKNESS, bottom - top))
+
+func add_wall(walls: StaticBody2D, center: Vector2, size: Vector2) -> void:
 	var rectangle := RectangleShape2D.new()
-	rectangle.size = Vector2(SIDE_WALL_THICKNESS, bottom - top)
+	rectangle.size = size
 	var collision := CollisionShape2D.new()
 	collision.shape = rectangle
-	collision.position = Vector2(x, (top + bottom) * 0.5)
+	collision.position = center
 	walls.add_child(collision)
 
 func world_of(obj: Node) -> int:
@@ -153,6 +174,8 @@ func set_side(which: int) -> void:
 	player = a if side == 1 else b
 	a.controlled = side == 1
 	b.controlled = side == 2
+	if b.controlled:
+		b.awaiting_control = false
 	$Surface.show()
 	$Inner.show()
 	for obj in devices:
@@ -218,6 +241,9 @@ func fade(from: float, to: float) -> void:
 	await tween.finished
 
 func travel(exit_id: StringName) -> void:
+	if side == 2:
+		tell("由肉身通过后，灵会跟进")
+		return
 	var edge = run.map.route_for(scene_file_path, exit_id) if run.map else null
 	if not edge:
 		tell("出口未连接")
@@ -260,6 +286,7 @@ func reset_local() -> void:
 		if host.residents[actor] == self:
 			actor.global_position = $Entries/Start.get_node(str(actor.name)).global_position
 			actor.reset_motion()
+	b.awaiting_control = side == 1
 	for obj in devices:
 		if obj.has_method("restore"):
 			obj.restore()
@@ -321,7 +348,7 @@ func update_devices() -> void:
 			if disabled:
 				continue
 			for actor in obj.get_overlapping_bodies():
-				if actor.is_in_group("room_actors") and accepts(obj, world_of(actor)):
+				if actor.is_in_group("room_actors") and not actor.awaiting_control and accepts(obj, world_of(actor)):
 					respawn(actor)
 
 func _physics_process(delta: float) -> void:

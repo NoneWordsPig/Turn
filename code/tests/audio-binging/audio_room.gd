@@ -18,6 +18,7 @@ const HAZARDS := {
 
 var audio
 var audio_revision := 0
+var reading_source: Node2D
 var states := {}
 var watchers: Array[Node] = []
 var room_art := RoomArt.new()
@@ -54,14 +55,14 @@ func _ready() -> void:
 
 func _solo_action_sound(event_id: String, actor: Node2D) -> void:
 	if actor == player:
-		audio.play(event_id, actor)
+		audio.play(event_id, actor, event_id.begins_with("character/dashing/"))
 
 func is_foreground(source: Node2D) -> bool:
 	return (not host or host.active == self) and world_of(source) == side
 
-func sound(event_id: String, source: Node2D) -> void:
+func sound(event_id: String, source: Node2D, replace_transition := false) -> void:
 	if is_foreground(source):
-		audio.play(event_id, source)
+		audio.play(event_id, source, replace_transition)
 
 func loop(event_id: String, source: Node2D, enabled: bool) -> void:
 	audio.set_loop(event_id, source, enabled and is_foreground(source))
@@ -70,7 +71,7 @@ func edge(source: Node2D, current: bool, on: String, off: String) -> void:
 	var previous: bool = states.get(source, current)
 	states[source] = current
 	if current != previous:
-		sound(on if current else off, source)
+		sound(on if current else off, source, true)
 
 func set_side(which: int) -> void:
 	var prior := side
@@ -128,6 +129,7 @@ func reset_local() -> void:
 	for flag in initial_flags:
 		local[flag] = true
 	states.clear()
+	reading_source = null
 	sync_art = true
 	audio_revision += 1
 	audio.stop_all()
@@ -148,18 +150,15 @@ func respawn(actor) -> void:
 
 func travel(exit_id: StringName) -> void:
 	var route = run.map.route_for(scene_file_path, exit_id) if run.map else null
-	var valid: bool = route != null and (not route.required_flag or flag_on(route.required_flag))
-	if valid and side == 2 and (not host or not host.allows_travel(player, route.target_room)):
-		tell("肉身需先抵达目标房间")
-		audio.play("mechanisms/portal/blocked")
-		return
+	var valid: bool = side == 1 and route != null and (not route.required_flag or flag_on(route.required_flag))
 	if not host or host.active == self:
 		audio.play("mechanisms/portal/enter" if valid else "mechanisms/portal/blocked")
 	super.travel(exit_id)
 
 func read_note(heading: String, body: String, pause_player: bool) -> void:
+	reading_source = nearest()
 	super.read_note(heading, body, pause_player)
-	audio.play("mechanisms/record/open")
+	audio.play("mechanisms/record/open", reading_source, true)
 
 func complete() -> void:
 	super.complete()
@@ -174,4 +173,5 @@ func _physics_process(delta: float) -> void:
 		audio.stop_all()
 	super._physics_process(delta)
 	if read and not $HUD/Reader.visible:
-		audio.play("mechanisms/record/close")
+		audio.play("mechanisms/record/close", reading_source, true)
+		reading_source = null

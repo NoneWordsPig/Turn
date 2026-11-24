@@ -9,6 +9,7 @@ const LOOP_DB := -18.0
 var catalog := {}
 var choices := {}
 var loops := {}
+var transition_voices := {}
 var streams := {}
 var groups := PackedStringArray()
 var group_picker: OptionButton
@@ -49,7 +50,7 @@ func _ready() -> void:
 	build_panel()
 
 func is_loop(event_id: String) -> bool:
-	return event_id.ends_with("_loop")
+	return event_id.ends_with("_loop") or event_id == "mechanisms/fragile_floor/warning"
 
 func variant_number(event_id: String) -> int:
 	return choices.get(event_id, 1)
@@ -93,6 +94,7 @@ func report(event_id: String, previewing: bool) -> void:
 
 func spatial_player(source: Node2D, stream: AudioStream, db: float) -> AudioStreamPlayer2D:
 	var voice := AudioStreamPlayer2D.new()
+	voice.process_mode = Node.PROCESS_MODE_PAUSABLE
 	voice.stream = stream
 	voice.volume_db = db
 	voice.max_distance = 900.0
@@ -101,22 +103,35 @@ func spatial_player(source: Node2D, stream: AudioStream, db: float) -> AudioStre
 	voice.global_position = source.global_position
 	return voice
 
-func play(event_id: String, source: Node2D = null) -> void:
+func play(event_id: String, source: Node2D = null, replace_transition := false) -> void:
 	var stream := stream_for(event_id)
 	if not stream:
 		return
 	if source:
+		if replace_transition:
+			var previous = transition_voices.get(source)
+			if is_instance_valid(previous):
+				previous.stop()
+				previous.queue_free()
 		var voice := spatial_player(source, stream, SHOT_DB)
-		voice.finished.connect(voice.queue_free)
+		if replace_transition:
+			transition_voices[source] = voice
+		voice.finished.connect(_finish_voice.bind(source, voice))
 		voice.play()
 	else:
 		var voice := AudioStreamPlayer.new()
+		voice.process_mode = Node.PROCESS_MODE_PAUSABLE
 		voice.stream = stream
 		voice.volume_db = SHOT_DB
 		add_child(voice)
 		voice.finished.connect(voice.queue_free)
 		voice.play()
 	report(event_id, false)
+
+func _finish_voice(source: Node2D, voice: AudioStreamPlayer2D) -> void:
+	if transition_voices.get(source) == voice:
+		transition_voices.erase(source)
+	voice.queue_free()
 
 func set_loop(event_id: String, source: Node2D, enabled: bool) -> void:
 	var entries: Dictionary = loops.get(source, {})
@@ -150,6 +165,7 @@ func clear_loops() -> void:
 
 func stop_all() -> void:
 	clear_loops()
+	transition_voices.clear()
 	for child in get_children():
 		if child is AudioStreamPlayer or child is AudioStreamPlayer2D:
 			child.stop()

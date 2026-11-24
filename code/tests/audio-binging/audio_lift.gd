@@ -1,5 +1,7 @@
 extends "res://scripts/rooms/lift.gd"
 
+signal launched
+
 @export var rope := false
 @export var zone_height := 32.0
 var cooldown := 0
@@ -31,14 +33,15 @@ func sample(room) -> void:
 	var overlaps: Array[Node2D] = get_overlapping_bodies()
 	var vertical := {}
 	for actor in overlaps:
-		if actor.is_in_group("room_actors") and room.accepts(self, room.world_of(actor)):
+		if actor.is_in_group("room_actors") and not actor.awaiting_control and room.accepts(self, room.world_of(actor)):
 			vertical[actor] = actor.velocity.y
 	super.sample(room)
 	var climbing := false
 	for actor in vertical:
 		if style == 0 and vertical[actor] >= 0.0 and actor.velocity.y == -lift_speed:
-			room.sound("mechanisms/spring/launch", self)
-		elif style == 1 and actor.controlled and Input.is_action_pressed("jump"):
+			launched.emit()
+			room.sound("mechanisms/spring/launch", self, true)
+		elif style == 1 and actor.controlled and not actor.crouched and Input.is_action_pressed("jump"):
 			climbing = true
 	if climbing and cooldown <= 0:
 		room.sound("character/climbing/rope_grip" if rope else "character/climbing/ladder_step", self)

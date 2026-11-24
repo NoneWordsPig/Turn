@@ -16,8 +16,10 @@ func _physics_process(_delta: float) -> void:
 	if not sprite_frames:
 		return
 	flip_h = actor.facing < 0.0
-	if not actor.is_on_floor() or actor.dash_time > 0.0:
-		# The current assets only cover grounded motions.
+	scale.y = actor.body.scale.y
+	offset.y = 20.0 / scale.y - 20.0 # Keep the feet at the sprite's standing foot anchor.
+	if actor.crouched or not actor.is_on_floor() or actor.dash_time > 0.0:
+		# Use the first idle frame when no dedicated pose is available.
 		animation = &"idle"
 		set_frame_and_progress(0, 0.0)
 		pause()

@@ -43,7 +43,9 @@ func audio_update(room) -> void:
 	match fixture:
 		0: slide(room)
 		1: absorb_hit(room)
-		2: check_floor(room)
+		2:
+			check_floor(room)
+			room.loop("mechanisms/fragile_floor/warning", self, warning > 0.0)
 
 func slide(room) -> void:
 	var target := origin + (travel if room.flag_on(control_flag) else Vector2.ZERO)
@@ -90,6 +92,5 @@ func check_floor(room) -> void:
 		var collision := KinematicCollision2D.new()
 		if actor.test_move(actor.global_transform, Vector2.DOWN * 3, collision) and collision.get_collider() == self:
 			warning = 0.6
-			room.sound("mechanisms/fragile_floor/warning", self)
 			queue_redraw()
 			break

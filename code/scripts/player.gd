@@ -1,6 +1,8 @@
 extends CharacterBody2D
 
 const DashCamera = preload("res://scripts/dash_camera.gd")
+const CROUCH_HEIGHT := 22.0
+const CROUCH_SPEED_RATIO := 0.45
 
 @export_group("Run")
 @export_range(60, 600) var run_speed := 238.0
@@ -30,6 +32,7 @@ var controlled := false:
 			queued_jump = false
 			queued_dash = false
 var finished := false
+var awaiting_control := false
 var can_jump := false
 var dash_direction := 1.0
 var facing := 1.0
@@ -42,8 +45,49 @@ var paused_jump_hold := 0.0
 var paused_jump_released := false
 var queued_jump := false
 var queued_dash := false
+var crouched := false
+var jump_started := false
+var dash_started := false
+
+@onready var body_collision: CollisionShape2D = $CollisionShape2D
+@onready var standing_shape := body_collision.shape as RectangleShape2D
+@onready var standing_offset := body_collision.position
+@onready var body := $Body as Polygon2D
+@onready var standing_body_offset := body.position
+
+var crouching_shape := RectangleShape2D.new()
+var head_clearance := RectangleShape2D.new()
+
+func _ready() -> void:
+	crouching_shape.size = Vector2(standing_shape.size.x, CROUCH_HEIGHT)
+	head_clearance.size = Vector2(standing_shape.size.x - safe_margin * 2.0, standing_shape.size.y - CROUCH_HEIGHT)
+
+func set_crouched(value: bool) -> void:
+	if value == crouched:
+		return
+	var lower := (standing_shape.size.y - CROUCH_HEIGHT) * 0.5 if value else 0.0
+	crouched = value
+	body_collision.position = standing_offset + Vector2(0, lower)
+	body_collision.shape = crouching_shape if crouched else standing_shape
+	body.scale.y = body_collision.shape.size.y / standing_shape.size.y
+	body.position = standing_body_offset + Vector2(0, lower)
+
+func update_crouch() -> void:
+	if controlled and is_on_floor() and dash_time <= 0.0 and Input.is_action_pressed("crouch"):
+		set_crouched(true)
+	elif crouched:
+		var query := PhysicsShapeQueryParameters2D.new()
+		query.shape = head_clearance
+		query.transform = global_transform.translated_local(standing_offset - Vector2(0, CROUCH_HEIGHT * 0.5))
+		query.collision_mask = collision_mask
+		query.exclude = [get_rid()]
+		if get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty():
+			set_crouched(false)
 
 func reset_motion() -> void:
+	set_crouched(false)
+	jump_started = false
+	dash_started = false
 	velocity = Vector2.ZERO
 	dash_time = 0
 	$Trail.clear()
@@ -67,20 +111,26 @@ func sample_room_transition_input(upward_pause_delta := 0.0) -> void:
 			paused_jump_hold += upward_pause_delta
 
 func _physics_process(delta: float) -> void:
-	if finished:
+	jump_started = false
+	dash_started = false
+	if finished or awaiting_control:
 		return
+	update_crouch()
 	buffer = maxf(0, buffer - delta)
 	grace = coyote_time if can_jump else maxf(0, grace - delta)
 	var direction := Input.get_axis("left", "right") if controlled else 0.0
 	if direction and dash_time <= 0:
 		facing = signf(direction)
-	var jump_pressed := controlled and (queued_jump or Input.is_action_just_pressed("jump"))
-	var dash_pressed := controlled and (queued_dash or Input.is_action_just_pressed("dash"))
+	var jump_pressed := controlled and not crouched and (queued_jump or Input.is_action_just_pressed("jump"))
+	var dash_pressed := controlled and not crouched and (queued_dash or Input.is_action_just_pressed("dash"))
 	queued_jump = false
 	queued_dash = false
 	if jump_pressed:
 		buffer = jump_buffer_time
+	elif crouched:
+		buffer = 0.0
 	if charged and dash_pressed:
+		dash_started = true
 		dash_direction = facing
 		dash_time = dash_duration
 		charged = false
@@ -105,10 +155,12 @@ func _physics_process(delta: float) -> void:
 			acceleration *= 1.6
 		if not is_on_floor():
 			acceleration *= air_control
-		velocity.x = move_toward(velocity.x, direction * run_speed, acceleration * delta)
+		var speed := run_speed * CROUCH_SPEED_RATIO if crouched else run_speed
+		velocity.x = move_toward(velocity.x, direction * speed, acceleration * delta)
 	elif is_on_floor():
 		velocity.x = 0.0
-	if controlled and (can_jump or grace > 0) and (jump_pressed or buffer > 0):
+	if controlled and not crouched and (can_jump or grace > 0) and (jump_pressed or buffer > 0):
+		jump_started = true
 		velocity.y = -jump_speed
 		grace = 0
 		buffer = 0
