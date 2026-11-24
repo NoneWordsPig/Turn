@@ -73,6 +73,15 @@ Demo 从中庭开始。A/D 或左右键移动，**Z 跳、C 水平冲刺、Tab �
 
 更多组件的参数、可复用范围和自动检查命令见 [机关目录](MECHANISM_CATALOG.md) 与 [关卡生成规范](LEVEL_GENERATION_STANDARD.md)。
 
+## 为角色和机关接入音效
+
+1. 在 [音效库](../music/README.md) 按事件查素材。比如起跳用 `character/jumping/takeoff`，手按按钮用 `mechanisms/button/press`。同一事件有多个 WAV 时，记下选定的备选编号。需要实机对比时，在 `test` 分支打开 `res://tests/audio-binging/AudioLab.tscn`，按 **F6** 运行，再按 **M** 打开面板。用同一动作重复比较。
+2. 在正式关的 Godot 工程内，把选定 WAV 放到 `code/assets/audio/sfx/<事件路径>/`。导入后，将场景里的 `AudioStreamPlayer2D` 放到机关或发声点，并将 WAV 拖到 **Stream**。界面提示或不需要空间定位的反馈可以用 `AudioStreamPlayer`。
+3. 在有效动作发生时播放。起跳和落地分别从物理事件触发。手按按钮在手指接触时播放按下声，回弹时播放释放声。推拉箱子的抓握、受阻和松手有独立的音效，滑动循环只在箱体移动时开启。手动扳拉杆、转动反光镜或棱镜时，可用试听关的单次推拉动作和机关反馈作参考。
+4. 单房按 **F6** 检查音量、触发顺序和收尾，再从完整 Level 验证换侧、换房和复位后的表现。滑门之类有动画的机关，应核对声音末段与到位画面。时长、循环和回归命令见 [音效接入指引](../music/for_agent.md)。
+
+定稿源 WAV 归档到 `feature/music` 的 `music/sfx/`。音效试听关和美术测试留在 `test`，对应路径分别是 `code/tests/audio-binging/` 和 `code/tests/art_binding/`。按目录同步的操作见 [音效库说明](../music/README.md#将定稿同步到音乐分支)。
+
 ## 旧版 Relay 单场景原型
 
 下面保留旧关的制作方式，适用于 `res://levels/` 下的 Relay 和 LevelTemplate。四房间样板使用上面的 Room 工作流。
