@@ -163,7 +163,7 @@ func check_bank() -> void:
 			files += 1
 	verify(files == 126, "应导入 126 条音效")
 	var takeoff: Array = bank.catalog["character/jumping/takeoff"]
-	verify(takeoff == ["轻呵.wav"], "起跳只使用一条短促的轻呵音")
+	verify(takeoff == ["takeoff.wav"], "起跳应使用独立的轻气流音")
 	const STEP := "character/running/footstep"
 	bank.toggle_panel()
 	verify(bank.panel.visible, "试听面板应当展开")
@@ -177,6 +177,11 @@ func check_art() -> void:
 	for actor in [level.a, level.b]:
 		var art := actor.get_node("Art") as AnimatedSprite2D
 		verify(art.sprite_frames.get_frame_count(&"idle") > 0 and not actor.get_node("Body").visible, "两侧角色应使用美术帧")
+		verify(art.sprite_frames.get_frame_count(&"squat_hold") == 4 and art.sprite_frames.get_frame_count(&"squat_walk") == 6, "两侧角色应载入现成的蹲姿和蹲走帧")
+		verify(art.sprite_frames.get_frame_count(&"press_tap") == 5, "两侧应载入按键帧")
+		for action in ["push", "pull"]:
+			verify(art.sprite_frames.get_frame_count(StringName(action + "_once")) == 6
+				and art.sprite_frames.get_frame_count(StringName(action + "_loop")) == 6, "两侧应载入单次及持续推拉帧")
 	for room in level.rooms:
 		for world in ["Surface", "Inner"]:
 			var terrain = room.get_node(world + "/TerrainArt")
@@ -214,6 +219,17 @@ func verify_locked_seam() -> void:
 	await tap_pad(JOY_BUTTON_LEFT_SHOULDER)
 	verify(level.side == 2, "LB 应切到里侧")
 	verify(is_equal_approx(level.b.modulate.a, 1.0), "里侧角色应在当前世界完整显示")
+	await frames(10)
+	Input.action_press(&"crouch")
+	await frames(24)
+	var art := level.b.get_node("Art") as AnimatedSprite2D
+	verify(level.b.crouched and art.animation == &"squat_hold" and art.scale.is_equal_approx(Vector2.ONE), "蹲姿应使用原画帧")
+	Input.action_press(&"right")
+	await frames(12)
+	verify(art.animation == &"squat_walk", "蹲姿移动应播放蹲走帧")
+	Input.action_release(&"right")
+	Input.action_release(&"crouch")
+	await frames(15)
 	await go(132)
 	await go(239, true)
 	verify(not await walk(810, 200), "灵不能先跨过动作试验场的共边")
@@ -266,28 +282,59 @@ func switches() -> void:
 	verify(level.active.get_node("HUD/Reader").visible, "手柄 X 应打开记录")
 	await tap_pad(JOY_BUTTON_X)
 	verify(not level.active.get_node("HUD/Reader").visible, "手柄 X 应关闭记录")
-	await go(225)
+	await tap(&"turn")
+	await go(112)
+	await check_button("Inner/SpiritButton")
+	await tap(&"turn")
+	await go(212)
 	await tap(&"interact")
+	verify(level.a.art.animation == &"push_once", "从左向右拨拉杆应播放推的单次动作")
 	var shutter: Node2D = level.active.get_node("Surface/Shutter")
 	var opening_voice = bank.transition_voices.get(shutter)
 	verify(is_instance_valid(opening_voice), "开门应启动该门的声音")
 	await tap(&"interact")
+	verify(level.a.art.animation == &"pull_once", "从右向左拨回拉杆应播放拉的单次动作")
 	verify(not is_instance_valid(opening_voice) and bank.transition_voices.has(shutter), "反向关门时应结束旧的开门声")
 	await tap(&"interact")
 	await go(402)
 	await tap(&"interact")
 	await tap(&"interact")
 	await tap(&"interact")
-	await go(646)
-	await tap(&"interact")
-	await frames(18)
+	await go(620)
+	await check_button("Surface/PushButton")
+	await check_button("Surface/PushButton")
 	await go(810)
 	room_is("CargoBay")
+
+func check_button(path: String) -> void:
+	var room = level.active
+	var button = room.get_node(path)
+	var actor = room.player
+	var visual: AnimatedSprite2D
+	for binding in room.room_art.bindings:
+		if binding.get_parent() == button:
+			visual = binding
+			break
+	var was_used: bool = room.flag_on(button.flag)
+	await tap(&"interact")
+	verify(actor.art.animation == &"press_tap" and button.button_press_revision != room.audio_revision
+		and room.flag_on(button.flag) == was_used, "伸手阶段应先播放按压原画")
+	await frames(5)
+	var voice = bank.transition_voices.get(button)
+	verify(visual and visual.animation == &"press" and button.button_press_revision == room.audio_revision and room.flag_on(button.flag)
+		and is_instance_valid(voice) and voice.stream == bank.stream_for("mechanisms/button/press"), "接触时应按下按钮并开始播放按压音")
+	await frames(11)
+	voice = bank.transition_voices.get(button)
+	verify(visual and visual.animation == &"release" and button.button_press_revision == -1 and is_instance_valid(voice)
+		and voice.stream == bank.stream_for("mechanisms/button/release"), "按钮弹起时应播放释放音")
+	await frames(10)
 
 func cargo() -> void:
 	check_spirit_spawn()
 	await tap(&"turn")
 	room_is("CargoBay")
+	await go(79)
+	await check_crate("Inner/PracticeCrate", &"right", "pull")
 	await go(689)
 	await tap(&"interact")
 	await frames(25)
@@ -295,9 +342,15 @@ func cargo() -> void:
 	verify(level.active.notice == "由肉身通过后，灵会跟进", "灵操作升降通道时应有跟随提示")
 	await tap(&"turn")
 	await go(180)
-	await tap(&"right", 100)
+	await check_crate("Surface/Ballast", &"right", "push")
+	await check_crate("Surface/Ballast", &"left", "pull")
+	Input.action_press(&"right")
+	await frames(100)
 	verify(level.active.flag_on(&"sound_cargo_plate"), "箱子应压住负载板")
 	verify(not bank.loops.has(level.active.get_node("Surface/Ballast")), "箱子顶住挡块后应停播摩擦循环")
+	verify(level.a.art.animation == &"push_hold" and seen.has("character/pull_push/effort"), "箱子受阻时应进入顶住姿势并发出用力音")
+	Input.action_release(&"right")
+	await frames(4)
 	await go(417, true)
 	await go(689)
 	await tap(&"interact")
@@ -307,6 +360,29 @@ func cargo() -> void:
 	await tap(&"turn")
 	room_is("AccessBay")
 	await tap(&"turn")
+
+func check_crate(path: String, direction: StringName, action: String) -> void:
+	var crate: Node2D = level.active.get_node(path)
+	var actor = level.active.player
+	var context := "%s %s" % [path, action]
+	var start_x := crate.global_position.x
+	var separation: float = actor.global_position.x - start_x
+	Input.action_press(&"interact")
+	Input.action_press(direction)
+	await frames(3)
+	verify(actor.art.animation == StringName(action + "_start"), "%s 抓握时应播放起手，实际 %s，初始距离 %s" % [context, actor.art.animation, separation])
+	await frames(20)
+	var dx := crate.global_position.x - start_x
+	verify(absf(dx) > 30.0 and signf(dx) == (1.0 if direction == &"right" else -1.0)
+		and is_equal_approx(actor.global_position.x - crate.global_position.x, separation), context + " 时角色和箱子应一起移动")
+	verify(actor.art.animation == StringName(action + "_loop") and bank.loops.has(crate), context + " 应播放推拉循环和滑动声")
+	Input.action_release(direction)
+	await frames(4)
+	verify(actor.art.animation == StringName(action + "_hold") and not bank.loops.has(crate), context + " 停住后应继续抓握并停播滑动声")
+	Input.action_release(&"interact")
+	await frames(3)
+	verify(actor.art.animation == StringName(action + "_end") and actor.held_crate == null, context + " 松手应播放推拉结束动作")
+	await frames(9)
 
 func access() -> void:
 	await go(635)
@@ -330,10 +406,12 @@ func access() -> void:
 func optics() -> void:
 	await go(463)
 	await tap(&"interact")
+	verify(level.a.art.animation in [&"push_once", &"pull_once"], "操作反光镜应播放推拉原画")
 	await tap(&"interact")
 	await tap(&"interact")
 	await go(238)
 	await tap(&"interact")
+	verify(level.a.art.animation in [&"push_once", &"pull_once"], "操作棱镜应播放推拉原画")
 	await go(-85)
 	room_is("PowerBay")
 	for source in bank.loops:

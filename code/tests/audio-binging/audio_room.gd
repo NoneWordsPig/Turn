@@ -42,8 +42,6 @@ func _ready() -> void:
 	super._ready()
 	for flag in initial_flags:
 		local[flag] = true
-	room_art.add_actor(a, "outer")
-	room_art.add_actor(b, "inner")
 	original_colors[b] = Color.WHITE
 	for device in devices:
 		room_art.bind(self, device, surface_skin if world_of(device) == 1 else ArtLibrary.INNER_SKIN)
@@ -53,9 +51,9 @@ func _ready() -> void:
 		for actor in [a, b]:
 			actor.action_sound.connect(_solo_action_sound.bind(actor))
 
-func _solo_action_sound(event_id: String, actor: Node2D) -> void:
+func _solo_action_sound(event_id: String, gain_db: float, actor: Node2D) -> void:
 	if actor == player:
-		audio.play(event_id, actor, event_id.begins_with("character/dashing/"))
+		audio.play(event_id, actor, event_id.begins_with("character/dashing/"), gain_db)
 
 func is_foreground(source: Node2D) -> bool:
 	return (not host or host.active == self) and world_of(source) == side

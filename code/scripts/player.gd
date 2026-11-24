@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const DashCamera = preload("res://scripts/dash_camera.gd")
+const PlayerArt = preload("res://scripts/player_art.gd")
 const CROUCH_HEIGHT := 22.0
 const CROUCH_SPEED_RATIO := 0.45
 
@@ -57,10 +58,17 @@ var dash_started := false
 
 var crouching_shape := RectangleShape2D.new()
 var head_clearance := RectangleShape2D.new()
+var art: PlayerArt
 
 func _ready() -> void:
 	crouching_shape.size = Vector2(standing_shape.size.x, CROUCH_HEIGHT)
 	head_clearance.size = Vector2(standing_shape.size.x - safe_margin * 2.0, standing_shape.size.y - CROUCH_HEIGHT)
+	art = PlayerArt.new()
+	art.name = "Art"
+	art.position.y = -2.0
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(art)
+	art.configure(PlayerArt.frames_for("inner" if collision_mask == 2 else "outer"))
 
 func set_crouched(value: bool) -> void:
 	if value == crouched:
@@ -110,6 +118,9 @@ func sample_room_transition_input(upward_pause_delta := 0.0) -> void:
 		else:
 			paused_jump_hold += upward_pause_delta
 
+func horizontal_input() -> float:
+	return Input.get_axis("left", "right") if controlled else 0.0
+
 func _physics_process(delta: float) -> void:
 	jump_started = false
 	dash_started = false
@@ -118,7 +129,7 @@ func _physics_process(delta: float) -> void:
 	update_crouch()
 	buffer = maxf(0, buffer - delta)
 	grace = coyote_time if can_jump else maxf(0, grace - delta)
-	var direction := Input.get_axis("left", "right") if controlled else 0.0
+	var direction := horizontal_input()
 	if direction and dash_time <= 0:
 		facing = signf(direction)
 	var jump_pressed := controlled and not crouched and (queued_jump or Input.is_action_just_pressed("jump"))

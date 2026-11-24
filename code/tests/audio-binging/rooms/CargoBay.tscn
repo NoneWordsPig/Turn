@@ -37,7 +37,7 @@ offset_top = 78.0
 offset_right = 744.0
 theme_override_colors/font_color = Color(0.86, 0.91, 0.95, 1)
 theme_override_font_sizes/font_size = 16
-text = "先走过脚踏板试听，再把木箱推到矮挡块。箱子压住负载板后，跳过挡块，经闸门到升降通道。里侧的压板也能打开闸门。"
+text = "贴近木箱按住 X，朝箱子移动是推，背离是拉。把木箱留在负载板上，跳过挡块后经闸门前往升降通道。"
 horizontal_alignment = 1
 autowrap_mode = 3
 [node name="Surface" type="Node2D" parent="."]
@@ -94,6 +94,10 @@ position = Vector2(85, 270)
 script = ExtResource("player")
 collision_mask = 2
 modulate = Color(0.60,0.81,1,1)
+
+[node name="PracticeCrate" parent="Inner" instance=ExtResource("Crate")]
+position = Vector2(52, 270)
+script = ExtResource("crate")
 [node name="RelayPad" parent="Inner" instance=ExtResource("Plate")]
 position = Vector2(468, 281)
 flag = &"sound_cargo_relay"

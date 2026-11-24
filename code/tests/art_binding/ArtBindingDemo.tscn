@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://tests/art_binding/art_binding_demo.gd" id="room"]
-[ext_resource type="Script" path="res://tests/art_binding/player_art.gd" id="actor_art"]
 [ext_resource type="Script" path="res://tests/art_binding/device_art.gd" id="device_art"]
 [ext_resource type="Script" path="res://tests/art_binding/terrain_art.gd" id="terrain_art"]
 [ext_resource type="Script" path="res://tests/art_binding/art_gallery.gd" id="gallery"]
@@ -46,10 +45,6 @@ script = ExtResource("terrain_art")
 [node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(96, 300)
 collision_mask = 1
-
-[node name="Art" type="AnimatedSprite2D" parent="Surface/A"]
-position = Vector2(0, -2)
-script = ExtResource("actor_art")
 
 [node name="Lever" parent="Surface" instance=ExtResource("lever")]
 position = Vector2(384, 304)
@@ -227,10 +222,6 @@ script = ExtResource("terrain_art")
 [node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(144, 300)
 collision_mask = 2
-
-[node name="Art" type="AnimatedSprite2D" parent="Inner/B"]
-position = Vector2(0, -2)
-script = ExtResource("actor_art")
 
 [node name="Pad" parent="Inner" instance=ExtResource("plate")]
 position = Vector2(480, 312)

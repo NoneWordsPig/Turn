@@ -51,8 +51,6 @@ func _ready() -> void:
 	super._ready()
 	status.hide()
 	alignment.draw.connect(_draw_alignment)
-	$Surface/A/Art.configure(art_library.character_frames("outer"))
-	$Inner/B/Art.configure(art_library.character_frames("inner"))
 	_apply_world_skin($Inner, Library.INNER_SKIN)
 	palette_index = get_tree().get_meta(PALETTE_META, 0)
 	_apply_palette()

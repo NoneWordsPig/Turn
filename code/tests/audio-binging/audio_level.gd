@@ -21,9 +21,9 @@ func select_side(value: int, walked_across := false) -> void:
 	if prior != side:
 		audio.play("character/control_handoff/to_inner" if side == 2 else "character/control_handoff/to_outer")
 
-func _on_action_sound(event_id: String, actor: Node2D) -> void:
+func _on_action_sound(event_id: String, gain_db: float, actor: Node2D) -> void:
 	if actor == active.player:
-		audio.play(event_id, actor, event_id.begins_with("character/dashing/"))
+		audio.play(event_id, actor, event_id.begins_with("character/dashing/"), gain_db)
 
 func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("reset_level"):

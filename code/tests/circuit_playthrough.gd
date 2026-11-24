@@ -1,7 +1,7 @@
 extends SceneTree
 
 var errors := 0
-var constant_zoom := true
+var uniform_zoom := true
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -11,7 +11,7 @@ func ticks(n: int) -> void:
 		await physics_frame
 		var cam := root.get_camera_2d()
 		if cam and cam.is_current():
-			constant_zoom = constant_zoom and cam.zoom.is_equal_approx(Vector2.ONE)
+			uniform_zoom = uniform_zoom and is_equal_approx(cam.zoom.x, cam.zoom.y) and cam.zoom.x >= 1.0
 
 func tap(action: String) -> void:
 	Input.action_press(action)
@@ -154,7 +154,7 @@ func run() -> void:
 	await walk(1424)
 	await ticks(44)
 	check(level.active.name == &"Gallery" and a.is_on_floor(), "drop through lower shared edge")
-	check(absf(cam.get_screen_center_position().y - 576) < 1 and level.view.visible_bounds.size.y == 384, "shallow room vertically centered and masked at native scale")
+	check(absf(cam.get_screen_center_position().y - 576) < 1 and level.view.visible_bounds.size.y == 384, "shallow room vertically centered and masked")
 	check(level.get_node("Counterweight").flag_on(&"weight"), "vacated room keeps box on plate")
 	await walk(1220)
 	Input.action_press("left")
@@ -207,8 +207,8 @@ func run() -> void:
 	await ticks(45)
 	await walk(64)
 	check(level.active.name == &"Terminal", "west shaft returns to terminal")
-	check(absf(cam.get_screen_center_position().x - 384) < 1 and level.view.visible_bounds.size.x == 768, "narrow room horizontally centered and masked at native scale")
-	check(constant_zoom, "fixed 1x zoom on every sampled frame including room pans")
+	check(absf(cam.get_screen_center_position().x - 384) < 1 and level.view.visible_bounds.size.x == 768, "narrow room horizontally centered and masked")
+	check(cam.zoom.x > 1.0 and uniform_zoom, "compact rooms scale uniformly to the viewport, including room pans")
 	await interact_with_x()
 	check(level.completed, "finish connected circuit")
 	await tap("reset_level")

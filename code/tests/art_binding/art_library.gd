@@ -64,21 +64,6 @@ func part_frames(part: String, skin: String) -> SpriteFrames:
 	return frames
 
 
-func character_frames(world: String) -> SpriteFrames:
-	var frames := SpriteFrames.new()
-	frames.remove_animation(&"default")
-	for spec: Array in [["standing", "idle", 5, true], ["running", "start", 36, false], ["running", "loop", 18, true], ["running", "stop", 36, false]]:
-		var folder := "chatactors/%s/%s/%s" % [spec[0], world, spec[1]]
-		var paths: Array[String] = []
-		var files := DirAccess.get_files_at(source_root.path_join(folder))
-		files.sort()
-		for file in files:
-			if file.ends_with(".png"):
-				paths.append(folder.path_join(file))
-		_add_clip(frames, spec[1], paths, spec[2], spec[3])
-	return frames
-
-
 func _add_clip(frames: SpriteFrames, clip: String, paths: Array, fps: float, loops: bool) -> void:
 	frames.add_animation(clip)
 	frames.set_animation_speed(clip, fps)

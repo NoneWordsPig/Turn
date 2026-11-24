@@ -45,6 +45,7 @@ func _ready() -> void:
 	a = $Surface/A
 	b = $Inner/B
 	status = $HUD/Status
+	center_reader()
 	run = get_tree().get_meta("turn_run", {"map": preview_map, "flags": {}, "entry": &"Start"})
 	get_tree().set_meta("turn_run", run)
 	flags = run.flags
@@ -83,6 +84,19 @@ func _ready() -> void:
 		busy = false
 		freeze(false)
 	run.fade = false
+
+func center_reader() -> void:
+	var reader := $HUD/Reader as Control
+	if reader.anchor_right != 0.0 or reader.anchor_bottom != 0.0 or reader.anchor_left != 0.0 or reader.anchor_top != 0.0:
+		return
+	var half_width := int(ProjectSettings.get_setting("display/window/size/viewport_width")) * 0.5
+	var half_height := int(ProjectSettings.get_setting("display/window/size/viewport_height")) * 0.5
+	var offsets := Vector4(reader.offset_left, reader.offset_top, reader.offset_right, reader.offset_bottom)
+	reader.set_anchors_preset(Control.PRESET_CENTER)
+	reader.offset_left = offsets.x - half_width
+	reader.offset_top = offsets.y - half_height
+	reader.offset_right = offsets.z - half_width
+	reader.offset_bottom = offsets.w - half_height
 
 func _draw() -> void:
 	if not Engine.is_editor_hint() or not show_bounds_in_editor or not bounds.has_area():

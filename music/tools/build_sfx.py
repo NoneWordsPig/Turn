@@ -37,13 +37,13 @@ SOUNDS = {
     "character/dashing/recover": Sound("brush", 67, 230, 940),
     "character/dashing/start": Sound("wind", 150, 198, 495),
     "character/dashing/wall_hit": Sound("impact", 96, 112, 970, 3),
-    "character/jumping/land": Sound("contact", 100, 118, 1140, 3),
-    "character/jumping/takeoff": Sound("breath", 100, 245, 204),
+    "character/jumping/land": Sound("jump_land", 100, 365, 1520, 3),
+    "character/jumping/takeoff": Sound("jump_lift", 100, 840, 2240),
     "character/pull_push/effort": Sound("breath", 134, 182, 144),
     "character/pull_push/grip": Sound("brush", 80, 151, 1260),
     "character/pull_push/release": Sound("brush", 72, 205, 1850),
     "character/respawn/return": Sound("notes", 225, 330, 523, 2),
-    "character/running/footstep": Sound("contact", 91, 132, 1210, 4),
+    "character/running/footstep": Sound("footstep", 112, 565, 1680, 4),
     "mechanisms/breakable_wall/break": Sound("debris", 278, 98, 2900, 3),
     "mechanisms/breakable_wall/crack": Sound("impact", 89, 149, 2850, 2),
     "mechanisms/bridge/deploy": Sound("servo", 278, 122, 256, 2),
@@ -107,6 +107,7 @@ PEAK = {
     "breath": .14, "contact": .26, "brush": .22, "wind": .29, "impact": .34,
     "debris": .41, "switch": .30, "servo": .32, "door": .36, "notes": .31,
     "spring": .35, "hum": .20, "roll": .20, "steam": .22, "tremolo": .23,
+    "footstep": .13, "jump_lift": .14, "jump_land": .18,
 }
 
 
@@ -173,7 +174,36 @@ def loop(t, duration, low, high, kind, rng):
     return sound - sound.mean()
 
 
+def surface_foley(t, duration, low, high, kind, variant, rng):
+    # The same sole brush passes over grass, gravel, stone, and planks.
+    body_color, brush_color, roughness = [
+        (.91, .94, .27),
+        (.80, 1.18, .54),
+        (1.09, 1.04, .34),
+        (1.14, .66, .21),
+    ][variant - 1]
+    sole = noise(rng, len(t), [(low * body_color, low * .58, 1.0)])
+    brush_hz = high * brush_color
+    brush = noise(rng, len(t), [(brush_hz, brush_hz * .47, .82), (brush_hz * 1.72, 1150, .28)])
+    grains = noise(rng, len(t), [(88, 44, 1.0)])
+    brush *= 1 + roughness * np.clip(grains, -1, 1)
+    brush *= envelope(t, 0, duration, .014, 2.35) + .29 * envelope(t, .028, duration, .017, 2.1)
+    if kind == "jump_land":
+        # Broad, damped contact and a small scuff as the sole settles.
+        cushion = sole * envelope(t, 0, .084, .013, 2.2)
+        return .70 * cushion + .70 * brush
+    return brush + .15 * sole * envelope(t, .006, .076, .013, 2.2)
+
+
 def one_shot(t, duration, low, high, kind, variant, rng):
+    if kind in {"footstep", "jump_land"}:
+        return surface_foley(t, duration, low, high, kind, variant, rng)
+    if kind == "jump_lift":
+        # A breath of air opens up as the character leaves the ground.
+        air = noise(rng, len(t), [(low, low * .5, .82), (1320, 560, .30)])
+        lift = noise(rng, len(t), [(high, 930, 1.0)])
+        return (.76 * air * envelope(t, 0, .079, .012, 2.2)
+                + .64 * lift * envelope(t, .011, duration, .015, 2.4))
     if kind == "breath":
         return breathing(t, duration, low, high, rng)
     if kind == "notes":
@@ -218,8 +248,7 @@ def one_shot(t, duration, low, high, kind, variant, rng):
 def clips():
     for event, sound in sorted(SOUNDS.items()):
         for variant in range(1, sound.variants + 1):
-            label = (f"备选{variant}" if sound.variants > 1
-                     else "轻呵" if event == "character/jumping/takeoff" else event.rsplit("/", 1)[1])
+            label = f"备选{variant}" if sound.variants > 1 else event.rsplit("/", 1)[1]
             yield event, sound, variant, Path(event) / f"{label}.wav"
 
 

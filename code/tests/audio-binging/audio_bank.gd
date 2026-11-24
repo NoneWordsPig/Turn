@@ -5,6 +5,10 @@ signal clip_played(event_id: String, variant: int, previewing: bool)
 const ASSET_ROOT := "res://tests/audio-binging/audio"
 const SHOT_DB := -9.0
 const LOOP_DB := -18.0
+const SURFACE_LABELS := {
+	"character/running/footstep": ["草土", "砂砾", "石面", "木板"],
+	"character/jumping/land": ["草土", "砂砾", "石面"],
+}
 
 var catalog := {}
 var choices := {}
@@ -103,17 +107,18 @@ func spatial_player(source: Node2D, stream: AudioStream, db: float) -> AudioStre
 	voice.global_position = source.global_position
 	return voice
 
-func play(event_id: String, source: Node2D = null, replace_transition := false) -> void:
+func play(event_id: String, source: Node2D = null, replace_transition := false, gain_db := 0.0) -> void:
 	var stream := stream_for(event_id)
 	if not stream:
 		return
+	var db := SHOT_DB + gain_db
 	if source:
 		if replace_transition:
 			var previous = transition_voices.get(source)
 			if is_instance_valid(previous):
 				previous.stop()
 				previous.queue_free()
-		var voice := spatial_player(source, stream, SHOT_DB)
+		var voice := spatial_player(source, stream, db)
 		if replace_transition:
 			transition_voices[source] = voice
 		voice.finished.connect(_finish_voice.bind(source, voice))
@@ -122,7 +127,7 @@ func play(event_id: String, source: Node2D = null, replace_transition := false) 
 		var voice := AudioStreamPlayer.new()
 		voice.process_mode = Node.PROCESS_MODE_PAUSABLE
 		voice.stream = stream
-		voice.volume_db = SHOT_DB
+		voice.volume_db = db
 		add_child(voice)
 		voice.finished.connect(voice.queue_free)
 		voice.play()
@@ -275,8 +280,13 @@ func load_events(index: int) -> void:
 func load_variants(_index: int) -> void:
 	var event_id := selected_event()
 	variant_picker.clear()
+	var surfaces: Array = SURFACE_LABELS.get(event_id, [])
 	for file: String in catalog.get(event_id, []):
-		variant_picker.add_item(file.get_basename())
+		var index := variant_picker.item_count
+		var label := file.get_basename()
+		if index < surfaces.size():
+			label += " · " + str(surfaces[index])
+		variant_picker.add_item(label)
 	if variant_picker.item_count:
 		variant_picker.select(variant_number(event_id) - 1)
 

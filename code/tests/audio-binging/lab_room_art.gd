@@ -4,7 +4,6 @@ const TerrainArt = preload("res://tests/art_binding/terrain_art.gd")
 const DeviceArt = preload("res://tests/audio-binging/lab_device_art.gd")
 const Scenery = preload("res://tests/audio-binging/lab_scenery.gd")
 const HazardArt = preload("res://tests/audio-binging/lab_hazard_art.gd")
-const PlayerArt = preload("res://tests/audio-binging/lab_player_art.gd")
 const Fixture = preload("res://tests/audio-binging/audio_fixture.gd")
 const ResonanceControl = preload("res://tests/audio-binging/resonance_control.gd")
 const Lift = preload("res://tests/audio-binging/audio_lift.gd")
@@ -29,16 +28,6 @@ func add_world(world: Node2D, skin: String, width: int, windows: PackedFloat32Ar
 func arrange_world(world: Node2D, foreground: bool) -> void:
 	world.get_node("Scenery").z_index = -5 if foreground else -7
 	world.get_node("TerrainArt").z_index = -1 if foreground else -3
-
-func add_actor(actor, world: String) -> void:
-	var frame_key := "actor/" + world
-	if not library.frame_sets.has(frame_key):
-		library.frame_sets[frame_key] = library.character_frames(world)
-	var visual := PlayerArt.new()
-	visual.name = "Art"
-	visual.position.y = -2.0
-	actor.add_child(visual)
-	visual.configure(library.frame_sets[frame_key])
 
 func bind(room, device: Node2D, skin: String) -> void:
 	if device.is_in_group("stations"):
