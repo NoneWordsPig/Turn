@@ -1,6 +1,6 @@
 # TURN 关卡制作指南
 
-用 Godot 4.6.3 标准版打开项目。项目使用 GDScript。本文中的 `res://` 指仓库的 `code/` 目录。
+用 Godot 4.6.3 标准版打开项目。本文的 `res://` 指仓库的 `code/`。以下以开发样板说明编辑器操作。正篇的能力开放与剧情节点查[游戏剧情](游戏剧情.md)，Room、Level 与验收规则查[关卡生成规范](LEVEL_GENERATION_STANDARD.md)。
 
 ## 启动游戏
 
