@@ -63,3 +63,29 @@ Use case: stylized-concept, original TURN sprite overlay kit, actual transparent
 Use case: illustration-story. TURN original game production raster art. Reference image 1 provides two researchers and the exact warm desk composition; reference image 2 provides the two test seats with monitoring cables and lab composition; image 3 provides the protected incubation room, and the boy Xu Heng in it. Make FOUR independent low-resolution pixel art cuts in an exact 2×2 landscape sheet, no margins or dividers, no labels or typography. Directly match existing coarse pixel grid, hard-edged step outlines, restricted shades, blue steel lab and light oak living deck colors. The top-left shot is a precise BEFORE pose variant of the first reference: same seats, wardrobe, warm lighting, plant, plain question card and camera; Fang Ming on the LEFT with intact round glasses is visibly cautious, holding one palm up signaling hold; Shen Che on the RIGHT with NO eyeglasses leans forward eagerly and gestures toward an exit with one simple arm, no finger touching his own face. Both recognizable, simple face pixels. The top-right shot is the exact camera/prop continuity of image 2 but at the instant of complete disconnection: bodies still seated back to back, BOTH heads tilted downward with eyes closed; their ecru and white clothing and original eyeglasses on the left man are preserved, center indicator distinctly dim brick RED instead of green; no damage or injury. BOTTOM LEFT: tight shot through pale green incubation liquid in the protected warm room at 14:00, a ten-year-old brown-haired child Xu Heng in a fully covered cream medical garment opening his eyes as a few bubbles clear; use same head profile and hair as reference 3 and keep the glass simple, show only head and shoulders. BOTTOM RIGHT: broad older East Asian mechanic Lao Zhou, gray short hair and charcoal-rust overalls, in normal operations before any accident. Side-on amber-lit warehouse console, an oil-dark wrench and blank check paper, no ghosts. Exact separated quadrants at x and y half, individual single frames, all pieces centered and fully readable. No words or numbers. No painterly textures, gradients or model rendering.
 ```
 
+
+## 里世界配色更新
+
+### 里侧轨道材质调整
+
+```text
+Use case: precise-object-edit. Edit the supplied original TURN pixel cutscene image, 3:2. This is a palette and material correction within the exact same shot. Keep the level floor at the same screen Y (near bottom), exact side-scroller perspective, empty center where a sprite will later be placed, joint pattern and wall silhouettes. Make all floor, side structures and walls dark black basalt, subtle block-face texture and small hard-edged chips. Use charcoal blue shadow and a thin dark-slate top edge so the platform remains readable against the near-black empty background. Existing thin mechanism strips and marked insets become sparse saturated purple and fluorescent yellow-green, limited to their current locations. Crisp low-resolution pixel art, hard square pixels, preserve original 3:2 crop, no characters, no new objects, no lettering, no blur and no added lights outside the apparatus.
+```
+
+### 轨道灯的荧光青绿
+
+```text
+Use case: precise-object-edit, literal palette change only. The input is the original TURN inner-track cutscene image being revised, 3:2 pixel art. Replace every yellow-green/lime lit pixel in the upper-right traces and the two small lower insets with eerie luminous BLUE-GREEN MINT, favor exactly #54FFC0 in the brightest core, and dark teal green in the shaded pixels. Hue near 160 degrees where the green and blue channels are both high. It should look like a cold spectral mint, with no yellow-green surviving. Existing lower purple strips should stay violet, with the bright points close to #A66AFF. Preserve all stepped outlines, the unlit DEEP BLACK BASALT platforms, rail top height, light masks, quantity of lights, spots, backgrounds and exact scene framing. No bloom, no new objects, no re-composition, no lettering. Keep hard pixel edges.
+```
+
+### 错位的亮蓝灵体
+
+```text
+Use case: precise-object-edit. Color swap the two ghostly characters in this exact original 3:2 pixel art image. Preserve the exact overlapping poses, body positions, proportions, edges and pixel grid. Turn the formerly green figure on the left into bright cyan-blue (#35CFFF), and the formerly lavender figure on the right into brighter electric blue (#438EFF) with paler ice blue overlap details. Both look like luminous blue souls; provide just enough different blue tones for the two outlines to read. Keep the background, composition, pixel softness level and negative space intact. No purple or green colored body pixels, no lens bloom, no new figure, no extra marks or text. True hard edged pixel art.
+```
+
+### 沈彻的亮蓝断联残影
+
+```text
+Use case: precise-object-edit. Preserve the exact aspect, framing, positions and all existing pixels as closely as possible in the supplied science fiction pixel cutscene panel. Change only the outlined purple human-shaped spirit to the right of the falling man: every purple color on that ghost silhouette and its detached short motion trails turns into bright luminous cyan blue (#45CAFF with dark blue shading and pale blue edge). Keep the man's ordinary skin, cream shirt, hair, falling pose, tilted stool, window, muted room and status lights, glass geometry and lighting intact. The real person stays natural-colored. Crisp square pixel placement, same original coarse pixel grid, original 3:2 frame, no extra text, glow or figures.
+```
