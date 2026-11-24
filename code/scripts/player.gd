@@ -3,16 +3,19 @@ extends CharacterBody2D
 const DashCamera = preload("res://scripts/dash_camera.gd")
 
 @export_group("Run")
-@export_range(60, 600) var run_speed := 238.0
+@export_range(60, 600) var run_speed := 200.0
 ## 从静止到全速的时间（秒）。地面松键和反向会更快地减速。
 @export_range(0.02, 0.25, 0.01) var run_up_time := 0.08
 ## 空中水平加速度相对地面的比例。
 @export_range(0.1, 1.0, 0.05) var air_control := 0.7
+@export_range(40, 180) var crouch_speed := 80.0
+## 跑步循环的播放帧率。待机动画单独计时。
+@export_range(1.0, 24.0, 0.5) var run_animation_fps := 10.0
 @export_group("Jump")
-@export_range(100, 750) var jump_speed := 465.0
+@export_range(100, 750) var jump_speed := 470.0
 @export_range(400, 2000) var gravity := 1250.0
 ## 提前松开跳跃键时，保留的最大上升速度占起跳速度的比例。
-@export_range(0.2, 1.0, 0.05) var jump_release_ratio := 0.50
+@export_range(0.2, 1.0, 0.05) var jump_release_ratio := 0.45
 @export_range(0.0, 0.2, 0.01) var coyote_time := 0.08
 @export_range(0.0, 0.2, 0.01) var jump_buffer_time := 0.10
 @export_group("Dash")
@@ -43,7 +46,49 @@ var paused_jump_released := false
 var queued_jump := false
 var queued_dash := false
 
+const CROUCH_HEIGHT := 22.0
+var crouching := false
+var figure_clock := 0.0
+var figure_row := -1
+@onready var collider: CollisionShape2D = $CollisionShape2D
+@onready var standing_size: Vector2 = collider.shape.size
+
+var headroom := RectangleShape2D.new()
+
+func _ready() -> void:
+	headroom.size = Vector2(standing_size.x - 0.1, standing_size.y - CROUCH_HEIGHT - 0.1)
+
+func set_crouching(value: bool) -> void:
+	if crouching == value:
+		return
+	crouching = value
+	var height := CROUCH_HEIGHT if value else standing_size.y
+	collider.shape.size.y = height
+	collider.position.y = (standing_size.y - height) / 2.0
+	$Figure.scale.y = 1.1 * height / standing_size.y
+
+func can_stand() -> bool:
+	# 只检查头顶将要占据的空间，脚下的平台不参与判定。
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = headroom
+	query.transform = global_transform.translated_local(Vector2(0, -CROUCH_HEIGHT / 2.0))
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+func _process(delta: float) -> void:
+	var running := absf(velocity.x) > 12.0 and is_on_floor() and not crouching
+	var row := (2 if collision_mask == 2 else 0) + int(running)
+	if row != figure_row:
+		figure_row = row
+		figure_clock = 0.0
+	elif not finished:
+		figure_clock = fmod(figure_clock + delta * (run_animation_fps if running else 5.0), 8.0)
+	$Figure.frame = row * 8 + int(figure_clock)
+	$Figure.scale.x = facing * 1.1
+
 func reset_motion() -> void:
+	set_crouching(false)
 	velocity = Vector2.ZERO
 	dash_time = 0
 	$Trail.clear()
@@ -74,8 +119,14 @@ func _physics_process(delta: float) -> void:
 	var direction := Input.get_axis("left", "right") if controlled else 0.0
 	if direction and dash_time <= 0:
 		facing = signf(direction)
-	var jump_pressed := controlled and (queued_jump or Input.is_action_just_pressed("jump"))
-	var dash_pressed := controlled and (queued_dash or Input.is_action_just_pressed("dash"))
+	if controlled and dash_time <= 0:
+		if Input.is_action_pressed("crouch") and is_on_floor():
+			set_crouching(true)
+			buffer = 0.0
+		elif crouching and not Input.is_action_pressed("crouch") and can_stand():
+			set_crouching(false)
+	var jump_pressed := controlled and not crouching and (queued_jump or Input.is_action_just_pressed("jump"))
+	var dash_pressed := controlled and not crouching and (queued_dash or Input.is_action_just_pressed("dash"))
 	queued_jump = false
 	queued_dash = false
 	if jump_pressed:
@@ -94,7 +145,7 @@ func _physics_process(delta: float) -> void:
 	if dash_time > 0:
 		velocity = Vector2(dash_direction * dash_speed, 0)
 		dash_time -= delta
-		$Trail.stamp($Body)
+		$Trail.stamp($Figure)
 		move_and_slide()
 		if is_on_wall():
 			dash_time = 0
@@ -105,7 +156,7 @@ func _physics_process(delta: float) -> void:
 			acceleration *= 1.6
 		if not is_on_floor():
 			acceleration *= air_control
-		velocity.x = move_toward(velocity.x, direction * run_speed, acceleration * delta)
+		velocity.x = move_toward(velocity.x, direction * (crouch_speed if crouching else run_speed), acceleration * delta)
 	elif is_on_floor():
 		velocity.x = 0.0
 	if controlled and (can_jump or grace > 0) and (jump_pressed or buffer > 0):

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/linked_solid.gd" id="1"]
 
 [sub_resource type="RectangleShape2D" id="Box"]
+resource_local_to_scene = true
 size = Vector2(32, 128)
 
 [node name="Door" type="StaticBody2D" groups=["receivers"]]

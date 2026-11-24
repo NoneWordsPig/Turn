@@ -14,7 +14,7 @@ func restore() -> void:
 func _physics_process(delta: float) -> void:
 	velocity = Vector2(0, minf(velocity.y + 1250 * delta, 800))
 	move_and_slide()
-	if position.y > get_parent().get_parent().fall_limit:
+	if position.y > get_parent().get_parent().fall_y():
 		restore()
 
 func push(pusher: CharacterBody2D, direction: float, delta: float) -> void:

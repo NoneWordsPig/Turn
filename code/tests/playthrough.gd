@@ -68,13 +68,22 @@ func run() -> void:
 	await tap("inspect_state")
 	check(level.hud.text.contains("实心"), "A sees powered surface bridge")
 	Input.action_press("right")
-	await ticks(204)
+	for frame in 480:
+		await ticks(1)
+		if level.a.position.x > 840:
+			break
 	check(level.a.position.x > 830 and level.a.is_on_floor() and level.b.position == parked_b, "A crosses bridge while B stays at switch")
-	await ticks(157)
+	for frame in 480:
+		await ticks(1)
+		if current_scene != level and current_scene != null:
+			break
 	Input.action_release("right")
 	check(current_scene.scene_file_path.ends_with("LevelTemplate.tscn"), "next level loads")
 	Input.action_press("right")
-	await ticks(180)
+	for frame in 480:
+		await ticks(1)
+		if current_scene.a.finished:
+			break
 	Input.action_release("right")
 	check(current_scene.a.finished and current_scene.b.finished, "final exit completes level for both")
 	quit(1 if failed else 0)
