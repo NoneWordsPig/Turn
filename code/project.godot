@@ -20,6 +20,7 @@ config/features=PackedStringArray("4.6", "GL Compatibility")
 [autoload]
 
 GameSession="*res://main_menu/game_session.gd"
+RespawnFade="*res://interface/RespawnFade.tscn"
 
 [display]
 

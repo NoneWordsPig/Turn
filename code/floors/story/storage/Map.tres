@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/rooms/level_map.gd" id="map"]
+[ext_resource type="Script" path="res://scripts/rooms/recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="nodes"]
+script = ExtResource("recipe")
+items = PackedStringArray("node_one","node_two","node_three")
+mode = 2
+output = &"resonant"
+
+[resource]
+script = ExtResource("map")
+layout = "res://floors/story/storage/Chapter.tscn"
+first_room = "res://floors/story/storage/Warehouse_Track.tscn"
+next_floor = "res://floors/story/return_lab/Chapter.tscn"
+recipes = Array[ExtResource("recipe")]([SubResource("nodes")])

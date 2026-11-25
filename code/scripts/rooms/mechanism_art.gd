@@ -11,6 +11,9 @@ static func attach(owner_node: Node2D, family: String, center := Vector2.ZERO):
 		if ancestor.name == &"Inner":
 			world = "inner"
 			break
+		if ancestor.has_method("world_of"):
+			world = ancestor.surface_skin
+			break
 		ancestor = ancestor.get_parent()
 	var skin = new()
 	skin.name = "MechanismArt"

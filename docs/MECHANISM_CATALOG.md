@@ -1,13 +1,13 @@
 # 《单人同行》 机关目录
 
-本目录以 Room 为运行环境。`devices/` 指 `res://scenes/devices/`，`components/` 指共用组件目录。**样板**表示开场参考关 `RelayCircuit` 的路线实际用到，**组件**表示已有可配置实现，**组合**表示用多个现成组件实现，**计划**表示尚无对应行为。更换画面时保留逻辑使用的节点、组和脚本接口。
+本目录以 Room 为运行环境。`devices/` 指 `res://scenes/devices/`，`components/` 指共用组件目录。**样板**表示独立联调参考关 `RelayCircuit` 的路线实际用到，**组件**表示已有可配置实现，**组合**表示用多个现成组件实现，**计划**表示尚无对应行为。更换画面时保留逻辑使用的节点、组和脚本接口。
 
 | 机关 / 实现状态 | 操作与可观察结果 | Inspector 配置 | 所属世界、跨世界与跨房 |
 | --- | --- | --- | --- |
 | FloorDoor / 换层门 | 当前可控角色走进门框，直接进入下一层首房 | 楼层地图的 Next Floor 指向目标总图，门的原点贴地 | 拖到 Surface 或 Inner 的直接子节点，默认对所属侧生效。层内普通房间靠共边往返 |
 | Portal / 显式特殊通道 | 靠近按 X，通过连接表检查后切房 | Caption、Reach；目标、入口、条件、淡入淡出在 Routes | 直接放入 Surface 或 Inner，默认仅该侧使用；特殊连接可读全关标记。普通房间通过共边自动往返 |
 | Record / 样板 | 靠近交互，打开标题与正文，再按一次关闭 | Caption、Body、Pause Reading、Reach | 默认同侧，Rules 可改；文本内容随场景保存 |
-| Lever / 组件 | 交互翻转标记；Token 的一次置真模式可作按钮 | Flag、Level Wide、Reset On Death、Kind、Reach | 可驱动另一侧；Level Wide 可被其他房间读取 |
+| Lever、Button / 组件 | 拉杆在角色发力帧翻转标记；一次按钮在手指触键时置真，Token 用于拾取印记 | Flag、Level Wide、Reset On Death、Kind、Reach | 可驱动另一侧；Level Wide 可被其他房间读取 |
 | Plate / 样板 | 角色或指定类型箱子占用，写入标记。持续模式离开即释放，一次模式保持，翻转模式每次压下翻转 | Flag、Mode、Accept Player、Item Type、Reset On Death | 两侧对象可经 Usable In 筛选；写入本房实时状态 |
 | Door、Bridge、Platform / 样板或组件 | Door、Bridge 根据标记开闭实体；Platform 是固定落脚面 | 使用 `components/`；Channel、Solid When Powered，后者仅限门桥 | Solid In 决定谁碰得到；门桥可读本房或全关标记。将门或桥放在墙面或地面位置即可局部改变地形 |
 | Crate / 样板 | 从侧面持续移动推动，上表面可站立，可保持压板 | Item Type、Push Speed、Reset On Death；Rules 的 Solid In、Usable In | 默认所属世界。可把同一箱体配置为 B 推、A 搭乘，组件测试覆盖。离房后位置保持，R 可复位 |

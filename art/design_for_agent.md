@@ -133,12 +133,12 @@ art/
 
 | 动作／片段 | 帧数 @ FPS | 关键帧与切换 |
 | --- | --- | --- |
-| `pull_push/push_once`、`pull_once` | 各 6 @ 24，一次 | `00–01` 伸手抓握，`02` 对齐握点，`03` 发力扳动，`04` 到位，`05` 松手。单次拉杆、可手动操作的门或棱镜可用。机关接受操作后启动；若接入定时触发，`03` 是建议发力帧。 |
+| `pull_push/push_once`、`pull_once` | 各 6 @ 24，一次 | `00–01` 伸手抓握，`02` 对齐握点，`03` 发力扳动，`04` 到位，`05` 松手。单次拉杆、可手动操作的门或棱镜可用。拉杆使用两侧各自的整段动作；把手向身前远端移动时推，向身体移动时拉，`03` 帧带动机关。 |
 | `pull_push/push_start`、`pull_start` | 各 3 @ 24，一次 | 伸手 → 握住 → 形成受力姿势。持续交互建立后开始，`01` 手接触，`02` 接循环或顶住姿势。 |
 | `pull_push/push_loop`、`pull_loop` | 各 6 @ 14，循环 | 左右脚轮换，手持续贴握点。目标确实移动且持续施力时循环；被挡时切各自 `hold`。 |
 | `pull_push/push_hold`、`pull_hold` | 各 2 @ 6，循环 | 双脚扎稳，手掌固定，肩臂微动。持续施力但目标受阻时播放，移动恢复可接回循环。 |
 | `pull_push/push_end`、`pull_end` | 各 3 @ 24，一次 | 卸力 → 松手 → 站稳或衔接移动。松开、目标失效或失去接触时从当前姿势进入，跳跃或冲刺可抢占。 |
-| `pressing/tap` | 5 @ 24，一次 | `00–01` 伸手，`02` 压到触点，`03` 松指，`04` 收手。用于一次按钮，`02` 是建议接触帧。 |
+| `pressing/tap` | 5 @ 24，一次 | `00–01` 伸手，`02` 压到触点，`03` 松指，`04` 收手。一次按钮在 `02` 帧登记输入，角色收手后回到移动或待机。 |
 | `pressing/hold_start`、`hold`、`hold_end` | 3 @ 24、2 @ 6、3 @ 24 | `hold_start/02` 压实后进入保持循环，手指贴住按钮。放开或离开范围进 `hold_end`，`00` 起手释放，末帧衔接待机或移动。用于未来支持持续按压的机关。 |
 
 ### 角色接入约定
@@ -168,7 +168,7 @@ art/
 | `pressure_plate` 压力板 | `Plate`。宽顶板、固定底座、侧边指示条；角色或箱子能清楚压到顶板。 | `up`／`down` 各 1；`press`／`release` 各 3 @ 18，固定底座，只移动顶板与状态条。`pressed` 占用变化驱动，离开板面时弹起，即便一次或翻转模式的输出仍保持。 |
 | `door_lock` 门锁 | `Door` 的门框或独立读钥面板。画明显的钥位与锁舌。 | `locked`／`unlocked` 各 1；`unlock`／`relock` 各 4 @ 20，锁舌缩回或复位并切状态灯。读通行旗标，锁与门体可各自显示。 |
 | `key` 钥匙／通行印记 | `Token`。同一类型的识别记号在钥匙与对应锁上保持一致。 | `available` 1；`collect` 4 @ 16，实体收束成提示光。取得后可隐藏或显示 `collected` 1 帧空槽；按旗标初始化已拾取状态。 |
-| `button` 按钮 | 一次按钮可用 `Token`。凹槽中有可见行程的圆键或方键，指示灯独立。 | `up`／`down`／`used` 各 1；`press`／`release` 各 3 @ 24。触点时压下，弹起后一次按钮留 `used`。 |
+| `button` 按钮 | 一次按钮使用 `Button`，拾取印记使用 `Token`。凹槽中有可见行程的圆键或方键，指示灯独立。 | `up`／`down`／`used` 各 1；`press`／`release` 各 3 @ 24。触点时压下，弹起后一次按钮留 `used`。 |
 | `sliding_door` 滑门 | `Door`。门板拆成上端、可重复中段与下端，拼好后沿轨道收回。门框和轨道见场景的 `architecture/doorway`。手动推拉可另用角色动作。 | `closed`／`open` 各 1，`opening`／`closing` 各 6 @ 20 作为参考节奏。不同长度的门按同一节奏移动整块拼好的门板。按实际可通行状态衔接，现有代码阻止夹人时保留可通行表现。 |
 | `crate` 配重箱 | `Crate`。平顶、侧边抓握面、底部滑轨或防滑垫，类型以标记识别。 | `idle` 1；`sliding` 4 @ 12 循环，只动滑轨细节或尘粒。箱体整体随节点移动，箱子没有位移时回 `idle`。 |
 | `bridge` 伸缩桥 | `Bridge`。两端固定支座、可辨认的平坦承重顶面。可与门复用指示灯语言。 | `retracted`／`extended` 各 1；`deploy`／`retract` 各 5 @ 18，桥面沿导轨收放。最终状态以实际碰撞为准。 |
@@ -220,7 +220,7 @@ art/
 
 ### 门洞和地刺的拼装
 
-- **门洞。** `architecture/doorway/frame/` 放 `jamb_top`、`jamb_middle`、`jamb_bottom`，以及横向门楣 `lintel_left`、`lintel_middle`、`lintel_right` 和门槛 `sill`。门洞净开口左上为共同安装基点，门槛贴行走面，门框中段按开口高度或宽度重复。`architecture/doorway/track/` 交付可重复导轨 `rail`、端挡 `stop` 与收纳盖 `pocket`。活动门板在 `art/items/sliding_door/<scene_id>/` 画 `panel_top`、`panel_middle`、`panel_bottom`、`panel_single`，竖直滑门可从现有 `Door` 的 32 × 128 px 门板打样。门板拼成整体后沿轨道移动，打开时收进槽内，通路宽高取自该门的实际碰撞。
+- **门洞。** `architecture/doorway/frame/` 放 `jamb_top`、`jamb_middle`、`jamb_bottom`，以及横向门楣 `lintel_left`、`lintel_middle`、`lintel_right` 和门槛 `sill`。门洞净开口左上为共同安装基点，门槛贴行走面，门框中段按开口高度或宽度重复。`architecture/doorway/track/` 交付可重复导轨 `rail`、端挡 `stop` 与收纳盖 `pocket`。活动门板在 `art/items/sliding_door/<scene_id>/` 画 `panel_top`、`panel_middle`、`panel_bottom`、`panel_single`，竖直滑门可从现有 `Door` 的 32 × 128 px 门板打样。门板拼成整体后沿轨道移动，打开时收进槽内，通路宽高取自该门的实际碰撞。 正篇的 `BulkheadDoor.tscn` 使用分区门楣与门槛图集；将门顶接到有碰撞的上层甲板，把门底压到本层行走面。验收时分别看闭门、收门和切换世界后的开口。
 - **地刺。** `hazards/spike_strip/base/` 从 `left`、`center`、`right`、`solo` 起，每节宽一格，固定槽沿格线咬合。`hazards/spike_strip/markings/` 交付连续警戒条、两端收口和跨格警示图形。活动刺尖用 `art/items/spikes/<scene_id>/` 的状态帧，首轮可按每 32 px 两齿设计，齿尖设在格内 `x = 8`、`x = 24`，两侧槽口吻合。拼接后统一伸缩，危险区域按实例的 Area2D 对齐满伸时的尖刺。现有 `Spikes` 样板的碰撞宽 44 px，套图按实例实际尺寸对齐。新建多格长条时按拼接后的宽度配置危险区。墙装、倒挂等朝向可复用接头，旋转贴图时同步旋转危险区。
 
 ### 场景资源目录

@@ -26,6 +26,8 @@ const DashCamera = preload("res://scripts/dash_camera.gd")
 
 var controlled := false:
 	set(value):
+		if controlled and not value and is_node_ready():
+			$Sounds.reset_stride()
 		controlled = value
 		if not value:
 			buffer = 0.0
@@ -49,9 +51,13 @@ var queued_dash := false
 const CROUCH_HEIGHT := 22.0
 var crouching := false
 var figure_clock := 0.0
-enum Motion { IDLE, RUN, CROUCH_IN, CROUCH_IDLE, CROUCH_WALK, CROUCH_OUT, PUSH_IN, PUSH_LOOP, PUSH_HOLD, PUSH_OUT, RISE, APEX, FALL, DASH, CROUCH_START, CROUCH_STOP }
-const FRAME_COUNTS := [8, 8, 4, 4, 6, 4, 3, 6, 2, 3, 4, 3, 9, 5, 2, 2]
-const FRAME_RATES := [5, 18, 24, 6, 12, 24, 24, 14, 6, 24, 24, 24, 12, 50, 24, 24]
+enum Motion { IDLE, RUN, CROUCH_IN, CROUCH_IDLE, CROUCH_WALK, CROUCH_OUT, PUSH_IN, PUSH_LOOP, PUSH_HOLD, PUSH_OUT, RISE, APEX, FALL, DASH, CROUCH_START, CROUCH_STOP, PUSH_ONCE, PULL_ONCE, PRESS }
+const FRAME_COUNTS := [8, 8, 4, 4, 6, 4, 3, 6, 2, 3, 4, 3, 9, 5, 2, 2, 6, 6, 5]
+const FRAME_RATES := [5, 18, 24, 6, 12, 24, 24, 14, 6, 24, 24, 24, 12, 50, 24, 24, 24, 24, 24]
+var hand_motion := Motion.IDLE
+var hand_frame := 0.0
+var hand_contact := Callable()
+var hand_stance_x := 0.0
 var figure_row := Motion.IDLE
 var push_contact := 0.0
 var crate_moving := false
@@ -86,6 +92,35 @@ func _set_motion(row: Motion) -> void:
 		figure_row = row
 		figure_clock = 0.0
 
+## handle_direction is the direction the lever moves in world space, or zero for a button.
+func operate_handle(handle_x: float, handle_direction: int, contact: Callable) -> void:
+	if hand_motion != Motion.IDLE or finished or not controlled:
+		return
+	if absf(handle_x - global_position.x) > 1.0:
+		facing = signf(handle_x - global_position.x)
+	hand_stance_x = handle_x - facing * 13.0
+	dash_time = 0.0
+	buffer = 0.0
+	push_contact = 0.0
+	hand_motion = Motion.PRESS if handle_direction == 0 else (Motion.PUSH_ONCE if handle_direction == facing else Motion.PULL_ONCE)
+	hand_frame = 0.0
+	hand_contact = contact
+	_set_motion(hand_motion)
+
+func end_hand_action() -> void:
+	hand_motion = Motion.IDLE
+	hand_contact = Callable()
+
+func advance_hand_action(delta: float) -> void:
+	hand_frame += delta * float(FRAME_RATES[hand_motion])
+	var contact_frame := 2 if hand_motion == Motion.PRESS else 3
+	if hand_frame >= contact_frame and hand_contact.is_valid():
+		var commit := hand_contact
+		hand_contact = Callable()
+		commit.call()
+	if hand_frame >= float(FRAME_COUNTS[hand_motion]):
+		end_hand_action()
+
 func _motion() -> Motion:
 	var playing := figure_clock < float(FRAME_COUNTS[figure_row])
 	if dash_time > 0:
@@ -117,12 +152,15 @@ func _motion() -> Motion:
 	return Motion.RUN if absf(velocity.x) > 12 else Motion.IDLE
 
 func _process(delta: float) -> void:
-	if not finished:
+	if hand_motion != Motion.IDLE:
+		_set_motion(hand_motion)
+		figure_clock = hand_frame
+	elif not finished:
 		_set_motion(_motion())
 		var rate := run_animation_fps if figure_row == Motion.RUN else float(FRAME_RATES[figure_row])
 		figure_clock += delta * rate
 	var count := int(FRAME_COUNTS[figure_row])
-	var one_shot := figure_row in [Motion.CROUCH_IN, Motion.CROUCH_OUT, Motion.PUSH_IN, Motion.PUSH_OUT, Motion.RISE, Motion.APEX, Motion.DASH, Motion.CROUCH_START, Motion.CROUCH_STOP]
+	var one_shot := hand_motion != Motion.IDLE or figure_row in [Motion.CROUCH_IN, Motion.CROUCH_OUT, Motion.PUSH_IN, Motion.PUSH_OUT, Motion.RISE, Motion.APEX, Motion.DASH, Motion.CROUCH_START, Motion.CROUCH_STOP]
 	var frame_index := mini(int(figure_clock), count - 1) if one_shot else int(figure_clock) % count
 	if figure_row == Motion.FALL:
 		var band := int(velocity.y > jump_speed * 0.45) + int(velocity.y > jump_speed * 0.90)
@@ -132,6 +170,8 @@ func _process(delta: float) -> void:
 	$Figure.scale.x = facing * 1.1
 
 func reset_motion() -> void:
+	end_hand_action()
+	$Sounds.reset_stride()
 	set_crouching(false)
 	push_contact = 0
 	_set_motion(Motion.IDLE)
@@ -160,6 +200,20 @@ func sample_room_transition_input(upward_pause_delta := 0.0) -> void:
 func _physics_process(delta: float) -> void:
 	if finished:
 		return
+	if hand_motion != Motion.IDLE:
+		velocity.x = 0
+		if hand_contact.is_valid() and is_on_floor():
+			var step_x := clampf(hand_stance_x - global_position.x, -run_speed * delta, run_speed * delta)
+			if test_move(global_transform.translated(Vector2(step_x, 0)), Vector2.DOWN * 2):
+				velocity.x = step_x / delta
+		velocity.y += gravity * delta
+		move_and_slide()
+		can_jump = is_on_floor()
+		advance_hand_action(delta)
+		return
+	var started_on_floor := is_on_floor()
+	var before_x := global_position.x
+	var falling := velocity.y
 	buffer = maxf(0, buffer - delta)
 	grace = coyote_time if can_jump else maxf(0, grace - delta)
 	var direction := Input.get_axis("left", "right") if controlled else 0.0
@@ -180,6 +234,7 @@ func _physics_process(delta: float) -> void:
 		buffer = jump_buffer_time
 	if charged and dash_pressed:
 		dash_direction = facing
+		$Sounds.cue("dash")
 		dash_time = dash_duration
 		charged = false
 		grace = 0
@@ -195,7 +250,10 @@ func _physics_process(delta: float) -> void:
 		$Trail.stamp($Figure)
 		move_and_slide()
 		if is_on_wall():
+			$Sounds.cue("wall")
 			dash_time = 0
+		elif dash_time <= 0:
+			$Sounds.cue("recover")
 		return
 	if controlled:
 		var acceleration := run_speed / run_up_time
@@ -207,6 +265,7 @@ func _physics_process(delta: float) -> void:
 	elif is_on_floor():
 		velocity.x = 0.0
 	if controlled and (can_jump or grace > 0) and (jump_pressed or buffer > 0):
+		$Sounds.cue("jump")
 		velocity.y = -jump_speed
 		grace = 0
 		buffer = 0
@@ -237,6 +296,10 @@ func _physics_process(delta: float) -> void:
 					velocity.x = moved / delta
 				break
 	can_jump = is_on_floor()
+	if controlled:
+		$Sounds.ground_motion(absf(global_position.x - before_x), can_jump, crouching, push_contact > 0, crate_moving)
+		if can_jump and not started_on_floor and falling > 100:
+			$Sounds.cue("land")
 	if can_jump:
 		charged = true
 		steering_jump = false

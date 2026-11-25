@@ -20,6 +20,18 @@ func restore() -> void:
 	skin.show_state("idle")
 	velocity = Vector2.ZERO
 
+## A shared sled presents its local casing in each world while using one moving collider.
+func show_world_skin(world: String) -> void:
+	var art_path := "res://assets/art/mechanisms/crate_%s.tres" % world
+	if skin.sprite_frames.resource_path == art_path:
+		return
+	var clip := skin.animation
+	var frame_index := skin.frame
+	var progress := skin.frame_progress
+	skin.sprite_frames = load(art_path)
+	skin.play(clip)
+	skin.set_frame_and_progress(frame_index, progress)
+
 func _physics_process(delta: float) -> void:
 	sliding_left = maxf(0, sliding_left - delta)
 	if sliding_left == 0:

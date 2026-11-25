@@ -27,6 +27,7 @@ var host
 var solo_view
 var initial_slash := {}
 @export var title := "房间"
+@export_enum("lab", "live", "store") var surface_skin := "lab"
 ## 自定义重生线的本地 Y 坐标，0 随房间下边界自动计算。
 @export var fall_limit := 0.0
 @export_range(0.0, 1.0) var ghost_alpha := 0.30
@@ -175,9 +176,14 @@ func set_side(which: int) -> void:
 		var home := world_of(obj)
 		obj.visible = bool(rule(obj, "visible_in", 3 if home == 1 else 2) & side)
 		obj.modulate = original_colors[obj]
+		if obj.is_in_group("crates") and obj.collision_layer == 3:
+			obj.show_world_skin(surface_skin if side == 1 else "inner")
 		if home != side:
-			obj.modulate.a *= 0.72 if obj == a else ghost_alpha
-			obj.z_index = -2
+			if obj is PhysicsBody2D and (obj.collision_layer & side) != 0:
+				obj.z_index = 0
+			else:
+				obj.modulate.a *= 0.72 if obj == a else ghost_alpha
+				obj.z_index = -2
 		else:
 			obj.z_index = 0
 	if solo_view:
@@ -208,7 +214,7 @@ func write_flag(key: StringName, value: bool, level_wide: bool) -> void:
 		local[key] = value
 
 func tell(text: String) -> void:
-	notice = text
+	notice = Bindings.format_hints(text)
 	notice_time = 2
 
 func nearest():
@@ -288,8 +294,14 @@ func reset_local() -> void:
 			obj.slash = initial_slash[obj]
 
 func respawn(actor) -> void:
+	get_node("/root/RespawnFade").play(restore_actor.bind(actor))
+
+func restore_actor(actor) -> void:
+	actor.get_node("Sounds").cue("respawn")
 	actor.global_position = $Respawn.get_node(str(actor.name)).global_position
 	actor.reset_motion()
+	if host:
+		host.previous_positions[actor] = actor.global_position
 	for obj in devices:
 		if obj.get("reset_on_death") == true:
 			if obj.has_method("restore"):
@@ -377,6 +389,8 @@ func _physics_process(delta: float) -> void:
 		if not host and actor.position.y > fall_y():
 			respawn(actor)
 	update_devices()
+	if get_tree().paused:
+		return
 	for door in floor_doors:
 		if accepts(door, side) and door.overlaps_body(player):
 			if run.map and run.map.next_floor:
@@ -389,7 +403,7 @@ func _physics_process(delta: float) -> void:
 		if busy:
 			return
 	notice_time -= delta
-	var hint := Bindings.hint("interact") + " " + str(target.caption) if target else ""
+	var hint := Bindings.hint("interact") + " " + Bindings.format_hints(str(target.caption)) if target else ""
 	if notice_time > 0:
 		hint = notice
 	status.visible = inspecting or not hint.is_empty()

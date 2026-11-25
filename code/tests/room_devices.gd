@@ -100,7 +100,9 @@ func run() -> void:
 	check(not room.flag_on(&"ordered"), "unordered set needs all items")
 	room.a.position = crate.position - Vector2(0,36)
 	room.b.position = crate.position - Vector2(36,0)
+	check(crate.skin.sprite_frames.resource_path.ends_with("crate_lab.tres") and crate.modulate.a == 1, "shared sled shows its physical surface casing")
 	room.set_side(2)
+	check(crate.skin.sprite_frames.resource_path.ends_with("crate_inner.tres"), "inner view uses the paired inner casing")
 	await wait_ticks(6)
 	var start_x: float = room.a.position.x
 	Input.action_press("right")
@@ -112,6 +114,7 @@ func run() -> void:
 	await wait_ticks(7)
 	check(room.b.velocity.y < -200, "spring lifts actor")
 	room.respawn(room.b)
+	await wait_ticks(62)
 	check(crate.position == crate.origin and room.flag_on(&"beta"), "death selectively restores crate and keeps level flag")
 	var validator = load("res://tests/validate_level.gd").new()
 	var broken = room.preview_map.duplicate(true)

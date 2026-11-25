@@ -1,0 +1,163 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
+[ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
+[ext_resource type="Resource" path="res://floors/story/storage/Map.tres" id="map"]
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="PackedScene" path="res://floors/story/ArchiveDesk.tscn" id="note"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Button.tscn" id="button"]
+[ext_resource type="PackedScene" path="res://floors/story/BulkheadDoor.tscn" id="door"]
+[ext_resource type="Script" path="res://floors/story/story_exit.gd" id="exit"]
+[ext_resource type="Texture2D" path="res://assets/art/reference/portal.png" id="portal"]
+[ext_resource type="Texture2D" path="res://assets/art/story/resonance.png" id="bg"]
+
+[ext_resource type="Script" path="res://floors/story/service_panels.gd" id="panels"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="rules"]
+
+[ext_resource type="Texture2D" path="res://assets/art/story/architecture/store_frame.png" id="frame_atlas"]
+
+[node name="Warehouse_Resonance" type="Node2D"]
+script = ExtResource("room")
+surface_skin = "store"
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 1024, 576)
+title = "共感谐振区"
+[node name="Backdrop" type="Sprite2D" parent="."]
+z_index = -32
+centered = false
+texture = ExtResource("bg")
+texture_filter = 1
+scale = Vector2(2,2)
+
+[node name="Surface" type="Node2D" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAXAAMAAgAEAAEAAAAYAAMAAgAEAAEAAAAZAAMAAgABAAAAAAAaAAMAAgAEAAEAAAAbAAMAAgAEAAEAAAAcAAMAAgAEAAEAAAAdAAMAAgAEAAEAAAAeAAMAAgAEAAEAAAAfAAMAAgAEAAEAAAAZAAQAAgAEAAAAAAAZAAUAAgAEAAAAAAAZAAYAAgAEAAAAAAAZAAcAAgAEAAAAAAAZAAgAAgAEAAAAAAAZAAkAAgABAAAAAAAaAAkAAgABAAAAAAAbAAkAAgABAAAAAAAGAAoAAgAAAAEAAAAHAAoAAgABAAEAAAAIAAoAAgABAAEAAAAJAAoAAgACAAEAAAAdAAsAAgABAAAAAAAeAAsAAgABAAAAAAAfAAsAAgABAAAAAAADAAwAAgAAAAEAAAAEAAwAAgABAAEAAAAFAAwAAgABAAEAAAAGAAwAAgACAAEAAAAAAA4AAgABAAAAAAABAA4AAgAAAAAAAAACAA4AAgAAAAAAAAADAA4AAgAAAAAAAAAEAA4AAgAAAAAAAAAFAA4AAgAAAAAAAAAGAA4AAgADAAAAAAAHAA4AAgAAAAAAAAAIAA4AAgAAAAAAAAAJAA4AAgAAAAAAAAAKAA4AAgAAAAAAAAALAA4AAgAAAAAAAAAMAA4AAgADAAAAAAANAA4AAgAAAAAAAAAOAA4AAgAAAAAAAAAPAA4AAgAAAAAAAAAQAA4AAgAAAAAAAAARAA4AAgAAAAAAAAASAA4AAgADAAAAAAATAA4AAgAAAAAAAAAUAA4AAgAAAAAAAAAVAA4AAgAAAAAAAAAWAA4AAgAAAAAAAAAXAA4AAgAAAAAAAAAYAA4AAgADAAAAAAAZAA4AAgAAAAAAAAAaAA4AAgAAAAAAAAAbAA4AAgAAAAAAAAAcAA4AAgAAAAAAAAAdAA4AAgAAAAAAAAAeAA4AAgADAAAAAAAfAA4AAgACAAAAAAAAAA8AAgAEAAAAAAABAA8AAgAEAAAAAAACAA8AAgAEAAAAAAADAA8AAgAEAAAAAAAEAA8AAgAEAAAAAAAFAA8AAgAEAAAAAAAGAA8AAgAEAAAAAAAHAA8AAgAEAAAAAAAIAA8AAgAEAAAAAAAJAA8AAgAEAAAAAAAKAA8AAgAEAAAAAAALAA8AAgAEAAAAAAAMAA8AAgAEAAAAAAANAA8AAgAEAAAAAAAOAA8AAgAEAAAAAAAPAA8AAgAEAAAAAAAQAA8AAgAEAAAAAAARAA8AAgAEAAAAAAASAA8AAgAEAAAAAAATAA8AAgAEAAAAAAAUAA8AAgAEAAAAAAAVAA8AAgAEAAAAAAAWAA8AAgAEAAAAAAAXAA8AAgAEAAAAAAAYAA8AAgAEAAAAAAAZAA8AAgAEAAAAAAAaAA8AAgAEAAAAAAAbAA8AAgAEAAAAAAAcAA8AAgAEAAAAAAAdAA8AAgAEAAAAAAAeAA8AAgAEAAAAAAAfAA8AAgAEAAAAAAAAABAAAgAEAAAAAAABABAAAgAEAAAAAAACABAAAgAEAAAAAAADABAAAgAEAAAAAAAEABAAAgAEAAAAAAAFABAAAgAEAAAAAAAGABAAAgAEAAAAAAAHABAAAgAEAAAAAAAIABAAAgAEAAAAAAAJABAAAgAEAAAAAAAKABAAAgAEAAAAAAALABAAAgAEAAAAAAAMABAAAgAEAAAAAAANABAAAgAEAAAAAAAOABAAAgAEAAAAAAAPABAAAgAEAAAAAAAQABAAAgAEAAAAAAARABAAAgAEAAAAAAASABAAAgAEAAAAAAATABAAAgAEAAAAAAAUABAAAgAEAAAAAAAVABAAAgAEAAAAAAAWABAAAgAEAAAAAAAXABAAAgAEAAAAAAAYABAAAgAEAAAAAAAZABAAAgAEAAAAAAAaABAAAgAEAAAAAAAbABAAAgAEAAAAAAAcABAAAgAEAAAAAAAdABAAAgAEAAAAAAAeABAAAgAEAAAAAAAfABAAAgAEAAAAAAAAABEAAgAEAAAAAAABABEAAgAEAAAAAAACABEAAgAEAAAAAAADABEAAgAEAAAAAAAEABEAAgAEAAAAAAAFABEAAgAEAAAAAAAGABEAAgAEAAAAAAAHABEAAgAEAAAAAAAIABEAAgAEAAAAAAAJABEAAgAEAAAAAAAKABEAAgAEAAAAAAALABEAAgAEAAAAAAAMABEAAgAEAAAAAAANABEAAgAEAAAAAAAOABEAAgAEAAAAAAAPABEAAgAEAAAAAAAQABEAAgAEAAAAAAARABEAAgAEAAAAAAASABEAAgAEAAAAAAATABEAAgAEAAAAAAAUABEAAgAEAAAAAAAVABEAAgAEAAAAAAAWABEAAgAEAAAAAAAXABEAAgAEAAAAAAAYABEAAgAEAAAAAAAZABEAAgAEAAAAAAAaABEAAgAEAAAAAAAbABEAAgAEAAAAAAAcABEAAgAEAAAAAAAdABEAAgAEAAAAAAAeABEAAgAEAAAAAAAfABEAAgAEAAAAAAAcAAkAAgAFAAAAAAAdAAkAAgABAAAAAAAeAAkAAgABAAAAAAAfAAkAAgABAAAAAAAZAAAAAgAEAAAAAAAZAAEAAgAEAAAAAAAZAAIAAgAEAAAAAAAcAAcAAgAEAAAAAAAcAAgAAgAFAAAAAAA=")
+[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(103, 428)
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAXAAMAAAAEAAEAAAAYAAMAAAAEAAEAAAAZAAMAAAABAAAAAAAaAAMAAAAEAAEAAAAbAAMAAAAEAAEAAAAcAAMAAAAEAAEAAAAdAAMAAAAEAAEAAAAeAAMAAAAEAAEAAAAfAAMAAAAEAAEAAAAZAAQAAAAEAAAAAAAZAAUAAAAEAAAAAAAZAAYAAAAEAAAAAAAZAAcAAAAEAAAAAAAWAAgAAAAAAAEAAAAXAAgAAAABAAEAAAAYAAgAAAACAAEAAAAZAAgAAAAEAAAAAAAZAAkAAAABAAAAAAAaAAkAAAABAAAAAAAbAAkAAAABAAAAAAAOAAoAAAAAAAEAAAAPAAoAAAABAAEAAAAQAAoAAAABAAEAAAARAAoAAAABAAEAAAASAAoAAAACAAEAAAATAAoAAAAAAAEAAAAUAAoAAAABAAEAAAAVAAoAAAABAAEAAAAWAAoAAAACAAEAAAAGAAwAAAAAAAEAAAAHAAwAAAABAAEAAAAIAAwAAAABAAEAAAAJAAwAAAABAAEAAAAKAAwAAAACAAEAAAAMAAwAAAAAAAEAAAANAAwAAAABAAEAAAAOAAwAAAABAAEAAAAPAAwAAAACAAEAAAASAAwAAAAAAAEAAAATAAwAAAABAAEAAAAUAAwAAAABAAEAAAAVAAwAAAACAAEAAAAAAA4AAAABAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAADAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAAAAAAAAAMAA4AAAADAAAAAAANAA4AAAAAAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAAAAAAAAAAQAA4AAAAAAAAAAAARAA4AAAAAAAAAAAASAA4AAAADAAAAAAATAA4AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAADAAAAAAAZAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAeAA4AAAADAAAAAAAfAA4AAAACAAAAAAAAAA8AAAAEAAAAAAABAA8AAAAEAAAAAAACAA8AAAAEAAAAAAADAA8AAAAEAAAAAAAEAA8AAAAEAAAAAAAFAA8AAAAEAAAAAAAGAA8AAAAEAAAAAAAHAA8AAAAEAAAAAAAIAA8AAAAEAAAAAAAJAA8AAAAEAAAAAAAKAA8AAAAEAAAAAAALAA8AAAAEAAAAAAAMAA8AAAAEAAAAAAANAA8AAAAEAAAAAAAOAA8AAAAEAAAAAAAPAA8AAAAEAAAAAAAQAA8AAAAEAAAAAAARAA8AAAAEAAAAAAASAA8AAAAEAAAAAAATAA8AAAAEAAAAAAAUAA8AAAAEAAAAAAAVAA8AAAAEAAAAAAAWAA8AAAAEAAAAAAAXAA8AAAAEAAAAAAAYAA8AAAAEAAAAAAAZAA8AAAAEAAAAAAAaAA8AAAAEAAAAAAAbAA8AAAAEAAAAAAAcAA8AAAAEAAAAAAAdAA8AAAAEAAAAAAAeAA8AAAAEAAAAAAAfAA8AAAAEAAAAAAAAABAAAAAEAAAAAAABABAAAAAEAAAAAAACABAAAAAEAAAAAAADABAAAAAEAAAAAAAEABAAAAAEAAAAAAAFABAAAAAEAAAAAAAGABAAAAAEAAAAAAAHABAAAAAEAAAAAAAIABAAAAAEAAAAAAAJABAAAAAEAAAAAAAKABAAAAAEAAAAAAALABAAAAAEAAAAAAAMABAAAAAEAAAAAAANABAAAAAEAAAAAAAOABAAAAAEAAAAAAAPABAAAAAEAAAAAAAQABAAAAAEAAAAAAARABAAAAAEAAAAAAASABAAAAAEAAAAAAATABAAAAAEAAAAAAAUABAAAAAEAAAAAAAVABAAAAAEAAAAAAAWABAAAAAEAAAAAAAXABAAAAAEAAAAAAAYABAAAAAEAAAAAAAZABAAAAAEAAAAAAAaABAAAAAEAAAAAAAbABAAAAAEAAAAAAAcABAAAAAEAAAAAAAdABAAAAAEAAAAAAAeABAAAAAEAAAAAAAfABAAAAAEAAAAAAAAABEAAAAEAAAAAAABABEAAAAEAAAAAAACABEAAAAEAAAAAAADABEAAAAEAAAAAAAEABEAAAAEAAAAAAAFABEAAAAEAAAAAAAGABEAAAAEAAAAAAAHABEAAAAEAAAAAAAIABEAAAAEAAAAAAAJABEAAAAEAAAAAAAKABEAAAAEAAAAAAALABEAAAAEAAAAAAAMABEAAAAEAAAAAAANABEAAAAEAAAAAAAOABEAAAAEAAAAAAAPABEAAAAEAAAAAAAQABEAAAAEAAAAAAARABEAAAAEAAAAAAASABEAAAAEAAAAAAATABEAAAAEAAAAAAAUABEAAAAEAAAAAAAVABEAAAAEAAAAAAAWABEAAAAEAAAAAAAXABEAAAAEAAAAAAAYABEAAAAEAAAAAAAZABEAAAAEAAAAAAAaABEAAAAEAAAAAAAbABEAAAAEAAAAAAAcABEAAAAEAAAAAAAdABEAAAAEAAAAAAAeABEAAAAEAAAAAAAfABEAAAAEAAAAAAAcAAkAAAAFAAAAAAAdAAkAAAABAAAAAAAeAAkAAAABAAAAAAAfAAkAAAABAAAAAAAZAAAAAAAEAAAAAAAZAAEAAAAEAAAAAAAZAAIAAAAEAAAAAAAcAAcAAAAEAAAAAAAcAAgAAAAFAAAAAAA=")
+[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(160, 428)
+collision_mask = 2
+modulate = Color(0.60,0.81,1,1)
+[node name="Entries" type="Node2D" parent="."]
+[node name="Start" type="Node2D" parent="Entries"]
+[node name="A" type="Marker2D" parent="Entries/Start"]
+position = Vector2(103, 428)
+[node name="B" type="Marker2D" parent="Entries/Start"]
+position = Vector2(160, 428)
+[node name="Respawn" type="Node2D" parent="."]
+[node name="A" type="Marker2D" parent="Respawn"]
+position = Vector2(124, 428)
+[node name="B" type="Marker2D" parent="Respawn"]
+position = Vector2(188, 428)
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 18.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -48.0
+offset_bottom = -18.0
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
+[node name="Curtain" type="ColorRect" parent="HUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.07,0)
+
+[node name="Diagram" parent="Surface" instance=ExtResource("note")]
+position = Vector2(238,317)
+caption = "共感试验摘要"
+body = "线路图：先接通止挡端 I，再接中继 II，最后接近端 III。\n\n【理论摘要｜共感与精神海浪】\n里侧活动之间存在“共感”：距离进入临界范围且节律接近时，原本独立的波动会彼此牵引、同步聚合；过近则产生短程斥力以维持各自边界。\n警示：单路微弱回波仅能拨动探针；若多路扰动在封闭空间内同步叠加并突破阈值，将形成足以直接推动重型封装机械的「精神海浪」。"
+flag = &""
+level_wide = true
+
+[node name="Stop" parent="Inner" instance=ExtResource("button")]
+position = Vector2(754,252)
+flag = &"node_one"
+level_wide = true
+caption = "I · 止挡端"
+required_flag = &"report_e07"
+locked_message = "先查看货轨止挡后的调度日志。"
+
+[node name="Repeater" parent="Inner" instance=ExtResource("button")]
+position = Vector2(503,316)
+flag = &"node_two"
+level_wide = true
+caption = "II · 中继"
+required_flag = &"report_e07"
+locked_message = "先查看货轨止挡后的调度日志。"
+
+[node name="Input" parent="Inner" instance=ExtResource("button")]
+position = Vector2(247,380)
+flag = &"node_three"
+level_wide = true
+caption = "III · 近端"
+required_flag = &"report_e07"
+locked_message = "先查看货轨止挡后的调度日志。"
+
+[node name="CargoHatch" parent="Surface" instance=ExtResource("door")]
+frame_art = ExtResource("frame_atlas")
+position = Vector2(816,384)
+size_in_tiles = Vector2(1,4)
+channel = &"resonant"
+
+[node name="NetworkOrder" parent="Surface" instance=ExtResource("note")]
+position = Vector2(905,445)
+caption = "全站联调工单"
+body = "【工程单｜360 节点全站标定】\n本次首次将一层生活区、二层实验区、三层仓库区所有试装件接入同一标定网。\n规程：二层标定台发出单次脉冲；各舱采样回传一次，终端阻尼器吸收剩余扰动。\n异常预案：若出现循环回波，立即返回二层主控，归位里侧锚点，再切断全站标定支路。各舱生命支持继续供电。"
+flag = &"order"
+level_wide = true
+
+[node name="Departure" type="Node2D" parent="Surface"]
+position = Vector2(973,424)
+script = ExtResource("exit")
+caption = "返回二层主控"
+required_flag = &"order"
+locked_message = "请先读取检修工单。"
+rendezvous = false
+
+[node name="Hatch" type="Sprite2D" parent="Surface/Departure"]
+position = Vector2(0,-23)
+texture = ExtResource("portal")
+
+[node name="AccessPanels" type="Node2D" parent="Surface/Terrain"]
+z_index = 1
+script = ExtResource("panels")
+casing = Color(0.20,0.19,0.19,1)
+
+[node name="AccessPanels" type="Node2D" parent="Inner/Terrain"]
+z_index = 1
+script = ExtResource("panels")
+casing = Color(0.20,0.17,0.30,1)
+
+[node name="Rules" parent="Surface/CargoHatch" instance=ExtResource("rules")]
+visible_in = 3
+solid_in = 3
+usable_in = 1
+
+[node name="West" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/West" type="Marker2D"]
+position = Vector2(42,428)
+
+[node name="B" parent="Entries/West" type="Marker2D"]
+position = Vector2(66,428)
+
+[node name="East" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/East" type="Marker2D"]
+position = Vector2(979,428)
+
+[node name="B" parent="Entries/East" type="Marker2D"]
+position = Vector2(955,428)

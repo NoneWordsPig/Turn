@@ -20,6 +20,7 @@ var witnessed := 0
 var notice := "培养程序结束。舱门已解锁。"
 var notice_time := 3.0
 var climbing := false
+var rung_distance := 0.0
 @onready var body: CharacterBody2D = $Body
 @onready var ladder: Node2D = $Surface/Ladder
 @onready var ladder_top: Marker2D = $Surface/Ladder/Top
@@ -31,7 +32,11 @@ func _ready() -> void:
 	body.controlled = true
 
 func _physics_process(delta: float) -> void:
-	if Input.is_action_just_pressed("reset") or Input.is_action_just_pressed("reset_level") or body.position.y > 600:
+	var fell := body.position.y > 600
+	if fell:
+		get_node("/root/RespawnFade").play(get_tree().reload_current_scene)
+		return
+	if Input.is_action_just_pressed("reset") or Input.is_action_just_pressed("reset_level"):
 		get_tree().reload_current_scene()
 		return
 	if climbing:
@@ -77,7 +82,12 @@ func climb(delta: float) -> void:
 	var alignment := ladder.global_position.x - body.global_position.x
 	var lateral_speed := clampf(alignment / delta, -CLIMB_SPEED, CLIMB_SPEED) if direction else 0.0
 	body.velocity = Vector2(lateral_speed, direction * CLIMB_SPEED)
+	var before := body.position.y
 	body.move_and_slide()
+	rung_distance += absf(body.position.y - before)
+	if rung_distance >= 28:
+		rung_distance = 0
+		body.get_node("Sounds").cue("ladder")
 	if direction < 0.0 and body.global_position.y <= ladder_top.global_position.y:
 		if get_tree().change_scene_to_file(OBSERVATION_SCENE) != OK:
 			$HUD/Hint.text = "二层观察廊无法加载。按 %s 退回梯脚。" % Bindings.hint("crouch")

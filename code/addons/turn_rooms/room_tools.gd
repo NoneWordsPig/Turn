@@ -4,7 +4,7 @@ extends EditorPlugin
 const ITEMS := {
 	"拉杆": "devices/Lever", "压板": "devices/Plate", "可推箱": "devices/Crate",
 	"机关门": "Door", "伸缩桥": "Bridge", "逻辑组合": "devices/Logic",
-	"按钮／印记": "devices/Token", "地刺": "devices/Spikes", "单向平台": "OneWayPlatform",
+	"按钮": "devices/Button", "印记": "devices/Token", "地刺": "devices/Spikes", "单向平台": "OneWayPlatform",
 	"固定平台": "Platform", "升降／弹簧": "devices/Lift", "光学件": "devices/Optic",
 	"换层门": "devices/FloorDoor", "记录": "devices/Record", "终点": "devices/Goal",
 }
@@ -211,7 +211,7 @@ func place_device(world: Node2D, cells: Rect2i) -> void:
 func output_property(device: Node) -> String:
 	if device.get("output") != null and device.get("inputs") != null:
 		return "output"
-	if device.is_in_group("plates") or (device.is_in_group("stations") and device.get("kind") in [1, 2]) or (device.is_in_group("optics") and device.get("kind") == 3):
+	if device.is_in_group("plates") or (device.is_in_group("stations") and device.get("kind") in [1, 2, 5]) or (device.is_in_group("optics") and device.get("kind") == 3):
 		return "flag"
 	return ""
 

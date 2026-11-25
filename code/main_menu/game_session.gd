@@ -5,13 +5,19 @@ const Bindings = preload("res://main_menu/bindings.gd")
 signal settings_changed
 
 const MENU_SCENE := "res://main_menu/MainMenu.tscn"
-const FIRST_LEVEL := "res://scenes/levels/RelayCircuit.tscn"
+const FIRST_LEVEL := "res://floors/story/living/Chapter.tscn"
 const FLOOR_NAMES := {
-	FIRST_LEVEL: "参考关 · 双侧联调",
-	"res://floors/01_living/Living.tscn": "一层 · 生活区",
-	"res://floors/02_lab/Lab.tscn": "二层 · 实验区",
-	"res://floors/03_storage/Storage.tscn": "三层 · 仓库区",
-	"res://floors/04_lab_return/LabReturn.tscn": "重返二层 · 异变实验区",
+	FIRST_LEVEL: "一层 · 生活区",
+	"res://floors/story/lab/Chapter.tscn": "二层 · 实验区",
+	"res://floors/story/storage/Chapter.tscn": "三层 · 仓库区",
+	"res://floors/story/return_lab/Chapter.tscn": "重返二层 · 异变实验区",
+}
+const PREVIOUS_CHECKPOINTS := {
+	"res://scenes/levels/RelayCircuit.tscn": FIRST_LEVEL,
+	"res://floors/01_living/Living.tscn": FIRST_LEVEL,
+	"res://floors/02_lab/Lab.tscn": "res://floors/story/lab/Chapter.tscn",
+	"res://floors/03_storage/Storage.tscn": "res://floors/story/storage/Chapter.tscn",
+	"res://floors/04_lab_return/LabReturn.tscn": "res://floors/story/return_lab/Chapter.tscn",
 }
 const SLOT_COUNT := 3
 const SAVE_VERSION := 1
@@ -82,6 +88,8 @@ func read_slot(slot: int) -> Dictionary:
 	if file.load(_slot_path(slot)) != OK or file.get_value("checkpoint", "version", 0) != SAVE_VERSION:
 		return {}
 	var level: Variant = file.get_value("checkpoint", "level", "")
+	if level is String:
+		level = PREVIOUS_CHECKPOINTS.get(level, level)
 	var updated: Variant = file.get_value("checkpoint", "updated", 0.0)
 	if not level is String or not FLOOR_NAMES.has(level) or not ResourceLoader.exists(level, "PackedScene"):
 		return {}
@@ -107,6 +115,7 @@ func launch(slot: int, new_game: bool) -> Error:
 		return ERR_FILE_CORRUPT
 	var error := get_tree().change_scene_to_file(level)
 	if error == OK:
+		get_tree().set_meta("story_opening", new_game)
 		active_slot = slot
 		_current_checkpoint = ""
 		checkpoint_error = ""

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://components/Door.tscn" id="door"]
+[ext_resource type="Script" path="res://floors/story/bulkhead_door.gd" id="frame"]
+
+[node name="BulkheadDoor" instance=ExtResource("door")]
+script = ExtResource("frame")

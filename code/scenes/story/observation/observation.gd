@@ -23,6 +23,7 @@ func show_inner(value: bool) -> void:
 	inner = value
 	$Inner.visible = value
 	$Soul.visible = value
+	($Soul if value else $Body).get_node("Sounds").cue("inner" if value else "outer")
 	$Soul.controlled = value
 	$Body.controlled = not value
 	$Body.modulate.a = 0.72 if value else 1.0
@@ -36,7 +37,11 @@ func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed("reset_level"):
 		get_tree().change_scene_to_file("res://scenes/story/quarters/Quarters.tscn")
 		return
-	if Input.is_action_just_pressed("reset") or $Body.position.y > 600 or $Soul.position.y > 600:
+	var fell: bool = $Body.position.y > 600 or $Soul.position.y > 600
+	if fell:
+		get_node("/root/RespawnFade").play(get_tree().reload_current_scene)
+		return
+	if Input.is_action_just_pressed("reset"):
 		get_tree().reload_current_scene()
 		return
 	if completed:

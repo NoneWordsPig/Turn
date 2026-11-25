@@ -1,5 +1,13 @@
 # 《单人同行》 音效接入 · Agent 指引
 
+## 正篇楼层音乐与动作声
+
+每张 `res://floors/story/<楼层>/Chapter.tscn` 在根下放一个 Music（AudioStreamPlayer），挂 `floor_music.gd`。将该楼层三首非循环 MP3 拖入 Tracks。生活区、实验区1、仓库区、实验区2 依次对应运行目录 `living`、`lab`、`storage`、`return_lab`。换房与交接共用播放器。初次等待和曲间等待均按可游玩的时间计算，最后一首自然结束也会重新抽取等待时间。[楼层曲目表](README.md#楼层-bgm)
+
+从仓库根运行 `python code/tools/sync_story_media.py` 同步背景、分镜、角色 WAV 与楼层 MP3。更换曲目文件名时也修改 Chapter 的 Tracks。导入后运行 `godot --headless --path code --fixed-fps 60 --script res://tests/chapter_music.gd`，检查四个曲池、静默间隔及轮换。
+
+角色实例的 Sounds 是位置声源。跑步按实际地面位移累计脚步；蹲走减小音量。起跳、落地、冲刺启动、自然收势及撞墙分别由物理事件触发。推箱开始、持续顶住和脱手共用推拉源目录；箱体起滑与停滑由箱子发声。表里交接声从新受控角色发出，重生从重生流程触发。梯子按实际攀过的距离发声。检查连续推进、顶墙和松开三种节奏，并在暂停与读档后复听。
+
 ## 路径和素材契约
 
 | 用途 | 路径 |

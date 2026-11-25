@@ -1,8 +1,8 @@
 extends SceneTree
 
 const TITLE := "res://main_menu/MainMenu.tscn"
-const REFERENCE := "res://scenes/levels/RelayCircuit.tscn"
-const LIVING := "res://floors/01_living/Living.tscn"
+const OPENING := "res://floors/story/living/Chapter.tscn"
+const LAB := "res://floors/story/lab/Chapter.tscn"
 const DOOR := preload("res://scenes/devices/FloorDoor.tscn")
 
 var session
@@ -142,8 +142,9 @@ func _run() -> void:
 	await _key(KEY_ESCAPE)
 	await _click("New")
 	await _joy(JOY_BUTTON_A)
-	_check(current_scene.scene_file_path == REFERENCE and session.read_slot(1).get("level") == REFERENCE, "new game enters the reference circuit and writes slot 1")
+	_check(current_scene.scene_file_path == OPENING and session.read_slot(1).get("level") == OPENING, "new game enters the living chapter and writes slot 1")
 
+	await _joy(JOY_BUTTON_Y)
 	var level = current_scene
 	var start_x: float = level.a.global_position.x
 	await _stick(JOY_AXIS_LEFT_X, 0.9)
@@ -158,10 +159,10 @@ func _run() -> void:
 	level.active.get_node("Surface").add_child(door)
 	level.active.floor_doors.append(door)
 	await _frames(12)
-	_check(current_scene.scene_file_path == LIVING and session.read_slot(1).get("level") == LIVING, "a FloorDoor follows Next Floor and saves the destination")
+	_check(current_scene.scene_file_path == LAB and session.read_slot(1).get("level") == LAB, "a FloorDoor follows Next Floor and saves the destination")
 	var last_updated: float = session.read_slot(1).updated
 	await _key(KEY_F4)
-	_check(current_scene.scene_file_path == LIVING and session.read_slot(1).updated == last_updated, "F4 resets the current floor and preserves its checkpoint")
+	_check(current_scene.scene_file_path == LAB and session.read_slot(1).updated == last_updated, "F4 resets the current floor and preserves its checkpoint")
 
 	await _key(KEY_ESCAPE)
 	await _joy(JOY_BUTTON_DPAD_DOWN)
@@ -173,26 +174,26 @@ func _run() -> void:
 	_check(not paused and current_scene.scene_file_path == TITLE and session.active_slot == 0, "return to title clears the session and unpauses")
 	await _click("New")
 	await _click("Slot1")
-	_check(_focused("Cancel") and session.read_slot(1).get("level") == LIVING, "existing slot requires overwrite confirmation")
+	_check(_focused("Cancel") and session.read_slot(1).get("level") == LAB, "existing slot requires overwrite confirmation")
 	await _joy(JOY_BUTTON_B)
-	_check(_focused("Slot1") and session.read_slot(1).get("level") == LIVING, "cancelling overwrite preserves existing progress")
+	_check(_focused("Slot1") and session.read_slot(1).get("level") == LAB, "cancelling overwrite preserves existing progress")
 	await _click("Slot2")
-	_check(session.latest_slot() == 2 and session.read_slot(2).get("level") == REFERENCE, "second slot starts an independent game")
+	_check(session.latest_slot() == 2 and session.read_slot(2).get("level") == OPENING, "second slot starts an independent game")
 	session.return_to_title()
 	await _frames()
 	await _joy(JOY_BUTTON_A)
-	_check(current_scene.scene_file_path == REFERENCE and session.active_slot == 2, "Continue resumes the most recent valid slot")
+	_check(current_scene.scene_file_path == OPENING and session.active_slot == 2, "Continue resumes the most recent valid slot")
 	session.return_to_title()
 	await _frames()
 	await _click("Load")
 	await _click("Slot1")
-	_check(current_scene.scene_file_path == LIVING and session.active_slot == 1 and session.latest_slot() == 1, "Load resumes the selected slot and marks it recent")
+	_check(current_scene.scene_file_path == LAB and session.active_slot == 1 and session.latest_slot() == 1, "Load resumes the selected slot and marks it recent")
 	session.return_to_title()
 	await _frames()
 	await _click("New")
 	await _click("Slot1")
 	await _click("Confirm")
-	_check(current_scene.scene_file_path == REFERENCE and session.read_slot(1).get("level") == REFERENCE, "confirming overwrite replaces the slot with the opening checkpoint")
+	_check(current_scene.scene_file_path == OPENING and session.read_slot(1).get("level") == OPENING, "confirming overwrite replaces the slot with the opening checkpoint")
 	session.return_to_title()
 	await _frames()
 
@@ -200,13 +201,14 @@ func _run() -> void:
 	session.data_directory = unavailable
 	await _click("New")
 	await _click("Slot3")
-	_check(current_scene.scene_file_path == REFERENCE and not session.checkpoint_error.is_empty(), "an unwritable checkpoint reports the error and keeps the game playable")
+	_check(current_scene.scene_file_path == OPENING and not session.checkpoint_error.is_empty(), "an unwritable checkpoint reports the error and keeps the game playable")
+	await _joy(JOY_BUTTON_Y)
 	DirAccess.make_dir_absolute(unavailable)
 	await _joy(JOY_BUTTON_START)
 	await _joy(JOY_BUTTON_DPAD_UP)
 	_check(_focused("RetrySave"), "pause offers retry after a failed checkpoint")
 	await _joy(JOY_BUTTON_A)
-	_check(session.checkpoint_error.is_empty() and session.read_slot(3).get("level") == REFERENCE, "retry saves the checkpoint after storage becomes available")
+	_check(session.checkpoint_error.is_empty() and session.read_slot(3).get("level") == OPENING, "retry saves the checkpoint after storage becomes available")
 	session.return_to_title()
 	session.data_directory = directory
 	DirAccess.remove_absolute(unavailable.path_join("slot_3.cfg"))
@@ -240,6 +242,13 @@ func _run() -> void:
 		press.pressed = true
 		_check(press.is_action(bindings[button], true), "controller input maps to " + bindings[button])
 
+	var old_save := ConfigFile.new()
+	old_save.set_value("checkpoint", "version", 1)
+	old_save.set_value("checkpoint", "updated", 1.0)
+	for old_path: String in session.PREVIOUS_CHECKPOINTS:
+		old_save.set_value("checkpoint", "level", old_path)
+		old_save.save(directory.path_join("slot_3.cfg"))
+		_check(session.read_slot(3).get("level") == session.PREVIOUS_CHECKPOINTS[old_path], "legacy checkpoint maps to its story chapter")
 	for filename in DirAccess.get_files_at(directory):
 		DirAccess.remove_absolute(directory.path_join(filename))
 	DirAccess.remove_absolute(directory)

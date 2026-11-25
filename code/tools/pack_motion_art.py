@@ -9,7 +9,8 @@ OUT = ROOT / "code/assets/art"
 CLIPS = ["standing/idle", "running/loop", "squatting/enter", "squatting/hold",
          "squatting/walk", "squatting/exit", "pull_push/push_start", "pull_push/push_loop",
          "pull_push/push_hold", "pull_push/push_end", "jumping/rise", "jumping/apex",
-         "jumping/fall", "dashing/burst", "squatting/walk_start", "squatting/walk_stop"]
+         "jumping/fall", "dashing/burst", "squatting/walk_start", "squatting/walk_stop",
+         "pull_push/push_once", "pull_push/pull_once", "pressing/tap"]
 
 def actors():
     atlas = Image.new("RGBA", (64 * 9, 64 * len(CLIPS) * 2))
@@ -28,6 +29,7 @@ def actors():
 DEVICES = {
     "crate": ("idle sliding", 12),
     "lever": ("off on switch_on switch_off", 20),
+    "button": ("up used press release", 24),
     "pressure_plate": ("up down press release", 18),
     "sliding_door": ("closed open opening closing", 20),
     "bridge": ("retracted extended deploy retract", 18),
@@ -79,11 +81,11 @@ if __name__ == "__main__":
     portal.save(OUT/"reference/portal.png")
     copyfile(ART/"scenes/scene_inner/architecture/lift_shafts/bumper_00.png", OUT/"reference/lift_bumper.png")
     for name, (clips, fps) in DEVICES.items():
-        for world in ["lab", "inner"]:
+        for world in ["lab", "inner", "live", "store"]:
             device(name, clips, fps, world)
     sounds = ROOT / "code/assets/audio/sfx/mechanisms"
     sounds.mkdir(exist_ok=True, parents=True)
-    for name, states in {"crate":"slide_start slide_stop", "lever":"switch_off switch_on", "pressure_plate":"press release",
+    for name, states in {"crate":"slide_start slide_stop", "lever":"switch_off switch_on", "button":"press release", "pressure_plate":"press release",
                          "sliding_door":"opening closing", "bridge":"deploy retract", "spikes":"arm disarm",
                          "optic_mirror":"rotate", "optic_receiver":"light_up dim", "record":"open close"}.items():
         for state in states.split():

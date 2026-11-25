@@ -64,6 +64,7 @@ func _ready() -> void:
 	select_side(1)
 
 func select_side(value: int, walked_across := false) -> void:
+	var changed := value != side
 	side = value
 	for room in rooms:
 		room.set_side(side)
@@ -72,6 +73,8 @@ func select_side(value: int, walked_across := false) -> void:
 	a.modulate.a = 0.72 if side == 2 else 1.0
 	b.visible = side == 2
 	b.modulate = Color.WHITE
+	if changed:
+		(a if side == 1 else b).get_node("Sounds").cue("outer" if side == 1 else "inner")
 	for room in rooms:
 		room.get_node("HUD").visible = room == active
 	view.frame(active, a if side == 1 else b, room_pan_seconds if walked_across else 0.0)
@@ -89,10 +92,7 @@ func special_travel(route) -> void:
 		source.freeze(true)
 		if route.transition == 1:
 			await source.fade(0,1)
-		source.player.global_position = marker.global_position
-		previous_positions[source.player] = source.player.global_position
-		source.player.reset_motion()
-		residents[source.player] = destination
+		arrive_via_entry(source.player, destination, marker.get_parent())
 		select_side(side)
 		source.get_node("HUD/Curtain").color.a = 0
 		destination.busy = true
@@ -103,6 +103,15 @@ func special_travel(route) -> void:
 		source.freeze(false)
 		return
 	source.tell("目标房间未放入当前 Level")
+
+func place_at_entry(actor, destination: Node2D, entry: Node) -> void:
+	actor.global_position = entry.get_node(str(actor.name)).global_position
+	actor.reset_motion()
+	residents[actor] = destination
+	previous_positions[actor] = actor.global_position
+
+func arrive_via_entry(actor, destination: Node2D, entry: Node) -> void:
+	place_at_entry(actor, destination, entry)
 
 func _on_room_entered(actor: CharacterBody2D, previous: Node2D, destination: Node2D) -> void:
 	if actor == (a if side == 1 else b):
@@ -183,7 +192,7 @@ func _physics_process(delta: float) -> void:
 		end_room_pause()
 	for actor in [a,b]:
 		track(actor)
-		if room_pause_left > 0.0:
+		if get_tree().paused:
 			return
 	var target_side := side
 	if not active.get_node("HUD/Reader").visible and Input.is_action_just_pressed("turn") and map.permits_turn(active.flags):
@@ -193,6 +202,8 @@ func _physics_process(delta: float) -> void:
 	for room in rooms:
 		if room != active:
 			room.update_devices()
+	if get_tree().paused:
+		return
 	active._physics_process(delta)
 	if active.finished:
 		completed = true

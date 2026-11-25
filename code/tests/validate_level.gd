@@ -44,7 +44,7 @@ func inspect_room(path: String) -> Dictionary:
 			ids[obj.name] = true
 			if obj.is_in_group("stations") and obj.kind == 0:
 				info.exits.append(str(obj.name))
-			if (obj.is_in_group("stations") and obj.kind in [1,2]) or obj.is_in_group("plates") or (obj.is_in_group("optics") and obj.kind == 3):
+			if (obj.is_in_group("stations") and (obj.kind in [1,2,5] or (obj.kind == 3 and obj.flag))) or obj.is_in_group("plates") or (obj.is_in_group("optics") and obj.kind == 3):
 				if not obj.flag:
 					problems.append("%s/%s 缺少输出标记" % [path,obj.name])
 				if obj.get("level_wide") == true:

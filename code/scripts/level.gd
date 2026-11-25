@@ -57,7 +57,12 @@ func message(value: String) -> void:
 func _physics_process(delta: float) -> void:
 	if leaving:
 		return
-	if Input.is_action_just_pressed("reset") or maxf(a.position.y, b.position.y) > fall_limit:
+	var fell := maxf(a.position.y, b.position.y) > fall_limit
+	if fell:
+		leaving = true
+		get_node("/root/RespawnFade").play(get_tree().reload_current_scene)
+		return
+	if Input.is_action_just_pressed("reset"):
 		leaving = true
 		get_tree().reload_current_scene()
 		return
@@ -72,18 +77,8 @@ func _physics_process(delta: float) -> void:
 			var lever = nearest_switch()
 			if lever:
 				var powered: bool = not channels.get(lever.channel, false)
-				# Reject a change that would materialize a solid on the player.
-				for device in get_tree().get_nodes_in_group("receivers"):
-					if device.channel == lever.channel and device.solid_when_powered == powered:
-						var shape = device.get_node("CollisionShape2D")
-						var resident = b if $Inner.is_ancestor_of(device) else a
-						var body_shape = resident.get_node("CollisionShape2D")
-						if shape.shape.collide(shape.global_transform, body_shape.shape, body_shape.global_transform):
-							message("机关被玩家挡住。")
-							update_hud()
-							return
-				channels[lever.channel] = powered
-				refresh_links()
+				var direction := 1 if powered else -1
+				player.operate_handle(lever.global_position.x - direction * 10, direction, toggle_switch.bind(lever, player, powered))
 		for portal in get_tree().get_nodes_in_group("exits"):
 			if portal.is_visible_in_tree() and portal.overlaps_body(player):
 				if portal.next_level == "":
@@ -95,6 +90,22 @@ func _physics_process(delta: float) -> void:
 				else:
 					message("找不到下一关，请检查出口路径。")
 	update_hud()
+
+func toggle_switch(lever: Node2D, actor: Node2D, powered: bool) -> void:
+	if actor.global_position.distance_to(lever.global_position) > lever.reach:
+		return
+	# Reject a change that would materialize a solid on the player.
+	for device in get_tree().get_nodes_in_group("receivers"):
+		if device.channel == lever.channel and device.solid_when_powered == powered:
+			var shape = device.get_node("CollisionShape2D")
+			var resident = b if $Inner.is_ancestor_of(device) else a
+			var body_shape = resident.get_node("CollisionShape2D")
+			if shape.shape.collide(shape.global_transform, body_shape.shape, body_shape.global_transform):
+				message("机关被玩家挡住。")
+				update_hud()
+				return
+	channels[lever.channel] = powered
+	refresh_links()
 
 func update_hud() -> void:
 	var lever = nearest_switch()

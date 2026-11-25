@@ -1,5 +1,4 @@
 [gd_scene format=3]
-[ext_resource type="StyleBox" path="res://interface/sign_panel.tres" id="sign"]
 [ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
 
 [ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
@@ -103,25 +102,3 @@ modulate = Color(0.44, 0.50, 0.55, 1)
 collision_enabled = false
 tile_set = ExtResource("Surface")
 tile_map_data = PackedByteArray("AAABAAYAAgADAAIAAAABAAcAAgADAAIAAAABAAgAAgADAAIAAAABAAkAAgADAAIAAAABAAoAAgADAAIAAAACAAYAAgAEAAIAAAADAAYAAgAEAAIAAAAEAAYAAgAEAAIAAAAFAAYAAgAEAAIAAAADAAgAAgACAAIAAAAHAAYAAgADAAIAAAAHAAcAAgADAAIAAAAHAAgAAgADAAIAAAAHAAkAAgADAAIAAAAHAAoAAgADAAIAAAAIAAYAAgAEAAIAAAAJAAYAAgAEAAIAAAAKAAYAAgAEAAIAAAALAAYAAgAEAAIAAAAJAAgAAgACAAIAAAANAAYAAgADAAIAAAANAAcAAgADAAIAAAANAAgAAgADAAIAAAANAAkAAgADAAIAAAANAAoAAgADAAIAAAAOAAYAAgAEAAIAAAAPAAYAAgAEAAIAAAAQAAYAAgAEAAIAAAARAAYAAgAEAAIAAAAPAAgAAgACAAIAAAATAAYAAgADAAIAAAATAAcAAgADAAIAAAATAAgAAgADAAIAAAATAAkAAgADAAIAAAATAAoAAgADAAIAAAAUAAYAAgAEAAIAAAAVAAYAAgAEAAIAAAAWAAYAAgAEAAIAAAAXAAYAAgAEAAIAAAAVAAgAAgACAAIAAAA=")
-
-[node name="Wayfinding0" type="Label" parent="."]
-theme_override_styles/normal = ExtResource("sign")
-offset_left = 215.0
-offset_top = 244.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.75, 0.88, 0.88, 1)
-theme_override_constants/outline_size = 3
-theme_override_colors/font_outline_color = Color(0.06, 0.10, 0.14, 1)
-theme_override_font_sizes/font_size = 14
-text = "配重与光学校准"
-
-[node name="Wayfinding1" type="Label" parent="."]
-theme_override_styles/normal = ExtResource("sign")
-offset_left = 591.0
-offset_top = 266.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.75, 0.88, 0.88, 1)
-theme_override_constants/outline_size = 3
-theme_override_colors/font_outline_color = Color(0.06, 0.10, 0.14, 1)
-theme_override_font_sizes/font_size = 14
-text = "检修廊 ↓"
