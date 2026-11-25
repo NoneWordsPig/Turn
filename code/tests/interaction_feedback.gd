@@ -164,4 +164,29 @@ func run() -> void:
 	check(black.color.a > 0 and black.color.a < 1, "black frame fades into the room")
 	await ticks(22)
 	check(not cover.visible and room.b.position.distance_to(parked) < 1, "fade clears without relocating the other character")
+	await check_sample_room_respawn()
 	quit(1 if errors else 0)
+
+func check_sample_room_respawn() -> void:
+	remove_meta("turn_run")
+	change_scene_to_file("res://floors/story/lab/Lab_SampleRoom.tscn")
+	await scene_changed
+	await ticks(8)
+	var room = current_scene
+	room.set_side(2)
+	var body_position: Vector2 = room.a.global_position
+	var cover = root.get_node("RespawnFade")
+	for attempt in 2:
+		room.b.global_position = room.get_node("Inner/Guard").global_position
+		await ticks(12)
+		check(cover.visible and paused, "armed sample-room spikes trigger soul death")
+		await ticks(100)
+		check(not cover.visible and not paused, "sample-room spike death reveals the room and resumes physics")
+		if paused:
+			return
+		check(room.b.position.distance_to(room.get_node("Respawn/B").position) < 2 and room.a.global_position.distance_to(body_position) < 1, "only the soul returns to its marker")
+		var before: float = room.b.position.x
+		Input.action_press("right")
+		await ticks(8)
+		Input.action_release("right")
+		check(room.b.position.x > before + 4, "soul responds to movement after the reveal")

@@ -5,6 +5,7 @@ const ITEMS := {
 	"拉杆": "devices/Lever", "压板": "devices/Plate", "可推箱": "devices/Crate",
 	"机关门": "Door", "伸缩桥": "Bridge", "逻辑组合": "devices/Logic",
 	"按钮": "devices/Button", "印记": "devices/Token", "地刺": "devices/Spikes", "单向平台": "OneWayPlatform",
+	"失效平台": "devices/FadingPlatform", "易碎地板": "devices/FragileFloor", "易碎墙壁": "devices/FragileWall",
 	"固定平台": "Platform", "升降／弹簧": "devices/Lift", "光学件": "devices/Optic",
 	"换层门": "devices/FloorDoor", "记录": "devices/Record", "终点": "devices/Goal",
 }
@@ -16,6 +17,10 @@ var place := Button.new()
 var source := OptionButton.new()
 var target := OptionButton.new()
 var feedback := Label.new()
+var overview := ItemList.new()
+var badges := CheckButton.new()
+var numbers := {}
+const RECT_BRUSH := ["Door", "Bridge", "devices/FadingPlatform", "devices/FragileFloor", "devices/FragileWall"]
 const CELL := 32
 var hover_cell := Vector2i.ZERO
 var stroke_start := Vector2i.ZERO
@@ -51,7 +56,16 @@ func _enter_tree() -> void:
 		button.text = caption
 		button.pressed.connect(change_link.bind(caption == "连接"))
 		links.add_child(button)
+	badges.text = "画布编号"
+	badges.button_pressed = true
+	badges.toggled.connect(func(_on: bool): update_overlays())
+	tools.add_child(badges)
+	overview.custom_minimum_size.y = 128
+	overview.item_selected.connect(inspect_row)
+	panel.add_child(overview)
 	panel.add_child(feedback)
+	set_force_draw_over_forwarding_enabled()
+	get_undo_redo().version_changed.connect(refresh_links, CONNECT_DEFERRED)
 	add_control_to_bottom_panel(panel, "TURN 机关")
 	for picker in [source, target]:
 		picker.get_popup().about_to_popup.connect(refresh_links)
@@ -79,7 +93,7 @@ func arm_placement(armed: bool) -> void:
 		EditorInterface.get_selection().clear()
 		EditorInterface.get_selection().add_node(room_root())
 		EditorInterface.edit_node(room_root())
-		feedback.text = "点击格子连续放置，门和桥可拖出矩形。Esc 或右键退出。"
+		feedback.text = "点击格子连续放置，门、桥和破碎机关可拖出矩形。Esc 或右键退出。"
 
 func clear_preview() -> void:
 	hovering = false
@@ -92,7 +106,7 @@ func tool_changed(_index: int) -> void:
 func scene_switched(_root: Node) -> void:
 	place.button_pressed = false
 	place.disabled = room_root() == null
-	feedback.text = "选择机关并开启画笔，在 2D 画布点格子或拖出门桥。" if not place.disabled else "请先打开一间房的独立场景。"
+	feedback.text = "选择机关并开启画笔，在 2D 画布点格子或拖出矩形。" if not place.disabled else "打开独立房间可连线和放置。楼层总图中点机关行可打开所属房间。"
 	refresh_links()
 
 func panel_changed() -> void:
@@ -138,7 +152,7 @@ func canvas_transform_for(world: Node2D) -> Transform2D:
 
 func brush_cells() -> Rect2i:
 	var relative: String = ITEMS[item.get_item_text(item.selected)]
-	if dragging and relative in ["Door", "Bridge"]:
+	if dragging and relative in RECT_BRUSH:
 		return Rect2i(stroke_start.min(hover_cell), (stroke_start - hover_cell).abs() + Vector2i.ONE)
 	return Rect2i(hover_cell, Vector2i.ONE)
 
@@ -169,6 +183,9 @@ func place_device(world: Node2D, cells: Rect2i) -> void:
 		device.set("corner_origin", true)
 		device.set("size_in_tiles", Vector2(cells.size))
 		device.position = corner
+	elif device.is_in_group("breakables"):
+		device.set("size_in_tiles", cells.size)
+		device.position = corner
 	elif device.is_in_group("stations") or device.is_in_group("floor_doors"):
 		device.position = corner + Vector2(16, 32)
 	elif device.is_in_group("crates") or device.is_in_group("plates") or device.is_in_group("hazards"):
@@ -192,6 +209,8 @@ func place_device(world: Node2D, cells: Rect2i) -> void:
 		number += 1
 		name_text = stem + str(number)
 	device.name = name_text
+	refresh_links()
+	device.set_meta("device_id", next_number(numbers.values()))
 	var output := output_property(device)
 	if output:
 		device.set(output, StringName("%s_%s_%s" % [room.name, world.name, device.name]))
@@ -211,35 +230,181 @@ func place_device(world: Node2D, cells: Rect2i) -> void:
 func output_property(device: Node) -> String:
 	if device.get("output") != null and device.get("inputs") != null:
 		return "output"
-	if device.is_in_group("plates") or (device.is_in_group("stations") and device.get("kind") in [1, 2, 5]) or (device.is_in_group("optics") and device.get("kind") == 3):
+	if device.is_in_group("plates") or (device.is_in_group("stations") and device.get("kind") in [1, 2, 3, 5]) or (device.is_in_group("optics") and device.get("kind") == 3):
 		return "flag"
 	return ""
 
+func input_property(device: Node) -> String:
+	if device.is_in_group("receivers"):
+		return "channel"
+	if device.get("inputs") != null:
+		return "inputs"
+	if device.is_in_group("hazards"):
+		return "disabled_by"
+	if device.is_in_group("optics") and device.get("kind") not in [1, 2]:
+		return ""
+	if device.get("required_flag") != null:
+		return "required_flag"
+	return ""
+
+func next_number(used: Array) -> int:
+	var number := 1
+	while used.has(number):
+		number += 1
+	return number
+
+func collect_devices(room: Node, scene: Node) -> Array[Node]:
+	var local_numbers := {}
+	var devices: Array[Node] = []
+	for world in [room.get_node("Surface"), room.get_node("Inner")]:
+		for device in world.get_children():
+			if not device is Node2D or device.is_in_group("room_actors"):
+				continue
+			if device.scene_file_path.is_empty() and not (input_property(device) or output_property(device)):
+				continue
+			devices.append(device)
+			var saved := int(device.get_meta("device_id", 0))
+			if saved > 0 and not local_numbers.values().has(saved):
+				local_numbers[device] = saved
+	for device in devices:
+		if not local_numbers.has(device):
+			local_numbers[device] = next_number(local_numbers.values())
+		numbers[scene.get_path_to(device)] = local_numbers[device]
+	return devices
+
+func inspect_row(index: int) -> void:
+	var scene := EditorInterface.get_edited_scene_root()
+	if scene:
+		var entry: Variant = overview.get_item_metadata(index)
+		if entry is Resource:
+			EditorInterface.edit_resource(entry)
+			return
+		var node := scene.get_node_or_null(entry)
+		if node and not room_root():
+			EditorInterface.open_scene_from_path(node.get_parent().get_parent().scene_file_path)
+			return
+		if node:
+			EditorInterface.get_selection().clear()
+			EditorInterface.get_selection().add_node(node)
+			EditorInterface.edit_node(node)
+
+func _forward_canvas_force_draw_over_viewport(overlay: Control) -> void:
+	var room := room_root()
+	if not room or not panel.is_visible_in_tree() or not badges.button_pressed:
+		return
+	for path: NodePath in numbers:
+		var device := room.get_node_or_null(path) as Node2D
+		if device and device.is_visible_in_tree():
+			var point := canvas_transform_for(device).origin + Vector2(3, -6)
+			var label := "#%d" % numbers[path]
+			overlay.draw_string_outline(ThemeDB.fallback_font, point, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
+			overlay.draw_string(ThemeDB.fallback_font, point, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
+
+func reaches(sender: Node, receiver: Node) -> bool:
+	return sender.get("level_wide") == true or sender.get_parent().get_parent() == receiver.get_parent().get_parent()
+
 func refresh_links() -> void:
 	var room := room_root()
+	var scene := EditorInterface.get_edited_scene_root()
+	numbers.clear()
+	var devices: Array[Node] = []
+	if room:
+		devices = collect_devices(room, scene)
+	elif scene:
+		for child in scene.get_children():
+			if child.has_method("set_side") and child.has_node("Surface") and child.has_node("Inner"):
+				devices.append_array(collect_devices(child, scene))
+	var senders := {}
+	var listeners := {}
+	var inputs_by_path := {}
+	for device in devices:
+		var path := scene.get_path_to(device)
+		var output := output_property(device)
+		if output and device.get(output):
+			var signal_key := str(device.get(output))
+			if not senders.has(signal_key):
+				senders[signal_key] = []
+			senders[signal_key].append(device)
+		var field := input_property(device)
+		var keys := PackedStringArray()
+		if field == "inputs":
+			keys = device.get(field)
+		elif field and device.get(field):
+			keys.append(str(device.get(field)))
+		inputs_by_path[path] = keys
+		for key in keys:
+			if not listeners.has(key):
+				listeners[key] = []
+			listeners[key].append(device)
+	var map = room.get("preview_map") if room else (scene.get("map") if scene else null)
+	overview.clear()
+	for device in devices:
+		var path := scene.get_path_to(device)
+		var info := "#%d %s" % [numbers[path], path]
+		var field := output_property(device)
+		if input_property(device):
+			var inputs: PackedStringArray = inputs_by_path[path]
+			var incoming := PackedStringArray()
+			for key in inputs:
+				var origins := PackedStringArray()
+				for sender: Node in senders.get(key, []):
+					if reaches(sender, device):
+						var sender_path := scene.get_path_to(sender)
+						origins.append("#%d %s" % [numbers[sender_path], sender_path])
+				if map is TurnLevelMap:
+					for recipe in map.recipes:
+						if recipe and str(recipe.output) == key:
+							origins.append("收集规则")
+				incoming.append("%s (%s)" % [key, "、".join(origins) if not origins.is_empty() else "当前视图无信号源"])
+			info += "    输入 " + (", ".join(incoming) if not incoming.is_empty() else "未连接")
+		if device.is_in_group("collectors"):
+			info += "    收集进度 " + str(device.get("output"))
+		if field:
+			var key := str(device.get(field))
+			var sinks := PackedStringArray()
+			for sink: Node in listeners.get(key, []):
+				if reaches(device, sink):
+					var sink_path := scene.get_path_to(sink)
+					sinks.append("#%d %s" % [numbers[sink_path], sink_path])
+			if map is TurnLevelMap and device.get("level_wide") == true and key:
+				for recipe in map.recipes:
+					if recipe and recipe.items.has(key):
+						sinks.append("收集规则 " + str(recipe.output))
+			info += "    输出 %s → %s" % [key, "、".join(sinks) if not sinks.is_empty() else "当前视图无接收端"]
+		var index := overview.add_item(info)
+		overview.set_item_metadata(index, path)
+	if map is TurnLevelMap:
+		for recipe in map.recipes:
+			if not recipe:
+				continue
+			var outputs := PackedStringArray()
+			for sink: Node in listeners.get(str(recipe.output), []):
+				var path := scene.get_path_to(sink)
+				outputs.append("#%d %s" % [numbers[path], path])
+			var row := overview.add_item("收集规则  %s → %s → %s" % [", ".join(recipe.items), recipe.output,
+				"、".join(outputs) if not outputs.is_empty() else "当前视图无接收端"])
+			overview.set_item_metadata(row, recipe)
+		for route in map.routes:
+			if route and route.required_flag:
+				var row := overview.add_item("出口条件  %s → %s / %s" % [route.required_flag, route.source_room.get_file(), route.exit_id])
+				overview.set_item_metadata(row, route)
 	for picker in [source, target]:
 		var previous: Variant = picker.get_selected_metadata() if picker.selected >= 0 else null
 		picker.clear()
 		picker.add_item("选择信号源" if picker == source else "选择受控机关")
 		if not room:
 			continue
-		for world in [room.get_node("Surface"), room.get_node("Inner")]:
-			for device in world.get_children():
-				var property := output_property(device)
-				if picker == target:
-					property = "channel" if device.is_in_group("receivers") else ""
-					if device.get("inputs") != null:
-						property = "inputs"
-					if device.is_in_group("hazards"):
-						property = "disabled_by"
-				if not property:
-					continue
-				var path := room.get_path_to(device)
-				var index: int = picker.item_count
-				picker.add_item("%s  [%s]" % [path, str(device.get(property))])
-				picker.set_item_metadata(index, path)
-				if path == previous:
-					picker.select(index)
+		for device in devices:
+			var field := output_property(device) if picker == source else input_property(device)
+			if not field:
+				continue
+			var path := scene.get_path_to(device)
+			var index: int = picker.item_count
+			picker.add_item("#%d %s  [%s]" % [numbers[path], path, str(device.get(field))])
+			picker.set_item_metadata(index, path)
+			if path == previous:
+				picker.select(index)
+	update_overlays()
 
 func change_link(connecting: bool) -> void:
 	var room := room_root()
@@ -258,7 +423,10 @@ func change_link(connecting: bool) -> void:
 		return
 	var old_key := StringName(sender.get(output))
 	var key := old_key if old_key else StringName("%s_%s_%s" % [room.name, sender.get_parent().name, sender.name])
-	var field := "disabled_by" if receiver.is_in_group("hazards") else "channel"
+	var field := input_property(receiver)
+	if not field:
+		refresh_links()
+		return
 	var value: Variant = key if connecting else &""
 	if receiver.get("inputs") != null:
 		field = "inputs"

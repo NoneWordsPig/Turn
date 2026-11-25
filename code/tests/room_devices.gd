@@ -58,6 +58,10 @@ func run() -> void:
 	gate.channel = &"brush_test"
 	gate.position = Vector2(768, 160)
 	room.get_node("Surface").add_child(gate)
+	var paired_bridge = preload("res://components/Bridge.tscn").instantiate()
+	paired_bridge.channel = gate.channel
+	paired_bridge.position = Vector2(800, 80)
+	room.get_node("Inner").add_child(paired_bridge)
 	var original_gate = preload("res://components/Door.tscn").instantiate()
 	original_gate.position = Vector2(880, 160)
 	room.get_node("Surface").add_child(original_gate)
@@ -70,10 +74,11 @@ func run() -> void:
 	gate.size_in_tiles = Vector2(1, 2)
 	check(gate_shape.shape.size == Vector2(32, 64) and gate_shape.position == Vector2(16, 32)
 		and original_gate.get_node("CollisionShape2D").shape.size == Vector2(32, 128), "resizing keeps the corner fixed and other instances independent")
+	check(paired_bridge.get_node("CollisionShape2D").disabled, "unpowered paired bridge starts open")
 	room.write_flag(&"brush_test", true, false)
 	await wait_ticks(2)
 	check(gate.skin.animation == &"opening" and gate.skin.voice.stream != null, "gate opening drives matching animated frames and sound")
-	check(gate_shape.disabled, "the entire painted gate responds to its channel")
+	check(gate_shape.disabled and not paired_bridge.get_node("CollisionShape2D").disabled, "one channel opens painted door and extends opposite-world bridge")
 	check(room.solo_view.zoom == Vector2.ONE and room.solo_view.get_viewport_rect().size == room.bounds.size
 		and room.solo_view.get_screen_center_position().is_equal_approx(room.bounds.get_center()), "standard room fits the full camera at fixed scale")
 	check(room.flag_on(&"water") and spikes.get_node("Teeth").modulate.a < 0.2, "mirror lights sensor and disables opposite hazard")

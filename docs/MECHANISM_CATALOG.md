@@ -19,6 +19,9 @@
 | 跨世界环境映射 / 组合 | 表侧水位开关或数量收集输出 `filled`，里侧 Spikes 的 Disabled By 读它，危险区域熄灭 | 触发量来自 Recipe；表现先用区域透明度 | 可跨世界、跨房。组件测试用光线输入验证同一熄灭接口；没有流体模拟 |
 | 弹簧、梯子、绳索、楼梯 / 组件或组合 | Lift 弹簧接触后提供向上速度；梯子和绳索在区域内按住跳跃向上；楼梯用可跳的图块台阶 | Style、Lift Speed、区域碰撞尺寸与摆位 | 按 Usable In 确定角色，仅当前房间。梯绳共用攀升行为，尚无摆绳物理 |
 | AND / OR / 组件 | 读取多个 Flag，写一个本地 Output | Logic 的 Inputs、Output、Condition | 可读来自任一世界的本地／全关状态。建议一层逻辑，避免自引用或循环 |
+| 失效平台 / FadingPlatform | 首次踩到顶面后倒数，离开后继续；消失后等到冷却结束且区域空出再出现 | Contact Delay 默认 0.5 秒、Recovery Delay 默认 2 秒、Size In Tiles | 三种破碎组件都可按格放入任一侧，支持 Rules 和 Reset On Death |
+| 易碎地板 / FragileFloor | 首次踩到顶面后默认 0.5 秒碎裂，保持到复位 | Contact Delay、Size In Tiles | 单次拖出的整块一起碎 |
+| 易碎墙壁 / FragileWall | 横向冲刺撞击侧面时立即碎裂，保持到复位 | Size In Tiles | 普通行走碰墙时保持实体 |
 | 单向平台 / 样板 | 上升时能穿过板底，下降时可站在亮色顶线上；落稳恢复冲刺 | 将 `components/OneWayPlatform.tscn` 拖入 Surface 或 Inner，顶线朝上 | 观察廊与终端室的两级竖井踏板均使用这个组件，普通实心平台仍用 Platform |
 | 可复位机关 / 组件 | 死亡按 Reset On Death 复位。Level 中按 R 重置本房的机关和本地标记，保留全关标记 | Crate、Plate、Lever、Token 分别可调 | 当前房间中启用死亡复位的机关会响应任一角色死亡。清除机关标记时会检查本房和全关的同名项，配置时避免同名 |
 
