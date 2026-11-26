@@ -207,7 +207,7 @@ func _physics_process(delta: float) -> void:
 			if test_move(global_transform.translated(Vector2(step_x, 0)), Vector2.DOWN * 2):
 				velocity.x = step_x / delta
 		velocity.y += gravity * delta
-		move_and_slide()
+		move_with_contacts()
 		can_jump = is_on_floor()
 		advance_hand_action(delta)
 		return
@@ -248,7 +248,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2(dash_direction * dash_speed, 0)
 		dash_time -= delta
 		$Trail.stamp($Figure)
-		move_and_slide()
+		move_with_contacts(dash_direction)
 		if is_on_wall():
 			$Sounds.cue("wall")
 			dash_time = 0
@@ -283,7 +283,7 @@ func _physics_process(delta: float) -> void:
 		steering_jump = false
 	if velocity.y >= jump_speed * 0.15:
 		steering_jump = false
-	move_and_slide()
+	move_with_contacts()
 	if controlled and direction:
 		for index in get_slide_collision_count():
 			var hit := get_slide_collision(index)
@@ -305,3 +305,11 @@ func _physics_process(delta: float) -> void:
 		steering_jump = false
 	elif is_on_ceiling():
 		steering_jump = false
+
+func move_with_contacts(dash_sign := 0.0) -> void:
+	move_and_slide()
+	for index in get_slide_collision_count():
+		var hit := get_slide_collision(index)
+		var body := hit.get_collider()
+		if body and body.has_method("actor_contact"):
+			body.actor_contact(hit.get_normal(), dash_sign)

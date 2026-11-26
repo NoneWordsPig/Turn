@@ -1,175 +1,181 @@
-[gd_scene format=3]
-[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+[gd_scene format=4 uid="uid://brd6qjs42pm4f"]
 
-[ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
-[ext_resource type="Resource" path="res://floors/story/lab/Map.tres" id="map"]
-[ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
-[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
-[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
-[ext_resource type="PackedScene" path="res://scenes/devices/Optic.tscn" id="optic"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="and"]
-[ext_resource type="PackedScene" path="res://floors/story/BulkheadDoor.tscn" id="door"]
-[ext_resource type="PackedScene" path="res://floors/story/ArchiveDesk.tscn" id="note"]
-[ext_resource type="Script" path="res://floors/story/story_exit.gd" id="exit"]
-[ext_resource type="Texture2D" path="res://assets/art/reference/portal.png" id="portal"]
-[ext_resource type="Texture2D" path="res://assets/art/story/optic_room.png" id="bg"]
-
-[ext_resource type="Script" path="res://floors/story/service_panels.gd" id="panels"]
+[ext_resource type="Texture2D" uid="uid://o3ymcllpojh" path="res://assets/art/story/optic_room.png" id="bg"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="box"]
-
+[ext_resource type="PackedScene" path="res://floors/story/BulkheadDoor.tscn" id="door"]
+[ext_resource type="Script" uid="uid://cbkeiq8arjjju" path="res://floors/story/story_exit.gd" id="exit"]
+[ext_resource type="Texture2D" uid="uid://xmtor27r7fn6" path="res://assets/art/story/architecture/lab_frame.png" id="frame_atlas"]
+[ext_resource type="TileSet" uid="uid://cfllqrqt2vuaw" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="Resource" path="res://floors/story/lab/Map.tres" id="map"]
+[ext_resource type="PackedScene" path="res://floors/story/ArchiveDesk.tscn" id="note"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Optic.tscn" id="optic"]
+[ext_resource type="Script" uid="uid://hg16rbjrswjj" path="res://floors/story/service_panels.gd" id="panels"]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+[ext_resource type="PackedScene" uid="uid://dx8l7lx608cw" path="res://components/Player.tscn" id="player"]
+[ext_resource type="Texture2D" uid="uid://imjn14mhx2r2" path="res://assets/art/reference/portal.png" id="portal"]
+[ext_resource type="Script" uid="uid://seok0a8rv5ul" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="rules"]
+[ext_resource type="TileSet" uid="uid://dsrjseyr2vypx" path="res://assets/tiles/Surface.tres" id="Surface"]
 
-[ext_resource type="Texture2D" path="res://assets/art/story/architecture/lab_frame.png" id="frame_atlas"]
-
-[node name="Lab_OpticCalib" type="Node2D"]
+[node name="Lab_OpticCalib" type="Node2D" unique_id=463550568]
 script = ExtResource("room")
 preview_map = ExtResource("map")
-bounds = Rect2(0, 0, 1024, 576)
 title = "光学校准室"
-[node name="Backdrop" type="Sprite2D" parent="."]
+
+[node name="Backdrop" type="Sprite2D" parent="." unique_id=1922887788]
 z_index = -32
-centered = false
-texture = ExtResource("bg")
 texture_filter = 1
-scale = Vector2(2,2)
+scale = Vector2(2, 2)
+texture = ExtResource("bg")
+centered = false
 
-[node name="Surface" type="Node2D" parent="."]
-[node name="Terrain" type="TileMapLayer" parent="Surface"]
-tile_set = ExtResource("Surface")
+[node name="Surface" type="Node2D" parent="." unique_id=69855053]
+
+[node name="Terrain" type="TileMapLayer" parent="Surface" unique_id=423468634]
 tile_map_data = PackedByteArray("AAAXAAMAAAAEAAEAAAAYAAMAAAAEAAEAAAAZAAMAAAABAAAAAAAaAAMAAAAEAAEAAAAbAAMAAAAEAAEAAAAcAAMAAAAEAAEAAAAdAAMAAAAEAAEAAAAeAAMAAAAEAAEAAAAfAAMAAAAEAAEAAAAZAAQAAAAEAAAAAAAZAAUAAAAEAAAAAAAZAAYAAAAEAAAAAAAZAAcAAAAEAAAAAAAZAAgAAAAEAAAAAAAZAAkAAAABAAAAAAAaAAkAAAABAAAAAAAbAAkAAAABAAAAAAAGAAoAAAAAAAEAAAAHAAoAAAABAAEAAAAIAAoAAAABAAEAAAAJAAoAAAABAAEAAAAKAAoAAAABAAEAAAALAAoAAAABAAEAAAAMAAoAAAACAAEAAAAdAAsAAAABAAAAAAAeAAsAAAABAAAAAAAfAAsAAAABAAAAAAADAAwAAAAAAAEAAAAEAAwAAAABAAEAAAAFAAwAAAABAAEAAAAGAAwAAAACAAEAAAAAAA4AAAABAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAADAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAAAAAAAAAMAA4AAAADAAAAAAANAA4AAAAAAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAAAAAAAAAAQAA4AAAAAAAAAAAARAA4AAAAAAAAAAAASAA4AAAADAAAAAAATAA4AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAADAAAAAAAZAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAeAA4AAAADAAAAAAAfAA4AAAACAAAAAAAAAA8AAAAEAAAAAAABAA8AAAAEAAAAAAACAA8AAAAEAAAAAAADAA8AAAAEAAAAAAAEAA8AAAAEAAAAAAAFAA8AAAAEAAAAAAAGAA8AAAAEAAAAAAAHAA8AAAAEAAAAAAAIAA8AAAAEAAAAAAAJAA8AAAAEAAAAAAAKAA8AAAAEAAAAAAALAA8AAAAEAAAAAAAMAA8AAAAEAAAAAAANAA8AAAAEAAAAAAAOAA8AAAAEAAAAAAAPAA8AAAAEAAAAAAAQAA8AAAAEAAAAAAARAA8AAAAEAAAAAAASAA8AAAAEAAAAAAATAA8AAAAEAAAAAAAUAA8AAAAEAAAAAAAVAA8AAAAEAAAAAAAWAA8AAAAEAAAAAAAXAA8AAAAEAAAAAAAYAA8AAAAEAAAAAAAZAA8AAAAEAAAAAAAaAA8AAAAEAAAAAAAbAA8AAAAEAAAAAAAcAA8AAAAEAAAAAAAdAA8AAAAEAAAAAAAeAA8AAAAEAAAAAAAfAA8AAAAEAAAAAAAAABAAAAAEAAAAAAABABAAAAAEAAAAAAACABAAAAAEAAAAAAADABAAAAAEAAAAAAAEABAAAAAEAAAAAAAFABAAAAAEAAAAAAAGABAAAAAEAAAAAAAHABAAAAAEAAAAAAAIABAAAAAEAAAAAAAJABAAAAAEAAAAAAAKABAAAAAEAAAAAAALABAAAAAEAAAAAAAMABAAAAAEAAAAAAANABAAAAAEAAAAAAAOABAAAAAEAAAAAAAPABAAAAAEAAAAAAAQABAAAAAEAAAAAAARABAAAAAEAAAAAAASABAAAAAEAAAAAAATABAAAAAEAAAAAAAUABAAAAAEAAAAAAAVABAAAAAEAAAAAAAWABAAAAAEAAAAAAAXABAAAAAEAAAAAAAYABAAAAAEAAAAAAAZABAAAAAEAAAAAAAaABAAAAAEAAAAAAAbABAAAAAEAAAAAAAcABAAAAAEAAAAAAAdABAAAAAEAAAAAAAeABAAAAAEAAAAAAAfABAAAAAEAAAAAAAAABEAAAAEAAAAAAABABEAAAAEAAAAAAACABEAAAAEAAAAAAADABEAAAAEAAAAAAAEABEAAAAEAAAAAAAFABEAAAAEAAAAAAAGABEAAAAEAAAAAAAHABEAAAAEAAAAAAAIABEAAAAEAAAAAAAJABEAAAAEAAAAAAAKABEAAAAEAAAAAAALABEAAAAEAAAAAAAMABEAAAAEAAAAAAANABEAAAAEAAAAAAAOABEAAAAEAAAAAAAPABEAAAAEAAAAAAAQABEAAAAEAAAAAAARABEAAAAEAAAAAAASABEAAAAEAAAAAAATABEAAAAEAAAAAAAUABEAAAAEAAAAAAAVABEAAAAEAAAAAAAWABEAAAAEAAAAAAAXABEAAAAEAAAAAAAYABEAAAAEAAAAAAAZABEAAAAEAAAAAAAaABEAAAAEAAAAAAAbABEAAAAEAAAAAAAcABEAAAAEAAAAAAAdABEAAAAEAAAAAAAeABEAAAAEAAAAAAAfABEAAAAEAAAAAAAcAAkAAAAFAAAAAAAdAAkAAAABAAAAAAAeAAkAAAABAAAAAAAfAAkAAAABAAAAAAAZAAAAAAAEAAAAAAAZAAEAAAAEAAAAAAAZAAIAAAAEAAAAAAAcAAcAAAAEAAAAAAAcAAgAAAAFAAAAAAA=")
-[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
+tile_set = ExtResource("Surface")
+
+[node name="AccessPanels" type="Node2D" parent="Surface/Terrain" unique_id=1277991658]
+z_index = 1
+script = ExtResource("panels")
+casing = Color(0.2, 0.26, 0.29, 1)
+
+[node name="A" parent="Surface" unique_id=544695228 groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(103, 428)
 
-[node name="Inner" type="Node2D" parent="."]
-visible = false
-[node name="Terrain" type="TileMapLayer" parent="Inner"]
-tile_set = ExtResource("Inner")
-tile_map_data = PackedByteArray("AAAXAAMAAAAEAAEAAAAYAAMAAAAEAAEAAAAZAAMAAAABAAAAAAAaAAMAAAAEAAEAAAAbAAMAAAAEAAEAAAAcAAMAAAAEAAEAAAAdAAMAAAAEAAEAAAAeAAMAAAAEAAEAAAAfAAMAAAAEAAEAAAAZAAQAAAAEAAAAAAAZAAUAAAAEAAAAAAAZAAYAAAAEAAAAAAAZAAcAAAAEAAAAAAANAAgAAAAAAAEAAAAOAAgAAAACAAEAAAARAAgAAAAAAAEAAAASAAgAAAACAAEAAAAZAAgAAAAEAAAAAAAZAAkAAAABAAAAAAAaAAkAAAABAAAAAAAbAAkAAAABAAAAAAALAAoAAAAAAAEAAAAMAAoAAAABAAEAAAANAAoAAAABAAEAAAAOAAoAAAACAAEAAAAIAAwAAAAAAAEAAAAJAAwAAAABAAEAAAAKAAwAAAABAAEAAAALAAwAAAACAAEAAAAAAA4AAAABAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAADAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAAAAAAAAAMAA4AAAADAAAAAAANAA4AAAAAAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAAAAAAAAAAQAA4AAAAAAAAAAAARAA4AAAAAAAAAAAASAA4AAAADAAAAAAATAA4AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAADAAAAAAAZAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAeAA4AAAADAAAAAAAfAA4AAAACAAAAAAAAAA8AAAAEAAAAAAABAA8AAAAEAAAAAAACAA8AAAAEAAAAAAADAA8AAAAEAAAAAAAEAA8AAAAEAAAAAAAFAA8AAAAEAAAAAAAGAA8AAAAEAAAAAAAHAA8AAAAEAAAAAAAIAA8AAAAEAAAAAAAJAA8AAAAEAAAAAAAKAA8AAAAEAAAAAAALAA8AAAAEAAAAAAAMAA8AAAAEAAAAAAANAA8AAAAEAAAAAAAOAA8AAAAEAAAAAAAPAA8AAAAEAAAAAAAQAA8AAAAEAAAAAAARAA8AAAAEAAAAAAASAA8AAAAEAAAAAAATAA8AAAAEAAAAAAAUAA8AAAAEAAAAAAAVAA8AAAAEAAAAAAAWAA8AAAAEAAAAAAAXAA8AAAAEAAAAAAAYAA8AAAAEAAAAAAAZAA8AAAAEAAAAAAAaAA8AAAAEAAAAAAAbAA8AAAAEAAAAAAAcAA8AAAAEAAAAAAAdAA8AAAAEAAAAAAAeAA8AAAAEAAAAAAAfAA8AAAAEAAAAAAAAABAAAAAEAAAAAAABABAAAAAEAAAAAAACABAAAAAEAAAAAAADABAAAAAEAAAAAAAEABAAAAAEAAAAAAAFABAAAAAEAAAAAAAGABAAAAAEAAAAAAAHABAAAAAEAAAAAAAIABAAAAAEAAAAAAAJABAAAAAEAAAAAAAKABAAAAAEAAAAAAALABAAAAAEAAAAAAAMABAAAAAEAAAAAAANABAAAAAEAAAAAAAOABAAAAAEAAAAAAAPABAAAAAEAAAAAAAQABAAAAAEAAAAAAARABAAAAAEAAAAAAASABAAAAAEAAAAAAATABAAAAAEAAAAAAAUABAAAAAEAAAAAAAVABAAAAAEAAAAAAAWABAAAAAEAAAAAAAXABAAAAAEAAAAAAAYABAAAAAEAAAAAAAZABAAAAAEAAAAAAAaABAAAAAEAAAAAAAbABAAAAAEAAAAAAAcABAAAAAEAAAAAAAdABAAAAAEAAAAAAAeABAAAAAEAAAAAAAfABAAAAAEAAAAAAAAABEAAAAEAAAAAAABABEAAAAEAAAAAAACABEAAAAEAAAAAAADABEAAAAEAAAAAAAEABEAAAAEAAAAAAAFABEAAAAEAAAAAAAGABEAAAAEAAAAAAAHABEAAAAEAAAAAAAIABEAAAAEAAAAAAAJABEAAAAEAAAAAAAKABEAAAAEAAAAAAALABEAAAAEAAAAAAAMABEAAAAEAAAAAAANABEAAAAEAAAAAAAOABEAAAAEAAAAAAAPABEAAAAEAAAAAAAQABEAAAAEAAAAAAARABEAAAAEAAAAAAASABEAAAAEAAAAAAATABEAAAAEAAAAAAAUABEAAAAEAAAAAAAVABEAAAAEAAAAAAAWABEAAAAEAAAAAAAXABEAAAAEAAAAAAAYABEAAAAEAAAAAAAZABEAAAAEAAAAAAAaABEAAAAEAAAAAAAbABEAAAAEAAAAAAAcABEAAAAEAAAAAAAdABEAAAAEAAAAAAAeABEAAAAEAAAAAAAfABEAAAAEAAAAAAAcAAkAAAAFAAAAAAAdAAkAAAABAAAAAAAeAAkAAAABAAAAAAAfAAkAAAABAAAAAAAZAAAAAAAEAAAAAAAZAAEAAAAEAAAAAAAZAAIAAAAEAAAAAAAcAAcAAAAEAAAAAAAcAAgAAAAFAAAAAAA=")
-[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
-position = Vector2(160, 428)
-collision_mask = 2
-modulate = Color(0.60,0.81,1,1)
-[node name="Entries" type="Node2D" parent="."]
-[node name="Start" type="Node2D" parent="Entries"]
-[node name="A" type="Marker2D" parent="Entries/Start"]
-position = Vector2(103, 428)
-[node name="B" type="Marker2D" parent="Entries/Start"]
-position = Vector2(160, 428)
-[node name="Respawn" type="Node2D" parent="."]
-[node name="A" type="Marker2D" parent="Respawn"]
-position = Vector2(124, 428)
-[node name="B" type="Marker2D" parent="Respawn"]
-position = Vector2(188, 428)
-[node name="HUD" type="CanvasLayer" parent="."]
-[node name="Status" type="Label" parent="HUD"]
-offset_left = 18.0
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_top = -48.0
-offset_bottom = -18.0
-[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+[node name="GlassSource" parent="Surface" unique_id=118464770 instance=ExtResource("optic")]
+position = Vector2(215, 290)
 
-[node name="Curtain" type="ColorRect" parent="HUD"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.03,0.05,0.07,0)
-
-[node name="GlassSource" parent="Surface" instance=ExtResource("optic")]
-position = Vector2(215,290)
-kind = 0
-
-
-[node name="GlassRotator" parent="Surface" instance=ExtResource("optic")]
-position = Vector2(338,290)
+[node name="GlassRotator" parent="Surface" unique_id=1204215505 instance=ExtResource("optic")]
+position = Vector2(338, 290)
 kind = 1
 slash = false
 caption = "转动反光镜"
 
-[node name="GlassDetector" parent="Surface" instance=ExtResource("optic")]
-position = Vector2(338,198)
+[node name="GlassDetector" parent="Surface" unique_id=1989928817 instance=ExtResource("optic")]
+position = Vector2(338, 198)
 kind = 3
 flag = &"light_Glass"
 
-[node name="PrismSource" parent="Inner" instance=ExtResource("optic")]
-position = Vector2(432,226)
-kind = 0
-
-
-[node name="PrismRotator" parent="Inner" instance=ExtResource("optic")]
-position = Vector2(554,226)
-kind = 2
-slash = false
-caption = "转动棱镜"
-
-[node name="PrismDetector" parent="Inner" instance=ExtResource("optic")]
-position = Vector2(554,134)
-kind = 3
-flag = &"light_Prism"
-
-[node name="Photocell" parent="Surface" instance=ExtResource("and")]
-position = Vector2(0,0)
+[node name="Photocell" parent="Surface" unique_id=1031020668 instance=ExtResource("and")]
+inputs = PackedStringArray("light_Glass", "light_Prism", "permit")
 output = &"calibrated"
-inputs = PackedStringArray("light_Glass","light_Prism","permit")
 
-[node name="FreightLock" parent="Surface" instance=ExtResource("door")]
+[node name="FreightLock" parent="Surface" unique_id=1558592341 instance=ExtResource("door")]
+position = Vector2(816, 384)
 frame_art = ExtResource("frame_atlas")
-position = Vector2(816,384)
-size_in_tiles = Vector2(1,4)
-channel = &"calibrated"
+channel = &"light_Prism"
 
-[node name="Transfer" parent="Surface" instance=ExtResource("note")]
-position = Vector2(891,445)
+[node name="Rules" parent="Surface/FreightLock" unique_id=587920938 instance=ExtResource("rules")]
+solid_in = 3
+
+[node name="Transfer" parent="Surface" unique_id=871801628 instance=ExtResource("note")]
+position = Vector2(891, 445)
 caption = "E-07 转运标签"
-body = "【转运单｜重件】\n试件编号：E-07（高密度封装滑台）\n发往：第三层 · 仓库区重件轨\n备注：用于大负载双向耦合验证。生活区试装门闩与抽屉采用同批次晶格标记。"
 flag = &"label"
 level_wide = true
+body = "【转运单｜重件】
+试件编号：E-07（高密度封装滑台）
+发往：第三层 · 仓库区重件轨
+备注：用于大负载双向耦合验证。生活区试装门闩与抽屉采用同批次晶格标记。"
 
-[node name="Departure" type="Node2D" parent="Surface"]
-position = Vector2(973,424)
+[node name="Departure" type="Node2D" parent="Surface" unique_id=840946778]
+position = Vector2(973, 424)
 script = ExtResource("exit")
 caption = "搭乘重件货梯"
 required_flag = &"label"
 locked_message = "请收好货梯旁的转运单。"
-rendezvous = false
 
-[node name="Hatch" type="Sprite2D" parent="Surface/Departure"]
-position = Vector2(0,-23)
+[node name="Hatch" type="Sprite2D" parent="Surface/Departure" unique_id=1008263724]
+position = Vector2(0, -23)
 texture = ExtResource("portal")
 
-[node name="AccessPanels" type="Node2D" parent="Surface/Terrain"]
+[node name="BeamShield" parent="Surface" unique_id=1873461818 instance=ExtResource("box")]
+position = Vector2(285, 300)
+
+[node name="Inner" type="Node2D" parent="." unique_id=1746139589]
+visible = false
+
+[node name="Terrain" type="TileMapLayer" parent="Inner" unique_id=374989458]
+tile_map_data = PackedByteArray("AAAXAAMAAAAEAAEAAAAYAAMAAAAEAAEAAAAZAAMAAAABAAAAAAAaAAMAAAAEAAEAAAAbAAMAAAAEAAEAAAAcAAMAAAAEAAEAAAAdAAMAAAAEAAEAAAAeAAMAAAAEAAEAAAAfAAMAAAAEAAEAAAAZAAQAAAAEAAAAAAAZAAUAAAAEAAAAAAAZAAYAAAAEAAAAAAAZAAcAAAAEAAAAAAANAAgAAAAAAAEAAAAOAAgAAAACAAEAAAARAAgAAAAAAAEAAAASAAgAAAACAAEAAAAZAAgAAAAEAAAAAAAZAAkAAAABAAAAAAAaAAkAAAABAAAAAAAbAAkAAAABAAAAAAALAAoAAAAAAAEAAAAMAAoAAAABAAEAAAANAAoAAAABAAEAAAAOAAoAAAACAAEAAAAIAAwAAAAAAAEAAAAJAAwAAAABAAEAAAAKAAwAAAABAAEAAAALAAwAAAACAAEAAAAAAA4AAAABAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAADAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAAAAAAAAAMAA4AAAADAAAAAAANAA4AAAAAAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAAAAAAAAAAQAA4AAAAAAAAAAAARAA4AAAAAAAAAAAASAA4AAAADAAAAAAATAA4AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAADAAAAAAAZAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAeAA4AAAADAAAAAAAfAA4AAAACAAAAAAAAAA8AAAAEAAAAAAABAA8AAAAEAAAAAAACAA8AAAAEAAAAAAADAA8AAAAEAAAAAAAEAA8AAAAEAAAAAAAFAA8AAAAEAAAAAAAGAA8AAAAEAAAAAAAHAA8AAAAEAAAAAAAIAA8AAAAEAAAAAAAJAA8AAAAEAAAAAAAKAA8AAAAEAAAAAAALAA8AAAAEAAAAAAAMAA8AAAAEAAAAAAANAA8AAAAEAAAAAAAOAA8AAAAEAAAAAAAPAA8AAAAEAAAAAAAQAA8AAAAEAAAAAAARAA8AAAAEAAAAAAASAA8AAAAEAAAAAAATAA8AAAAEAAAAAAAUAA8AAAAEAAAAAAAVAA8AAAAEAAAAAAAWAA8AAAAEAAAAAAAXAA8AAAAEAAAAAAAYAA8AAAAEAAAAAAAZAA8AAAAEAAAAAAAaAA8AAAAEAAAAAAAbAA8AAAAEAAAAAAAcAA8AAAAEAAAAAAAdAA8AAAAEAAAAAAAeAA8AAAAEAAAAAAAfAA8AAAAEAAAAAAAAABAAAAAEAAAAAAABABAAAAAEAAAAAAACABAAAAAEAAAAAAADABAAAAAEAAAAAAAEABAAAAAEAAAAAAAFABAAAAAEAAAAAAAGABAAAAAEAAAAAAAHABAAAAAEAAAAAAAIABAAAAAEAAAAAAAJABAAAAAEAAAAAAAKABAAAAAEAAAAAAALABAAAAAEAAAAAAAMABAAAAAEAAAAAAANABAAAAAEAAAAAAAOABAAAAAEAAAAAAAPABAAAAAEAAAAAAAQABAAAAAEAAAAAAARABAAAAAEAAAAAAASABAAAAAEAAAAAAATABAAAAAEAAAAAAAUABAAAAAEAAAAAAAVABAAAAAEAAAAAAAWABAAAAAEAAAAAAAXABAAAAAEAAAAAAAYABAAAAAEAAAAAAAZABAAAAAEAAAAAAAaABAAAAAEAAAAAAAbABAAAAAEAAAAAAAcABAAAAAEAAAAAAAdABAAAAAEAAAAAAAeABAAAAAEAAAAAAAfABAAAAAEAAAAAAAAABEAAAAEAAAAAAABABEAAAAEAAAAAAACABEAAAAEAAAAAAADABEAAAAEAAAAAAAEABEAAAAEAAAAAAAFABEAAAAEAAAAAAAGABEAAAAEAAAAAAAHABEAAAAEAAAAAAAIABEAAAAEAAAAAAAJABEAAAAEAAAAAAAKABEAAAAEAAAAAAALABEAAAAEAAAAAAAMABEAAAAEAAAAAAANABEAAAAEAAAAAAAOABEAAAAEAAAAAAAPABEAAAAEAAAAAAAQABEAAAAEAAAAAAARABEAAAAEAAAAAAASABEAAAAEAAAAAAATABEAAAAEAAAAAAAUABEAAAAEAAAAAAAVABEAAAAEAAAAAAAWABEAAAAEAAAAAAAXABEAAAAEAAAAAAAYABEAAAAEAAAAAAAZABEAAAAEAAAAAAAaABEAAAAEAAAAAAAbABEAAAAEAAAAAAAcABEAAAAEAAAAAAAdABEAAAAEAAAAAAAeABEAAAAEAAAAAAAfABEAAAAEAAAAAAAcAAkAAAAFAAAAAAAdAAkAAAABAAAAAAAeAAkAAAABAAAAAAAfAAkAAAABAAAAAAAZAAAAAAAEAAAAAAAZAAEAAAAEAAAAAAAZAAIAAAAEAAAAAAAcAAcAAAAEAAAAAAAcAAgAAAAFAAAAAAA=")
+tile_set = ExtResource("Inner")
+
+[node name="AccessPanels" type="Node2D" parent="Inner/Terrain" unique_id=332206308]
 z_index = 1
 script = ExtResource("panels")
-casing = Color(0.20,0.26,0.29,1)
+casing = Color(0.2, 0.17, 0.3, 1)
 
-[node name="AccessPanels" type="Node2D" parent="Inner/Terrain"]
-z_index = 1
-script = ExtResource("panels")
-casing = Color(0.20,0.17,0.30,1)
+[node name="B" parent="Inner" unique_id=1140548069 groups=["room_actors"] instance=ExtResource("player")]
+modulate = Color(0.6, 0.81, 1, 1)
+position = Vector2(160, 428)
+collision_mask = 2
 
-[node name="BeamShield" parent="Surface" instance=ExtResource("box")]
-position = Vector2(285,300)
+[node name="PrismSource" parent="Inner" unique_id=1361965620 instance=ExtResource("optic")]
+position = Vector2(432, 226)
 
+[node name="PrismRotator" parent="Inner" unique_id=1263965181 instance=ExtResource("optic")]
+position = Vector2(554, 226)
+kind = 2
+slash = false
+caption = "转动棱镜"
 
-[node name="Rules" parent="Surface/FreightLock" instance=ExtResource("rules")]
-visible_in = 3
-solid_in = 3
-usable_in = 1
+[node name="PrismDetector" parent="Inner" unique_id=1160798869 instance=ExtResource("optic")]
+position = Vector2(554, 134)
+kind = 3
+flag = &"light_Prism"
 
-[node name="West" parent="Entries" type="Node2D"]
+[node name="Entries" type="Node2D" parent="." unique_id=790474274]
 
+[node name="Start" type="Node2D" parent="Entries" unique_id=507307892]
 
-[node name="A" parent="Entries/West" type="Marker2D"]
-position = Vector2(42,428)
+[node name="A" type="Marker2D" parent="Entries/Start" unique_id=299094421]
+position = Vector2(103, 428)
 
-[node name="B" parent="Entries/West" type="Marker2D"]
-position = Vector2(66,428)
+[node name="B" type="Marker2D" parent="Entries/Start" unique_id=1324026600]
+position = Vector2(160, 428)
 
-[node name="East" parent="Entries" type="Node2D"]
+[node name="West" type="Node2D" parent="Entries" unique_id=1701182006]
 
+[node name="A" type="Marker2D" parent="Entries/West" unique_id=1577565260]
+position = Vector2(42, 428)
 
-[node name="A" parent="Entries/East" type="Marker2D"]
-position = Vector2(979,428)
+[node name="B" type="Marker2D" parent="Entries/West" unique_id=1062041086]
+position = Vector2(66, 428)
 
-[node name="B" parent="Entries/East" type="Marker2D"]
-position = Vector2(955,428)
+[node name="East" type="Node2D" parent="Entries" unique_id=2087704152]
+
+[node name="A" type="Marker2D" parent="Entries/East" unique_id=1331411987]
+position = Vector2(979, 428)
+
+[node name="B" type="Marker2D" parent="Entries/East" unique_id=455401308]
+position = Vector2(955, 428)
+
+[node name="Respawn" type="Node2D" parent="." unique_id=1396232688]
+
+[node name="A" type="Marker2D" parent="Respawn" unique_id=742025595]
+position = Vector2(124, 428)
+
+[node name="B" type="Marker2D" parent="Respawn" unique_id=1329527450]
+position = Vector2(188, 428)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=822795966]
+
+[node name="Status" type="Label" parent="HUD" unique_id=1439864194]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -48.0
+offset_bottom = -18.0
+
+[node name="Reader" parent="HUD" unique_id=1680163214 instance=ExtResource("paper_reader")]
+
+[node name="Curtain" type="ColorRect" parent="HUD" unique_id=733889011]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.05, 0.07, 0)

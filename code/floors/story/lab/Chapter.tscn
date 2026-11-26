@@ -1,32 +1,32 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://floors/story/chapter.gd" id="level"]
-[ext_resource type="Resource" path="res://floors/story/lab/Map.tres" id="map"]
-[ext_resource type="PackedScene" path="res://floors/story/Memory.tscn" id="film"]
-[ext_resource type="Script" path="res://floors/story/floor_music.gd" id="music"]
-[ext_resource type="AudioStream" path="res://assets/audio/bgm/lab/Glass_Horizon.mp3" id="track0"]
-[ext_resource type="AudioStream" path="res://assets/audio/bgm/lab/Observation_Level_Seven.mp3" id="track1"]
-[ext_resource type="AudioStream" path="res://assets/audio/bgm/lab/Room_Under_Glass.mp3" id="track2"]
-[ext_resource type="PackedScene" path="res://floors/story/lab/Lab_Gallery.tscn" id="Lab_Gallery"]
-[ext_resource type="PackedScene" path="res://floors/story/lab/Lab_SampleRoom.tscn" id="Lab_SampleRoom"]
-[ext_resource type="PackedScene" path="res://floors/story/lab/Lab_OpticCalib.tscn" id="Lab_OpticCalib"]
+[gd_scene format=3 uid="uid://04t5jmkuxbgr"]
 
-[node name="LabChapter" type="Node2D"]
+[ext_resource type="PackedScene" path="res://floors/story/Memory.tscn" id="film"]
+[ext_resource type="PackedScene" path="res://floors/story/lab/Lab_Gallery.tscn" id="Lab_Gallery"]
+[ext_resource type="PackedScene" uid="uid://brd6qjs42pm4f" path="res://floors/story/lab/Lab_OpticCalib.tscn" id="Lab_OpticCalib"]
+[ext_resource type="PackedScene" uid="uid://ckh3q3fyiy1rd" path="res://floors/story/lab/Lab_SampleRoom.tscn" id="Lab_SampleRoom"]
+[ext_resource type="Script" uid="uid://btjfdsfkbrdqw" path="res://floors/story/chapter.gd" id="level"]
+[ext_resource type="Resource" path="res://floors/story/lab/Map.tres" id="map"]
+[ext_resource type="Script" uid="uid://dn3k0u16ixawm" path="res://floors/story/floor_music.gd" id="music"]
+[ext_resource type="AudioStream" uid="uid://bjxllwp1gvx7m" path="res://assets/audio/bgm/lab/Glass_Horizon.mp3" id="track0"]
+[ext_resource type="AudioStream" uid="uid://dmorc4jcds0wq" path="res://assets/audio/bgm/lab/Observation_Level_Seven.mp3" id="track1"]
+[ext_resource type="AudioStream" uid="uid://bpccrk5voihpj" path="res://assets/audio/bgm/lab/Room_Under_Glass.mp3" id="track2"]
+
+[node name="LabChapter" type="Node2D" unique_id=1268383682]
 script = ExtResource("level")
-map = ExtResource("map")
 chapter = 1
+map = ExtResource("map")
 room_pause_seconds = 0.2
 
-[node name="Lab_Gallery" parent="." instance=ExtResource("Lab_Gallery")]
-position = Vector2(0,0)
+[node name="Lab_Gallery" parent="." unique_id=1491259354 instance=ExtResource("Lab_Gallery")]
 
-[node name="Lab_SampleRoom" parent="." instance=ExtResource("Lab_SampleRoom")]
-position = Vector2(1024,0)
+[node name="Lab_SampleRoom" parent="." unique_id=1497109599 instance=ExtResource("Lab_SampleRoom")]
+position = Vector2(1024, 0)
 
-[node name="Lab_OpticCalib" parent="." instance=ExtResource("Lab_OpticCalib")]
-position = Vector2(2048,0)
+[node name="Lab_OpticCalib" parent="." unique_id=294052598 instance=ExtResource("Lab_OpticCalib")]
+position = Vector2(2048, 0)
 
-[node name="Memory" parent="." instance=ExtResource("film")]
+[node name="Memory" parent="." unique_id=608351069 instance=ExtResource("film")]
 
-[node name="Music" type="AudioStreamPlayer" parent="."]
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=1823621211]
 script = ExtResource("music")
 tracks = Array[AudioStream]([ExtResource("track0"), ExtResource("track1"), ExtResource("track2")])

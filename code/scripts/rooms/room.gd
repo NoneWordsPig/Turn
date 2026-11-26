@@ -351,7 +351,7 @@ func update_devices() -> void:
 			if disabled:
 				continue
 			for actor in obj.get_overlapping_bodies():
-				if actor.is_in_group("room_actors") and accepts(obj, world_of(actor)):
+				if actor.is_in_group("room_actors") and accepts(obj, world_of(actor)) and obj.touches_actor(actor):
 					respawn(actor)
 
 func _physics_process(delta: float) -> void:
