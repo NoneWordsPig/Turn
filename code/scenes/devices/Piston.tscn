@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/linear_mover.gd" id="device"]
+
+[sub_resource type="RectangleShape2D" id="box"]
+resource_local_to_scene = true
+size = Vector2(32, 32)
+
+[node name="Piston" type="StaticBody2D" groups=["movers"]]
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("device")
+
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(16, 16)
+shape = SubResource("box")

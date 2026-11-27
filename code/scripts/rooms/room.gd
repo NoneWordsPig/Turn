@@ -200,6 +200,13 @@ func freeze(value: bool) -> void:
 func flag_on(key: StringName) -> bool:
 	return bool(local.get(key, flags.get(key, false)))
 
+## 输入连接以 ! 表示反向，输出标记始终按原名存储。
+func input_on(key: StringName) -> bool:
+	var text := String(key)
+	if text.begins_with("!"):
+		return text.length() > 1 and not flag_on(StringName(text.substr(1)))
+	return key != &"" and flag_on(key)
+
 func write_flag(key: StringName, value: bool, level_wide: bool) -> void:
 	if key == &"":
 		return
@@ -245,7 +252,7 @@ func travel(exit_id: StringName) -> void:
 	if not edge:
 		tell("出口未连接")
 		return
-	if edge.required_flag and not flag_on(edge.required_flag):
+	if edge.required_flag and not input_on(edge.required_flag):
 		tell("通路未开启 · " + str(edge.required_flag))
 		return
 	if host and not edge.next_level:
@@ -286,6 +293,8 @@ func reset_local() -> void:
 	for obj in devices:
 		if obj.has_method("restore"):
 			obj.restore()
+		if obj.is_in_group("detectors"):
+			obj.occupied = false
 		if obj.is_in_group("plates"):
 			obj.pressed = false
 		if obj.is_in_group("hazards"):
@@ -307,6 +316,8 @@ func restore_actor(actor) -> void:
 			if obj.has_method("restore"):
 				obj.restore()
 			elif obj.get("flag") != null:
+				if obj.is_in_group("detectors"):
+					obj.occupied = false
 				local.erase(obj.flag)
 				flags.erase(obj.flag)
 	if host and host.active == self and actor == player:
@@ -330,7 +341,7 @@ func update_devices() -> void:
 			obj.evaluate(self)
 	for obj in devices:
 		if obj.is_in_group("receivers"):
-			var powered := flag_on(obj.channel)
+			var powered := input_on(obj.channel)
 			if powered == obj.solid_when_powered and obj.get_node("CollisionShape2D").disabled:
 				var shape = obj.get_node("CollisionShape2D")
 				var query := PhysicsShapeQueryParameters2D.new()
@@ -345,7 +356,7 @@ func update_devices() -> void:
 					continue
 			obj.refresh(powered)
 		elif obj.is_in_group("hazards"):
-			var disabled := flag_on(obj.disabled_by)
+			var disabled := input_on(obj.disabled_by)
 			obj.set_safe(disabled)
 			obj.get_node("Teeth").modulate.a = 0.18 if disabled else 1.0
 			if disabled:

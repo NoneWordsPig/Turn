@@ -5,10 +5,23 @@ const ITEMS := {
 	"拉杆": "devices/Lever", "压板": "devices/Plate", "可推箱": "devices/Crate",
 	"机关门": "Door", "伸缩桥": "Bridge", "逻辑组合": "devices/Logic",
 	"按钮": "devices/Button", "印记": "devices/Token", "地刺": "devices/Spikes", "单向平台": "OneWayPlatform",
+	"活塞": "devices/Piston", "电梯": "devices/Elevator", "侦测器": "devices/Detector",
 	"失效平台": "devices/FadingPlatform", "易碎地板": "devices/FragileFloor", "易碎墙壁": "devices/FragileWall",
-	"固定平台": "Platform", "升降／弹簧": "devices/Lift", "光学件": "devices/Optic",
+	"固定平台": "Platform", "升降／弹簧": "devices/Lift",
+	"激光发射器": "devices/LaserEmitter", "反光镜": "devices/LaserMirror",
+	"分光棱镜": "devices/BeamSplitter", "激光接收器": "devices/LaserReceiver",
 	"换层门": "devices/FloorDoor", "记录": "devices/Record", "终点": "devices/Goal",
 }
+const BRUSH_ICONS := preload("res://assets/art/mechanisms/grid/brush_icons.png")
+# 图集从左到右、从上到下每五个一行。菜单顺序可独立调整。
+const ICON_ORDER := [
+	"拉杆", "压板", "可推箱", "机关门", "伸缩桥",
+	"逻辑组合", "按钮", "印记", "地刺", "单向平台",
+	"活塞", "电梯", "侦测器", "失效平台", "易碎地板",
+	"易碎墙壁", "固定平台", "升降／弹簧", "激光发射器", "反光镜",
+	"分光棱镜", "激光接收器", "换层门", "记录", "终点",
+]
+var invert := CheckButton.new()
 var details := preload("res://addons/turn_rooms/tile_details.gd").new()
 var panel := VBoxContainer.new()
 var side := OptionButton.new()
@@ -20,7 +33,7 @@ var feedback := Label.new()
 var overview := ItemList.new()
 var badges := CheckButton.new()
 var numbers := {}
-const RECT_BRUSH := ["Door", "Bridge", "devices/FadingPlatform", "devices/FragileFloor", "devices/FragileWall"]
+const RECT_BRUSH := ["Door", "Bridge", "devices/FadingPlatform", "devices/FragileFloor", "devices/FragileWall", "devices/Detector"]
 const CELL := 32
 var hover_cell := Vector2i.ZERO
 var stroke_start := Vector2i.ZERO
@@ -34,7 +47,11 @@ func _enter_tree() -> void:
 	side.add_item("里世界", 2)
 	tools.add_child(side)
 	for label in ITEMS:
-		item.add_item(label)
+		var cell := ICON_ORDER.find(label)
+		var icon := AtlasTexture.new()
+		icon.atlas = BRUSH_ICONS
+		icon.region = Rect2((cell % 5) * 32, floori(cell / 5.0) * 32, 32, 32)
+		item.add_icon_item(icon, label)
 	tools.add_child(item)
 	place.text = "机关画笔"
 	place.toggle_mode = true
@@ -51,16 +68,35 @@ func _enter_tree() -> void:
 	arrow.text = "→"
 	links.add_child(arrow)
 	links.add_child(target)
+	invert.text = "反向"
+	invert.tooltip_text = "接收端读取这个信号的相反值"
+	links.add_child(invert)
 	for caption in ["连接", "断开"]:
 		var button := Button.new()
 		button.text = caption
 		button.pressed.connect(change_link.bind(caption == "连接"))
 		links.add_child(button)
+	for caption in ["挂载地刺", "卸下地刺"]:
+		var button := Button.new()
+		button.text = caption
+		button.tooltip_text = "场景树中 Ctrl 多选同侧地刺和活塞／电梯；卸下时只选地刺"
+		button.pressed.connect(change_mount.bind(caption == "挂载地刺"))
+		tools.add_child(button)
 	badges.text = "画布编号"
 	badges.button_pressed = true
 	badges.toggled.connect(func(_on: bool): update_overlays())
 	tools.add_child(badges)
-	overview.custom_minimum_size.y = 128
+	var row_label := Label.new()
+	row_label.text = "列表行数"
+	links.add_child(row_label)
+	var rows := SpinBox.new()
+	rows.min_value = 3
+	rows.max_value = 24
+	rows.value = EditorInterface.get_editor_settings().get_project_metadata("turn_rooms", "overview_rows", 8)
+	rows.value_changed.connect(resize_overview)
+	links.add_child(rows)
+	resize_overview(rows.value)
+	overview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	overview.item_selected.connect(inspect_row)
 	panel.add_child(overview)
 	panel.add_child(feedback)
@@ -78,6 +114,11 @@ func _exit_tree() -> void:
 	get_tree().node_added.disconnect(extend_tooltip)
 	remove_control_from_bottom_panel(panel)
 	panel.free()
+
+func resize_overview(rows: float) -> void:
+	var row_height := overview.get_theme_font("font").get_height(overview.get_theme_font_size("font_size"))
+	overview.custom_minimum_size.y = rows * (row_height + overview.get_theme_constant("v_separation")) + 8
+	EditorInterface.get_editor_settings().set_project_metadata("turn_rooms", "overview_rows", int(rows))
 
 func room_root() -> Node:
 	var room := EditorInterface.get_edited_scene_root()
@@ -183,7 +224,9 @@ func place_device(world: Node2D, cells: Rect2i) -> void:
 		device.set("corner_origin", true)
 		device.set("size_in_tiles", Vector2(cells.size))
 		device.position = corner
-	elif device.is_in_group("breakables"):
+	elif device.is_in_group("movers"):
+		device.position = corner
+	elif device.is_in_group("breakables") or device.is_in_group("detectors"):
 		device.set("size_in_tiles", cells.size)
 		device.position = corner
 	elif device.is_in_group("stations") or device.is_in_group("floor_doors"):
@@ -230,18 +273,18 @@ func place_device(world: Node2D, cells: Rect2i) -> void:
 func output_property(device: Node) -> String:
 	if device.get("output") != null and device.get("inputs") != null:
 		return "output"
-	if device.is_in_group("plates") or (device.is_in_group("stations") and device.get("kind") in [1, 2, 3, 5]) or (device.is_in_group("optics") and device.get("kind") == 3):
+	if device.is_in_group("detectors") or device.is_in_group("plates") or (device.is_in_group("stations") and device.get("kind") in [1, 2, 3, 5]) or (device.is_in_group("optics") and device.get("kind") == 3):
 		return "flag"
 	return ""
 
 func input_property(device: Node) -> String:
-	if device.is_in_group("receivers"):
+	if device.is_in_group("receivers") or device.is_in_group("movers"):
 		return "channel"
 	if device.get("inputs") != null:
 		return "inputs"
 	if device.is_in_group("hazards"):
 		return "disabled_by"
-	if device.is_in_group("optics") and device.get("kind") not in [1, 2]:
+	if device.is_in_group("optics") and device.get("kind") not in [1, 2, 3]:
 		return ""
 	if device.get("required_flag") != null:
 		return "required_flag"
@@ -296,6 +339,10 @@ func _forward_canvas_force_draw_over_viewport(overlay: Control) -> void:
 		var device := room.get_node_or_null(path) as Node2D
 		if device and device.is_visible_in_tree():
 			var point := canvas_transform_for(device).origin + Vector2(3, -6)
+			if device.is_in_group("hazards") and not NodePath(device.get("mount_path")).is_empty():
+				var head := device.get_node_or_null(device.get("mount_path")) as Node2D
+				if head:
+					overlay.draw_dashed_line(point, canvas_transform_for(head).origin, Color("#e9bc7c"), 1.5, 5)
 			var label := "#%d" % numbers[path]
 			overlay.draw_string_outline(ThemeDB.fallback_font, point, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
 			overlay.draw_string(ThemeDB.fallback_font, point, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
@@ -332,7 +379,8 @@ func refresh_links() -> void:
 		elif field and device.get(field):
 			keys.append(str(device.get(field)))
 		inputs_by_path[path] = keys
-		for key in keys:
+		for expression in keys:
+			var key := expression.trim_prefix("!")
 			if not listeners.has(key):
 				listeners[key] = []
 			listeners[key].append(device)
@@ -345,7 +393,8 @@ func refresh_links() -> void:
 		if input_property(device):
 			var inputs: PackedStringArray = inputs_by_path[path]
 			var incoming := PackedStringArray()
-			for key in inputs:
+			for expression in inputs:
+				var key := expression.trim_prefix("!")
 				var origins := PackedStringArray()
 				for sender: Node in senders.get(key, []):
 					if reaches(sender, device):
@@ -355,8 +404,11 @@ func refresh_links() -> void:
 					for recipe in map.recipes:
 						if recipe and str(recipe.output) == key:
 							origins.append("收集规则")
-				incoming.append("%s (%s)" % [key, "、".join(origins) if not origins.is_empty() else "当前视图无信号源"])
+				incoming.append("%s%s (%s)" % ["反向 " if expression.begins_with("!") else "", key, "、".join(origins) if not origins.is_empty() else "当前视图无信号源"])
 			info += "    输入 " + (", ".join(incoming) if not incoming.is_empty() else "未连接")
+		if device.is_in_group("hazards") and not NodePath(device.get("mount_path")).is_empty():
+			var mount := device.get_node_or_null(device.get("mount_path"))
+			info += "    挂载 " + ("#%s %s" % [numbers.get(scene.get_path_to(mount), "?"), mount.name] if mount else "目标缺失")
 		if device.is_in_group("collectors"):
 			info += "    收集进度 " + str(device.get("output"))
 		if field:
@@ -365,7 +417,7 @@ func refresh_links() -> void:
 			for sink: Node in listeners.get(key, []):
 				if reaches(device, sink):
 					var sink_path := scene.get_path_to(sink)
-					sinks.append("#%d %s" % [numbers[sink_path], sink_path])
+					sinks.append("%s#%d %s" % ["反向 " if inputs_by_path[sink_path].has("!" + key) else "", numbers[sink_path], sink_path])
 			if map is TurnLevelMap and device.get("level_wide") == true and key:
 				for recipe in map.recipes:
 					if recipe and recipe.items.has(key):
@@ -427,19 +479,21 @@ func change_link(connecting: bool) -> void:
 	if not field:
 		refresh_links()
 		return
-	var value: Variant = key if connecting else &""
+	var expression := StringName(("!" if invert.button_pressed else "") + String(key))
+	var value: Variant = expression if connecting else &""
 	if receiver.get("inputs") != null:
 		field = "inputs"
 		var inputs: PackedStringArray = receiver.get(field).duplicate()
-		if connecting and not inputs.has(key):
-			inputs.append(key)
-		elif not connecting and inputs.has(key):
-			inputs.remove_at(inputs.find(key))
+		for old in [String(key), "!" + String(key)]:
+			if inputs.has(old):
+				inputs.remove_at(inputs.find(old))
+		if connecting:
+			inputs.append(expression)
 		value = inputs
-	elif not connecting and receiver.get(field) != key:
+	elif not connecting and String(receiver.get(field)).trim_prefix("!") != String(key):
 		feedback.text = "此接收端当前连接了其他通道或尚未连接。"
 		return
-	if value == receiver.get(field) and old_key == key:
+	if value == receiver.get(field) and (not connecting or old_key == key):
 		feedback.text = "通道已是所选状态。"
 		return
 	var history := get_undo_redo()
@@ -452,6 +506,32 @@ func change_link(connecting: bool) -> void:
 	history.commit_action()
 	feedback.text = "%s → %s · %s" % [sender.name, receiver.name, "已连接" if connecting else "已断开"]
 	refresh_links()
+
+func change_mount(attach: bool) -> void:
+	var room := room_root()
+	if not room:
+		return
+	var spike: Node2D
+	var head: Node2D
+	for node in EditorInterface.get_selection().get_selected_nodes():
+		if node.is_in_group("hazards") and not spike:
+			spike = node
+		elif node.is_in_group("movers") and not head:
+			head = node
+		else:
+			feedback.text = "一次选择一枚地刺和一个移动头。"
+			return
+	if not spike or not room.is_ancestor_of(spike) or (attach and (not head or head.get_parent() != spike.get_parent())):
+		feedback.text = "请在场景树 Ctrl 多选同侧的地刺与活塞／电梯。卸下时只需选地刺。"
+		return
+	var path := spike.get_path_to(head) if attach else NodePath()
+	var history := get_undo_redo()
+	history.create_action("调整地刺挂载", UndoRedo.MERGE_DISABLE, room)
+	history.add_do_property(spike, "mount_path", path)
+	history.add_undo_property(spike, "mount_path", spike.get("mount_path"))
+	history.commit_action()
+	refresh_links()
+	feedback.text = "%s 已挂到 %s" % [spike.name, head.name] if attach else "地刺已卸下"
 
 func extend_tooltip(node: Node) -> void:
 	if not node is Label or node.theme_type_variation != &"TooltipLabel":

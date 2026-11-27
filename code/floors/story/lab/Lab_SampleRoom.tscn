@@ -1,6 +1,5 @@
 [gd_scene format=4 uid="uid://ckh3q3fyiy1rd"]
 
-[ext_resource type="PackedScene" path="res://scenes/devices/FragileFloor.tscn" id="13_qdm2w"]
 [ext_resource type="Texture2D" uid="uid://72xbjobyxrf3" path="res://assets/art/story/sample_room.png" id="bg"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="box"]
 [ext_resource type="PackedScene" path="res://floors/story/BulkheadDoor.tscn" id="door"]
@@ -82,11 +81,6 @@ body = "里侧推封装滑台，表侧站上滑台过沟。右岸的保险开关
 [node name="probe0" type="Sprite2D" parent="Surface" unique_id=1610669966]
 position = Vector2(852, 280)
 texture = ExtResource("probe")
-
-[node name="FragileFloor" parent="Surface" unique_id=792444787 instance=ExtResource("13_qdm2w")]
-position = Vector2(320, 448)
-size_in_tiles = Vector2i(12, 1)
-metadata/device_id = 7
 
 [node name="Inner" type="Node2D" parent="." unique_id=1092635265]
 visible = false

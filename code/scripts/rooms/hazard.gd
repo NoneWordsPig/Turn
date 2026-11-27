@@ -8,10 +8,17 @@ var skin: MechanismArt
 var elapsed := 0.0
 var origin: Vector2
 ## 标记为真时熄灭，例如表世界的水位达标后解除里侧危险。
+## 绑定同一世界中的活塞或电梯，保留编辑时地刺与头部的位置差。
+@export_node_path("StaticBody2D") var mount_path: NodePath
+var mount: StaticBody2D
 @export var disabled_by: StringName
 
 func _ready() -> void:
 	origin = position
+	if not mount_path.is_empty():
+		var target := get_node_or_null(mount_path)
+		if target and target.get_parent() == get_parent() and target.is_in_group("movers"):
+			mount = target
 	if has_node("Teeth"):
 		skin = MechanismArt.attach(self, "spikes", Vector2(0, -2))
 		skin.scale.x = 1.6
@@ -31,4 +38,7 @@ func set_safe(disabled: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	elapsed += delta
-	position = origin + travel * (0.5 - 0.5 * cos(TAU * elapsed / period))
+	var offset := Vector2.ZERO
+	if is_instance_valid(mount):
+		offset = mount.position - Vector2(mount.get("home"))
+	position = origin + offset + travel * (0.5 - 0.5 * cos(TAU * elapsed / period))

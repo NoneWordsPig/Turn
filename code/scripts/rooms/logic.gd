@@ -7,6 +7,6 @@ extends Node2D
 func evaluate(room) -> void:
 	var active := 0
 	for key in inputs:
-		if room.flag_on(key):
+		if room.input_on(key):
 			active += 1
 	room.local[output] = active > 0 and (condition == 1 or active == inputs.size())

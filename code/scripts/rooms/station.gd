@@ -40,7 +40,7 @@ func evaluate(room) -> void:
 		$Label.text = "%s · %s" % [caption, "开" if room.flag_on(flag) else "关"]
 
 func use(room) -> void:
-	if required_flag and not room.flag_on(required_flag):
+	if required_flag and not room.input_on(required_flag):
 		room.tell(locked_message)
 		return
 	match kind:
@@ -62,7 +62,7 @@ func use(room) -> void:
 				room.player.operate_handle(global_position.x, 0, engage.bind(room, room.player, true))
 
 func engage(room, actor: Node2D, value: bool) -> void:
-	if actor.global_position.distance_to(global_position) > reach or (required_flag and not room.flag_on(required_flag)):
+	if actor.global_position.distance_to(global_position) > reach or (required_flag and not room.input_on(required_flag)):
 		return
 	room.write_flag(flag, value, level_wide)
 	if kind == 5 and room.flag_on(flag):

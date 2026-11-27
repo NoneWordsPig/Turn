@@ -53,6 +53,14 @@ art/
 
 ### 当前素材
 
+网格机关的单格贴图、32 × 12 的失效踏板和 25 格机关画笔图集集中在 [grid 贴图库](../code/assets/art/mechanisms/grid/)。游戏使用各机关贴图。画笔图集为 `brush_icons.png`，每行五格，每格 32 × 32；修改机关外观时同步更新对应图标。失效平台使用 `fading_platform.png` 平铺到碰撞范围，按下后的暖色表示倒数。底板沿用实验区已有的地板、墙板、轨道和光学件配色。浅蓝高光表示钢板上缘，黄铜色标出活动方向，青绿色镜片表示检测窗口。
+
+| 易碎地板 | 易碎墙 | 活塞头 | 电梯台面 | 侦测器 |
+| --- | --- | --- | --- | --- |
+| ![地板](../code/assets/art/mechanisms/grid/floor.png) | ![墙](../code/assets/art/mechanisms/grid/wall.png) | ![活塞](../code/assets/art/mechanisms/grid/piston.png) | ![电梯](../code/assets/art/mechanisms/grid/elevator.png) | ![侦测器](../code/assets/art/mechanisms/grid/detector.png) |
+
+地板与墙图应能逐格平铺。活塞原图朝右，游戏按方向旋转。电梯图适配 64 × 16 平台。侦测器居中显示，改变感应范围时图标保持原尺寸。
+
 | 范围 | 已有源素材 | 待补或待接入 |
 | --- | --- | --- |
 | 跨层过场 | 三段横幅像素分镜，每格为 144 × 96，配套部件为 32 × 32 透明 PNG。 | 按图绑定道具关键帧、声音和换房事件。[跨层过场索引](cutscenes/README.md) |
