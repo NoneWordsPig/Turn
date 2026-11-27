@@ -44,7 +44,7 @@ func inspect_room(path: String) -> Dictionary:
 			ids[obj.name] = true
 			if obj.is_in_group("stations") and obj.kind == 0:
 				info.exits.append(str(obj.name))
-			if (obj.is_in_group("stations") and (obj.kind in [1,2,5] or (obj.kind == 3 and obj.flag))) or obj.is_in_group("plates") or (obj.is_in_group("optics") and obj.kind == 3):
+			if (obj.is_in_group("stations") and (obj.kind in [1,2,5] or (obj.kind == 3 and obj.flag))) or obj.is_in_group("plates") or obj.is_in_group("detectors") or (obj.is_in_group("optics") and obj.kind == 3):
 				if not obj.flag:
 					problems.append("%s/%s 缺少输出标记" % [path,obj.name])
 				if obj.get("level_wide") == true:
@@ -54,8 +54,14 @@ func inspect_room(path: String) -> Dictionary:
 			if obj.get("inputs") != null:
 				info.writes.append(str(obj.output))
 				info.reads.append_array(Array(obj.inputs))
-			if obj.is_in_group("receivers"):
+			if obj.is_in_group("receivers") or obj.is_in_group("movers"):
 				info.reads.append(str(obj.channel))
+			if obj.get("required_flag"):
+				info.reads.append(str(obj.required_flag))
+			if obj.is_in_group("hazards") and not obj.mount_path.is_empty():
+				var head = obj.get_node_or_null(obj.mount_path)
+				if not head or not head.is_in_group("movers") or head.get_parent() != obj.get_parent():
+					problems.append("%s/%s 地刺挂载目标无效" % [path, obj.name])
 			if obj.get("disabled_by"):
 				info.reads.append(str(obj.disabled_by))
 	room.free()
@@ -149,5 +155,6 @@ func validate(map) -> void:
 			if not edges.has("%s/%s" % [path,id]):
 				problems.append("出口未连接：%s/%s" % [path,id])
 		for key in rooms[path].reads:
-			if not levels.has(key) and not rooms[path].writes.has(key):
+			var source := str(key).trim_prefix("!")
+			if not levels.has(source) and not rooms[path].writes.has(source):
 				problems.append("%s 标记没有可用输入：%s" % [path,key])

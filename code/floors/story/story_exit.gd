@@ -7,7 +7,7 @@ extends Node2D
 @export var rendezvous := false
 
 func use(room) -> void:
-	if required_flag and not room.flag_on(required_flag):
+	if required_flag and not room.input_on(required_flag):
 		room.tell(locked_message)
 		return
 	if rendezvous and room.b.global_position.distance_to(global_position) > 64:

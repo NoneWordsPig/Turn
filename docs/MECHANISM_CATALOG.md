@@ -4,6 +4,9 @@
 
 | 机关 / 实现状态 | 操作与可观察结果 | Inspector 配置 | 所属世界、跨世界与跨房 |
 | --- | --- | --- | --- |
+| 活塞 / Piston | 通电沿指定方向推出整数格，断电缩回。可推人、推箱，遇到阻挡整组停住 | Direction、Travel Tiles、Speed、Channel | 移动头是实体，杆身表示行程。支持同侧挂载地刺 |
+| 电梯 / Elevator | 与活塞共用直线运动、载人和遇阻处理，默认向上 | Direction、Travel Tiles、Speed、Channel | 两格宽的平台，可正接或反接 |
+| 侦测器 / Detector | 角色进入无阻挡区域发信号，可包含箱子、隐藏图像、保持输出或只发一帧 | Size In Tiles、Accept Crates、Show Texture、Mode、Required Flag、Flag、Level Wide | 画笔可拖出矩形，默认只感应所属侧，可接其他触发器作为前置 |
 | FloorDoor / 换层门 | 当前可控角色走进门框，直接进入下一层首房 | 楼层地图的 Next Floor 指向目标总图，门的原点贴地 | 拖到 Surface 或 Inner 的直接子节点，默认对所属侧生效。层内普通房间靠共边往返 |
 | Portal / 显式特殊通道 | 靠近按 X，通过连接表检查后切房 | Caption、Reach；目标、入口、条件、淡入淡出在 Routes | 直接放入 Surface 或 Inner，默认仅该侧使用；特殊连接可读全关标记。普通房间通过共边自动往返 |
 | Record / 样板 | 靠近交互，打开标题与正文，再按一次关闭 | Caption、Body、Pause Reading、Reach | 默认同侧，Rules 可改；文本内容随场景保存 |
@@ -15,7 +18,7 @@
 | 钥匙＋锁 / 样板 | Token 将 Flag 置真；Door 或有条件出口读取它 | 不同钥匙用不同 Flag。多钥匙锁用 Logic 或 Recipe 汇总 | Token 可选 Level Wide；样板通行印记跨两个 Room 生效，不消耗 |
 | 顺序、无序、计数收集 / 组件 | 拾取各有唯一 ID 的 Token。TurnRecipe 与全关标记计算输出，重复操作不重复计数 | Map/Recipes 中配置 Items、Output、Mode、Needed、Wrong Order；Collector 放在房中用 Output 显示进度 | 任一侧可收集，Token 均开 Level Wide。按序模式支持忽略错误或清空本组已有进度；计数模式在清单中任取 N 个 |
 | 指定位置摆放 / 组合 | 多个 Plate 作插槽，各自只接受一种 Item Type。Logic 取各槽输出的 AND | Accept Player 关、持续模式、各槽不同 Flag；Logic 的 Inputs 与 Output | 同房可跨两侧；搬离即撤销。唯一性由作者设计箱子类型和槽位保证 |
-| 光源、镜子、棱镜、接收器 / 组件 | 四类均从 Optic 实例选择。光源沿水平或竖直方向照射；交互旋转镜面，棱镜保留直射并产生反射；接收器更新标记 | Kind、Direction、Slash、Beam Range、Reach、Flag、Level Wide | 光束仅在当前 Room 求交，实体遮挡。镜面与接收器按 Usable In 匹配光源所在世界；可将接收器状态留给其他 Room。每光源最多 32 段 |
+| 激光发射器、反光镜、分光棱镜、激光接收器 / 组件 | 可从画笔分别放置，旧 Optic 实例可用 Kind 切换。光源沿水平或竖直方向照射；交互旋转镜面，棱镜保留直射并产生反射；接收器更新标记 | Kind、Direction、Slash、Beam Range、Reach、Flag、Level Wide | 光束仅在当前 Room 求交，实体遮挡。镜面与接收器按 Usable In 匹配光源所在世界；可将接收器状态留给其他 Room。每光源最多 32 段 |
 | 跨世界环境映射 / 组合 | 表侧水位开关或数量收集输出 `filled`，里侧 Spikes 的 Disabled By 读它，危险区域熄灭 | 触发量来自 Recipe；表现先用区域透明度 | 可跨世界、跨房。组件测试用光线输入验证同一熄灭接口；没有流体模拟 |
 | 弹簧、梯子、绳索、楼梯 / 组件或组合 | Lift 弹簧接触后提供向上速度；梯子和绳索在区域内按住跳跃向上；楼梯用可跳的图块台阶 | Style、Lift Speed、区域碰撞尺寸与摆位 | 按 Usable In 确定角色，仅当前房间。梯绳共用攀升行为，尚无摆绳物理 |
 | AND / OR / 组件 | 读取多个 Flag，写一个本地 Output | Logic 的 Inputs、Output、Condition | 可读来自任一世界的本地／全关状态。建议一层逻辑，避免自引用或循环 |
@@ -40,7 +43,7 @@
 | 项目 / 状态 | 未来接入点与验收 |
 | --- | --- |
 | 定时机关 / 计划 | 触发 Flag 后倒计时，写一个输出；先定义离房后计时是否继续。 |
-| 移动平台 / 部分 | 共享箱子已能载人。自动沿路径移动的平台仍需定义路径、回程、夹住角色时如何处理。 |
+| 多段移动路径 / 计划 | 当前电梯支持四方向单段直线往返。 |
 | 可破坏墙 / 部分 | 现有 Door 配合一次按钮可模拟永久移除；命中检测、受击次数与碎裂表现待实现。 |
 | 世界显现与首次出窍 / 部分 | 样板从开局就载入 A、B，Tab 交接控制和镜头。正篇首次出窍的门控、落点、重接合以及运行时依标记显现整组物件需要单独接入。 |
 | 检查点 / 部分 | 已有每房双重生标记；多检查点的激活顺序、死亡选点和回退策略待做。 |

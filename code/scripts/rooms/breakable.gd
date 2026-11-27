@@ -1,6 +1,10 @@
 @tool
 extends StaticBody2D
 
+const FLOOR_TILE := preload("res://assets/art/mechanisms/grid/floor.png")
+const WALL_TILE := preload("res://assets/art/mechanisms/grid/wall.png")
+const FADING_TILE := preload("res://assets/art/mechanisms/grid/fading_platform.png")
+
 enum Kind { RECOVERING_PLATFORM, FRAGILE_FLOOR, FRAGILE_WALL }
 enum State { SOLID, COUNTDOWN, BROKEN }
 
@@ -22,6 +26,8 @@ var state := State.SOLID
 var remaining := 0.0
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	update_shape()
 	set_physics_process(false)
 
@@ -37,12 +43,8 @@ func _draw() -> void:
 	if state == State.BROKEN or not is_node_ready():
 		return
 	var rect := Rect2(Vector2.ZERO, $CollisionShape2D.shape.size)
-	var colors := [Color("#527e98"), Color("#a67550"), Color("#a45860")]
-	draw_rect(rect, Color.GOLD if state == State.COUNTDOWN else colors[kind])
-	draw_rect(rect.grow(-1), Color("#e6d5b0"), false, 2)
-	var middle := rect.get_center()
-	draw_polyline(PackedVector2Array([Vector2(middle.x, 1), middle - Vector2(4, 0),
-		middle + Vector2(3, 0), Vector2(middle.x, rect.end.y - 1)]), Color("#3a3639"), 2)
+	var tile: Texture2D = [FADING_TILE, FLOOR_TILE, WALL_TILE][kind]
+	draw_texture_rect(tile, rect, true, Color("#ffcc78") if state == State.COUNTDOWN else Color.WHITE)
 
 func actor_contact(normal: Vector2, dash_direction: float) -> void:
 	if state != State.SOLID:

@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://brd6qjs42pm4f"]
 
+[ext_resource type="PackedScene" path="res://scenes/devices/FragileWall.tscn" id="16_1nf6n"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="and"]
 [ext_resource type="Texture2D" uid="uid://o3ymcllpojh" path="res://assets/art/story/optic_room.png" id="bg"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="box"]
@@ -26,6 +27,7 @@ title = "光学校准室"
 [node name="Backdrop" type="Sprite2D" parent="." unique_id=1922887788]
 z_index = -32
 texture_filter = 1
+position = Vector2(1, 4)
 scale = Vector2(2, 2)
 texture = ExtResource("bg")
 centered = false
@@ -93,6 +95,13 @@ texture = ExtResource("portal")
 
 [node name="BeamShield" parent="Surface" unique_id=1873461818 instance=ExtResource("box")]
 position = Vector2(285, 300)
+
+[node name="FragileWall" parent="Surface" unique_id=58522594 instance=ExtResource("16_1nf6n")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(768, 320)
+size_in_tiles = Vector2i(1, 4)
+metadata/device_id = 12
 
 [node name="Inner" type="Node2D" parent="." unique_id=1746139589]
 visible = false
@@ -172,6 +181,7 @@ offset_bottom = -18.0
 [node name="Reader" parent="HUD" unique_id=1680163214 instance=ExtResource("paper_reader")]
 
 [node name="Curtain" type="ColorRect" parent="HUD" unique_id=733889011]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
