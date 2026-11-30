@@ -25,7 +25,7 @@ func add_device(room, side: String, kind: String, id: String, pos: Vector2):
 	return obj
 
 func run() -> void:
-	var room = load("res://scenes/rooms/RoomTemplate.tscn").instantiate()
+	var room = load("res://tests/fixtures/FlatRoom.tscn").instantiate()
 	room.preview_map = room.preview_map.duplicate(true)
 	var recipe = RECIPE.new()
 	recipe.mode = 2
@@ -52,9 +52,35 @@ func run() -> void:
 	var logic = add_device(room,"Surface","Logic","Lock",Vector2.ZERO)
 	logic.inputs = PackedStringArray(["water","ordered"])
 	logic.output = &"open"
+	var gate = preload("res://components/Door.tscn").instantiate()
+	gate.corner_origin = true
+	gate.size_in_tiles = Vector2(2, 3)
+	gate.channel = &"brush_test"
+	gate.position = Vector2(768, 160)
+	room.get_node("Surface").add_child(gate)
+	var paired_bridge = preload("res://components/Bridge.tscn").instantiate()
+	paired_bridge.channel = gate.channel
+	paired_bridge.position = Vector2(800, 80)
+	room.get_node("Inner").add_child(paired_bridge)
+	var original_gate = preload("res://components/Door.tscn").instantiate()
+	original_gate.position = Vector2(880, 160)
+	room.get_node("Surface").add_child(original_gate)
 	root.add_child(room)
 	current_scene = room
 	await wait_ticks(8)
+	var gate_shape: CollisionShape2D = gate.get_node("CollisionShape2D")
+	check(gate_shape.shape.size == Vector2(64, 96) and gate_shape.position == Vector2(32, 48)
+		and gate.get_node("Plate").polygon[2] == Vector2(64, 96), "painted gate covers its rectangle in artwork and collision")
+	gate.size_in_tiles = Vector2(1, 2)
+	check(gate_shape.shape.size == Vector2(32, 64) and gate_shape.position == Vector2(16, 32)
+		and original_gate.get_node("CollisionShape2D").shape.size == Vector2(32, 128), "resizing keeps the corner fixed and other instances independent")
+	check(paired_bridge.get_node("CollisionShape2D").disabled, "unpowered paired bridge starts open")
+	room.write_flag(&"brush_test", true, false)
+	await wait_ticks(2)
+	check(gate.skin.animation == &"opening" and gate.skin.voice.stream != null, "gate opening drives matching animated frames and sound")
+	check(gate_shape.disabled and not paired_bridge.get_node("CollisionShape2D").disabled, "one channel opens painted door and extends opposite-world bridge")
+	check(room.solo_view.zoom == Vector2.ONE and room.solo_view.get_viewport_rect().size == room.bounds.size
+		and room.solo_view.get_screen_center_position().is_equal_approx(room.bounds.get_center()), "standard room fits the full camera at fixed scale")
 	check(room.flag_on(&"water") and spikes.get_node("Teeth").modulate.a < 0.2, "mirror lights sensor and disables opposite hazard")
 	mirror.use(room)
 	await wait_ticks(2)
@@ -79,7 +105,9 @@ func run() -> void:
 	check(not room.flag_on(&"ordered"), "unordered set needs all items")
 	room.a.position = crate.position - Vector2(0,36)
 	room.b.position = crate.position - Vector2(36,0)
+	check(crate.skin.sprite_frames.resource_path.ends_with("crate_lab.tres") and crate.modulate.a == 1, "shared sled shows its physical surface casing")
 	room.set_side(2)
+	check(crate.skin.sprite_frames.resource_path.ends_with("crate_inner.tres"), "inner view uses the paired inner casing")
 	await wait_ticks(6)
 	var start_x: float = room.a.position.x
 	Input.action_press("right")
@@ -91,6 +119,7 @@ func run() -> void:
 	await wait_ticks(7)
 	check(room.b.velocity.y < -200, "spring lifts actor")
 	room.respawn(room.b)
+	await wait_ticks(62)
 	check(crate.position == crate.origin and room.flag_on(&"beta"), "death selectively restores crate and keeps level flag")
 	var validator = load("res://tests/validate_level.gd").new()
 	var broken = room.preview_map.duplicate(true)
@@ -102,7 +131,8 @@ func run() -> void:
 		room.set_side(side)
 		var actor: CharacterBody2D = room.player
 		var start_x_at_edge: float = 30.0 if side == 1 else room.bounds.end.x - 30.0
-		var edge_x: float = 12.0 if side == 1 else room.bounds.end.x - 12.0
+		var half_width: float = actor.get_node("CollisionShape2D").shape.size.x * 0.5
+		var edge_x: float = half_width if side == 1 else room.bounds.end.x - half_width
 		var direction := "left" if side == 1 else "right"
 		actor.position = Vector2(start_x_at_edge, 270)
 		actor.reset_motion()

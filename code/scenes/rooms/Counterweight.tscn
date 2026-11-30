@@ -1,4 +1,6 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
 [ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
 [ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
@@ -8,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Plate.tscn" id="Plate"]
 [ext_resource type="PackedScene" path="res://components/Door.tscn" id="Door"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Token.tscn" id="Token"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Optic.tscn" id="optic"]
+
 [node name="Counterweight" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
@@ -17,12 +21,12 @@ title = "配重间"
 [node name="Terrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")
 modulate = Color(1, 0.82, 0.6, 1)
-tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAAAAAAAAAAKAAsAAAAAAAAAAAALAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAAAAsAAgAAAAAAAAABAAsAAgAAAAAAAAACAAsAAgADAAAAAAADAAsAAgAAAAAAAAAEAAsAAgAAAAAAAAAFAAsAAgAAAAAAAAAGAAsAAgADAAAAAAAHAAsAAgAAAAAAAAAIAAsAAgAAAAAAAAAJAAsAAgAAAAAAAAAKAAsAAgADAAAAAAALAAsAAgAAAAAAAAAMAAsAAgAAAAAAAAANAAsAAgAAAAAAAAAOAAsAAgADAAAAAAAPAAsAAgAAAAAAAAAQAAsAAgAAAAAAAAARAAsAAgAAAAAAAAASAAsAAgADAAAAAAAXAAsAAgAAAAAAAAA=")
 [node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(96, 332)
 
 [node name="Shutter" parent="Surface" instance=ExtResource("Door")]
-position = Vector2(352, 256)
+position = Vector2(352, 288)
 channel = "weight"
 scale = Vector2(1,1.5)
 [node name="Stamp" parent="Surface" instance=ExtResource("Token")]
@@ -31,7 +35,7 @@ flag = "seal"
 level_wide = true
 caption = "取得通行印记"
 [node name="ReturnShutter" parent="Surface" instance=ExtResource("Door")]
-position = Vector2(544, 256)
+position = Vector2(544, 288)
 scale = Vector2(1, 1.5)
 channel = &"weight"
 
@@ -40,7 +44,7 @@ visible = false
 [node name="Terrain" type="TileMapLayer" parent="Inner"]
 tile_set = ExtResource("Inner")
 modulate = Color(0.6, 0.78, 1, 1)
-tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAAAAAAAAAAKAAsAAAAAAAAAAAALAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAADAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAADAAAAAAAHAAsAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAAAAAAAAAAKAAsAAAADAAAAAAALAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAADAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAADAAAAAAAXAAsAAAAAAAAAAAA=")
 [node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(144, 332)
 collision_mask = 2
@@ -52,6 +56,23 @@ position = Vector2(192, 334)
 position = Vector2(288, 343)
 flag = "weight"
 accept_player = false
+[node name="Emitter" parent="Inner" instance=ExtResource("optic")]
+position = Vector2(208, 268)
+direction = 1
+beam_range = 144.0
+
+[node name="Prism" parent="Inner" instance=ExtResource("optic")]
+position = Vector2(208, 308)
+kind = 2
+required_flag = &"seal"
+caption = "调转校准棱镜"
+
+[node name="Detector" parent="Inner" instance=ExtResource("optic")]
+position = Vector2(304, 308)
+kind = 3
+flag = &"calibrated"
+level_wide = true
+
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]
 [node name="A" type="Marker2D" parent="Entries/Start"]
@@ -67,17 +88,17 @@ position = Vector2(144, 332)
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 18.0
 offset_top = 12.0
-[node name="Reader" type="PanelContainer" parent="HUD"]
-visible = false
-offset_left = 190.0
-offset_top = 140.0
-offset_right = 770.0
-offset_bottom = 370.0
-[node name="Text" type="Label" parent="HUD/Reader"]
-autowrap_mode = 3
-horizontal_alignment = 1
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
 [node name="Curtain" type="ColorRect" parent="HUD"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="Architecture" type="TileMapLayer" parent="."]
+z_index = -10
+modulate = Color(0.44, 0.50, 0.55, 1)
+collision_enabled = false
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAABAAYAAgADAAIAAAABAAcAAgADAAIAAAABAAgAAgADAAIAAAABAAkAAgADAAIAAAABAAoAAgADAAIAAAACAAYAAgAEAAIAAAADAAYAAgAEAAIAAAAEAAYAAgAEAAIAAAAFAAYAAgAEAAIAAAADAAgAAgACAAIAAAAHAAYAAgADAAIAAAAHAAcAAgADAAIAAAAHAAgAAgADAAIAAAAHAAkAAgADAAIAAAAHAAoAAgADAAIAAAAIAAYAAgAEAAIAAAAJAAYAAgAEAAIAAAAKAAYAAgAEAAIAAAALAAYAAgAEAAIAAAAJAAgAAgACAAIAAAANAAYAAgADAAIAAAANAAcAAgADAAIAAAANAAgAAgADAAIAAAANAAkAAgADAAIAAAANAAoAAgADAAIAAAAOAAYAAgAEAAIAAAAPAAYAAgAEAAIAAAAQAAYAAgAEAAIAAAARAAYAAgAEAAIAAAAPAAgAAgACAAIAAAATAAYAAgADAAIAAAATAAcAAgADAAIAAAATAAgAAgADAAIAAAATAAkAAgADAAIAAAATAAoAAgADAAIAAAAUAAYAAgAEAAIAAAAVAAYAAgAEAAIAAAAWAAYAAgAEAAIAAAAXAAYAAgAEAAIAAAAVAAgAAgACAAIAAAA=")

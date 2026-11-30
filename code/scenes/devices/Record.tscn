@@ -1,12 +1,13 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/rooms/station.gd" id="s"]
+[ext_resource type="Texture2D" path="res://assets/art/record_scene_lab_idle_00.png" id="art"]
 [node name="Device" type="Node2D" groups=["stations"]]
 script = ExtResource("s")
 kind = 3
 caption = "记录"
-[node name="Mark" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-13,0,-13,-27,13,-27,13,0)
-color = Color(0.78,0.85,1, 1)
+[node name="Mark" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("art")
 [node name="Label" type="Label" parent="."]
 offset_left = -20.0
 offset_top = -80.0

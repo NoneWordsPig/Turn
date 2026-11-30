@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/level_start.gd" id="level"]
+[ext_resource type="Resource" path="res://floors/04_lab_return/LabReturn.tres" id="map"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnStart.tscn" id="start"]
+[ext_resource type="Script" path="res://scripts/rooms/floor_overview.gd" id="overview"]
+
+[node name="LabReturn" type="Node2D"]
+script = ExtResource("level")
+map = ExtResource("map")
+room_pan_seconds = 0.20
+room_pause_seconds = 0.24
+
+[node name="LabReturnStart" parent="." instance=ExtResource("start")]
+
+[node name="Overview" type="Node2D" parent="."]
+z_index = 100
+script = ExtResource("overview")
+metadata/_edit_lock_ = true

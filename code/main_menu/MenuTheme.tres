@@ -1,0 +1,21 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxEmpty" id="Bare"]
+content_margin_left = 22.0
+content_margin_right = 4.0
+
+[resource]
+default_font_size = 18
+Button/font_sizes/font_size = 24
+Button/colors/font_color = Color(0.83, 0.91, 0.92, 1)
+Button/colors/font_disabled_color = Color(0.37, 0.46, 0.54, 1)
+Button/colors/font_focus_color = Color(1, 0.95, 0.70, 1)
+Button/colors/font_hover_color = Color(1, 0.95, 0.70, 1)
+Button/colors/font_pressed_color = Color(0.97, 1, 0.99, 1)
+Button/styles/disabled = SubResource("Bare")
+Button/styles/focus = SubResource("Bare")
+Button/styles/hover = SubResource("Bare")
+Button/styles/normal = SubResource("Bare")
+Button/styles/pressed = SubResource("Bare")
+Label/colors/font_color = Color(0.83, 0.91, 0.92, 1)
+VBoxContainer/constants/separation = 7

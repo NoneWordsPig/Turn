@@ -7,6 +7,14 @@ const Recipe = preload("res://scripts/rooms/recipe.gd")
 @export var recipes: Array[Recipe] = []
 @export_file("*.tscn") var first_room := ""
 @export var routes: Array[Route] = []
+## 本层所有 FloorDoor 默认进入的楼层总图。留空表示尚未连接。
+@export_file("*.tscn") var next_floor := ""
+## 第一层只用表侧。第二层可在作者放置的观测点取得全层标记后解锁。
+@export_enum("自由切换", "仅表侧", "取得标记后") var world_switch := 0
+@export var unlock_flag: StringName = &"observation"
+
+func permits_turn(flags: Dictionary) -> bool:
+	return world_switch == 0 or (world_switch == 2 and flags.get(unlock_flag, false))
 
 func route_for(room_path: String, exit_id: StringName) -> Resource:
 	for route in routes:

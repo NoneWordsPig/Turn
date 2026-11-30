@@ -1,15 +1,23 @@
 [gd_scene format=3 uid="uid://bqg1fj20lapmn"]
 
-[ext_resource type="PackedScene" path="res://scenes/rooms/Atrium.tscn" id="Atrium"]
+[ext_resource type="PackedScene" uid="uid://cwx52a057gqr8" path="res://scenes/rooms/Atrium.tscn" id="Atrium"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/Counterweight.tscn" id="Counterweight"]
 [ext_resource type="PackedScene" uid="uid://dmxo81db7mw27" path="res://scenes/rooms/Gallery.tscn" id="Gallery"]
 [ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
 [ext_resource type="Script" uid="uid://dk88w6jh2xivb" path="res://scripts/rooms/level_start.gd" id="s"]
 [ext_resource type="PackedScene" uid="uid://ce62f8ard1x2y" path="res://scenes/rooms/Terminal.tscn" id="Terminal"]
 
+[ext_resource type="Script" path="res://scenes/levels/station_backdrop.gd" id="wall"]
+
 [node name="RelayCircuit" type="Node2D" unique_id=1993898746]
 script = ExtResource("s")
 map = ExtResource("map")
+room_pan_seconds = 0.2
+room_pause_seconds = 0.24
+
+[node name="StationWall" type="Node2D" parent="."]
+z_index = -40
+script = ExtResource("wall")
 
 [node name="Terminal" parent="." unique_id=251342884 instance=ExtResource("Terminal")]
 position = Vector2(0, 384)

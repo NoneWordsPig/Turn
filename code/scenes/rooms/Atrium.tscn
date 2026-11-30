@@ -1,5 +1,7 @@
 [gd_scene format=4 uid="uid://cwx52a057gqr8"]
 
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
 [ext_resource type="TileSet" uid="uid://cfllqrqt2vuaw" path="res://assets/tiles/Inner.tres" id="Inner"]
 [ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
 [ext_resource type="PackedScene" uid="uid://dx8l7lx608cw" path="res://components/Player.tscn" id="player"]
@@ -17,7 +19,7 @@ title = "中庭"
 
 [node name="Terrain" type="TileMapLayer" parent="Surface" unique_id=2081198269]
 modulate = Color(1, 0.82, 0.6, 1)
-tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAATAAsAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAAAAsAAQAAAAAAAAABAAsAAQAAAAAAAAACAAsAAQADAAAAAAADAAsAAQAAAAAAAAAEAAsAAQAAAAAAAAAFAAsAAQAAAAAAAAAMAAsAAQAAAAAAAAANAAsAAQAAAAAAAAAOAAsAAQADAAAAAAAPAAsAAQAAAAAAAAAQAAsAAQAAAAAAAAARAAsAAQAAAAAAAAASAAsAAQADAAAAAAATAAsAAQAAAAAAAAAUAAsAAQAAAAAAAAAVAAsAAQAAAAAAAAAWAAsAAQADAAAAAAAXAAsAAQAAAAAAAAA=")
 tile_set = ExtResource("Surface")
 
 [node name="A" parent="Surface" unique_id=749185972 groups=["room_actors"] instance=ExtResource("player")]
@@ -26,15 +28,17 @@ position = Vector2(416, 332)
 [node name="Notes" parent="Surface" unique_id=1484651860 instance=ExtResource("Record")]
 position = Vector2(528, 350)
 caption = "双侧观测记录"
-body = "记录 01
-同一道门，里侧只剩轮廓。压下铜色踏板时，另一侧门上的指示会改变。"
+body = "① 右行至配重间。{turn} 切至里侧，将箱子留在踏板上。
+② 换回表侧，穿闸领取通行印记。
+③ 里侧回到踏板左方的棱镜，按 {interact} 将光束送入右接收器。
+④ 表侧沿东井下行，越过地刺，向西抵达结算终端。里侧检修拉杆可以接桥并解除地刺。"
 
 [node name="Inner" type="Node2D" parent="." unique_id=892736479]
 visible = false
 
 [node name="Terrain" type="TileMapLayer" parent="Inner" unique_id=1549143938]
 modulate = Color(0.6, 0.78, 1, 1)
-tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAATAAsAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAADAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAADAAAAAAAHAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAADAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAADAAAAAAATAAsAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAADAAAAAAAXAAsAAAAAAAAAAAA=")
 tile_set = ExtResource("Inner")
 
 [node name="B" parent="Inner" unique_id=669360080 groups=["room_actors"] instance=ExtResource("player")]
@@ -82,17 +86,7 @@ position = Vector2(464, 332)
 offset_left = 18.0
 offset_top = 12.0
 
-[node name="Reader" type="PanelContainer" parent="HUD" unique_id=1688483178]
-visible = false
-offset_left = 190.0
-offset_top = 140.0
-offset_right = 770.0
-offset_bottom = 370.0
-
-[node name="Text" type="Label" parent="HUD/Reader" unique_id=454913751]
-layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
 
 [node name="Curtain" type="ColorRect" parent="HUD" unique_id=234268901]
 visible = false
@@ -101,3 +95,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03, 0.05, 0.07, 0)
+
+[node name="Architecture" type="TileMapLayer" parent="."]
+z_index = -10
+modulate = Color(0.44, 0.50, 0.55, 1)
+collision_enabled = false
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAABAAYAAQADAAIAAAABAAcAAQADAAIAAAABAAgAAQADAAIAAAABAAkAAQADAAIAAAABAAoAAQADAAIAAAACAAYAAQAEAAIAAAADAAYAAQAEAAIAAAAEAAYAAQAEAAIAAAAFAAYAAQAEAAIAAAADAAgAAQACAAIAAAAHAAYAAQADAAIAAAAHAAcAAQADAAIAAAAHAAgAAQADAAIAAAAHAAkAAQADAAIAAAAHAAoAAQADAAIAAAAIAAYAAQAEAAIAAAAJAAYAAQAEAAIAAAAKAAYAAQAEAAIAAAALAAYAAQAEAAIAAAAJAAgAAQACAAIAAAANAAYAAQADAAIAAAANAAcAAQADAAIAAAANAAgAAQADAAIAAAANAAkAAQADAAIAAAANAAoAAQADAAIAAAAOAAYAAQAEAAIAAAAPAAYAAQAEAAIAAAAQAAYAAQAEAAIAAAARAAYAAQAEAAIAAAAPAAgAAQACAAIAAAATAAYAAQADAAIAAAATAAcAAQADAAIAAAATAAgAAQADAAIAAAATAAkAAQADAAIAAAATAAoAAQADAAIAAAAUAAYAAQAEAAIAAAAVAAYAAQAEAAIAAAAWAAYAAQAEAAIAAAAXAAYAAQAEAAIAAAAVAAgAAQACAAIAAAA=")

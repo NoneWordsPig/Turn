@@ -1,7 +1,7 @@
 extends SceneTree
 
 var errors := 0
-var uniform_zoom := true
+var constant_zoom := true
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -11,7 +11,7 @@ func ticks(n: int) -> void:
 		await physics_frame
 		var cam := root.get_camera_2d()
 		if cam and cam.is_current():
-			uniform_zoom = uniform_zoom and is_equal_approx(cam.zoom.x, cam.zoom.y) and cam.zoom.x >= 1.0
+			constant_zoom = constant_zoom and cam.zoom.is_equal_approx(Vector2.ONE)
 
 func tap(action: String) -> void:
 	Input.action_press(action)
@@ -81,7 +81,7 @@ func run() -> void:
 	await walk(528)
 	await interact_with_x()
 	var reader: Control = level.active.get_node("HUD/Reader")
-	check(reader.visible and reader.get_node("Text").text.contains("[X]"), "physical X opens note and reader advertises X")
+	check(reader.visible and reader.get_node("CloseHint").text.contains("[X]"), "physical X opens note and reader advertises X")
 	await interact_with_x()
 	check(not reader.visible, "physical X closes note")
 	# Leave braking distance before the leading edge reaches the seam.
@@ -90,6 +90,7 @@ func run() -> void:
 	var half_width: float = level.active.bounds.size.x * 0.5
 	var edge_center := cam.get_screen_center_position().x
 	check(cam == level.view and absf(edge_center + half_width - 768.0) < 1 and a.global_position.x - edge_center > half_width * 0.85, "camera holds inside atrium while A reaches screen edge")
+	var b_start: Vector2 = b.global_position
 	var crossings := []
 	level.room_entered.connect(func(actor, previous, destination):
 		crossings.append([actor, previous.name, destination.name, actor.global_position.x]))
@@ -122,39 +123,68 @@ func run() -> void:
 			resumed = dx > 0 and absf(center - 768 - half_width) < 1
 			break
 	Input.action_release("right")
-	check(still_during_pause and paused_frames >= 19 and paused_frames <= 22, "room transition holds player physics and hazard time for about 0.34 seconds")
+	check(still_during_pause and absi(paused_frames - roundi(level.room_pause_seconds * Engine.physics_ticks_per_second)) <= 1, "room transition holds player physics and hazard time for the configured interval")
 	check(continuous and resumed and level.active.name == &"Counterweight", "held movement resumes after the camera settles")
 	check(crossings.size() == 1 and crossings[0][0] == a and crossings[0][3] < 768, "front edge signals entry once before center crosses")
 	check(old_view_held and saw_slide, "neighbour revealed by camera pan only after crossing")
 	await walk(800)
-	await tap("turn")
-	await walk(875)
-	check(b.global_position.x < 881, "B can move away from its spawn within the room")
-	await tap("turn")
 	await walk(739)
 	check(level.active.name == &"Atrium", "walk back across same seam")
-	check(b.awaiting_control and b.global_position == level.active.get_node("Entries/Start/B").global_position, "returning to an old room parks B at its default spawn")
 	check(crossings.size() == 2 and crossings[1][2] == &"Atrium" and crossings[1][3] > 768, "left edge immediately signals return")
 	await ticks(24)
 	check(absf(cam.get_screen_center_position().x - edge_center) < 1, "reverse pan settles back inside atrium")
 	await walk(1070)
-	var spirit_start: Vector2 = level.active.get_node("Entries/Start/B").global_position
-	check(b.global_position == spirit_start and level.residents[b] == level.active and b.awaiting_control, "B follows A and waits at the new room's default spawn")
+	check(b.global_position == b_start and level.residents[b].name == &"Atrium", "B stays in original room")
 	await walk(1110)
 	check(a.global_position.x < 1110, "surface gate blocks A")
+	Input.action_press("crouch")
+	Input.action_press("right")
+	await ticks(48)
+	check(a.figure_row in [a.Motion.CROUCH_IDLE, a.Motion.CROUCH_WALK] and is_equal_approx(a.get_node("Figure").scale.y, 1.1), "crouch uses authored frames with a stationary foot anchor")
+	Input.action_release("right")
+	Input.action_release("crouch")
+	check(a.global_position.x < 1110, "crouching cannot bypass unpowered gate")
 	await tap("turn")
-	check(level.active.name == &"Counterweight" and b.controlled and not b.awaiting_control and absf(b.global_position.x - spirit_start.x) < 0.1 and absf(b.global_position.y - spirit_start.y) < 3.0, "first Tab takes control of B at the new room's spawn")
+	check(level.active.name == &"Atrium" and level.active.b.controlled, "control and camera return to B")
+	await walk(986)
+	Input.action_press("right")
+	await ticks(7)
+	var push_frames := {}
+	var steady_contact := true
+	var reached_loop := false
+	var ballast = level.get_node("Counterweight/Inner/Ballast")
+	var spacing: float = ballast.global_position.x - b.global_position.x
+	for tick in 12:
+		await ticks(1)
+		steady_contact = steady_contact and absf((ballast.global_position.x - b.global_position.x) - spacing) < 0.35
+		if b.figure_row == b.Motion.PUSH_LOOP:
+			reached_loop = true
+			push_frames[b.get_node("Figure").frame] = true
+		else:
+			steady_contact = steady_contact and not reached_loop and b.figure_row == b.Motion.PUSH_IN
+	Input.action_release("right")
+	check(steady_contact and push_frames.size() >= 2, "continuous push keeps contact and advances the push loop")
 	await walk(1024)
-	check(level.active.name == &"Counterweight" and level.active.flag_on(&"weight"), "B pushes the room's box onto the plate")
+	check(level.active.name == &"Counterweight" and level.active.flag_on(&"weight"), "B walks across and pushes box onto plate")
 	await walk(975)
+	await interact_with_x()
+	check(not level.active.flag_on(&"calibrated"), "prism requires the surface seal")
 	await tap("turn")
 	await walk(1216)
 	await interact_with_x()
 	check(level.active.flag_on(&"seal"), "A takes seal beyond gate")
+	check(not level.get_node("Terminal").flag_on(&"ready"), "seal alone cannot unlock the terminal")
+	await tap("turn")
+	await interact_with_x()
+	check(level.active.flag_on(&"calibrated"), "authorized inner prism lights the paired detector")
+	await interact_with_x()
+	check(not level.get_node("Terminal").flag_on(&"ready"), "breaking the inner light path closes the surface interlock again")
+	await interact_with_x()
+	await tap("turn")
 	await walk(1424)
 	await ticks(44)
 	check(level.active.name == &"Gallery" and a.is_on_floor(), "drop through lower shared edge")
-	check(absf(cam.get_screen_center_position().y - 576) < 1 and level.view.visible_bounds.size.y == 384, "shallow room vertically centered and masked")
+	check(absf(cam.get_screen_center_position().y - 576) < 1 and level.view.visible_bounds.size.y == 384, "shallow room vertically centered and masked at native scale")
 	check(level.get_node("Counterweight").flag_on(&"weight"), "vacated room keeps box on plate")
 	await walk(1220)
 	Input.action_press("left")
@@ -166,8 +196,7 @@ func run() -> void:
 	check(a.global_position.x < 1120 and a.global_position.x > 1040 and a.is_on_floor(), "cross gallery spikes on foot")
 	await tap("reset")
 	await ticks(8)
-	var reset_spirit: Vector2 = level.active.get_node("Entries/Start/B").global_position
-	check(level.active.name == &"Gallery" and level.active.flag_on(&"seal") and b.global_position == reset_spirit and b.awaiting_control, "R resets both actors and preserves the level seal")
+	check(level.active.name == &"Gallery" and level.active.flag_on(&"seal") and level.residents[b].name == &"Counterweight", "R resets only occupied room")
 	# Approach left shaft from below, jump onto the step, then out onto the upper floor.
 	await walk(724)
 	check(level.active.name == &"Terminal", "lower rooms share a walkable seam")
@@ -177,7 +206,7 @@ func run() -> void:
 	await ticks(25)
 	Input.action_release("jump")
 	await ticks(29)
-	check(a.is_on_floor() and absf(a.global_position.y - 462) < 1, "jump through underside and land on top")
+	check(a.is_on_floor() and absf(a.global_position.y + a.standing_size.y / 2.0 - 512) < 1, "jump through underside and land on top")
 	Input.action_press("jump")
 	await ticks(12)
 	await walk(276)
@@ -200,17 +229,29 @@ func run() -> void:
 			break
 	var expected_ascent: float = ascent_at_seam + a.gravity / Engine.physics_ticks_per_second
 	check(not paused and is_equal_approx(a.velocity.y, expected_ascent), "releasing after holding Z during an upward pause preserves ascent")
-	await walk(224)
+	await walk(235)
+	await ticks(45)
+	check(a.is_on_floor() and absf(a.global_position.y + a.standing_size.y / 2.0 - 384) < 1, "third landing rests at the room seam")
+	Input.action_press("jump")
+	await ticks(5)
+	await walk(164)
+	Input.action_release("jump")
 	await ticks(45)
 	check(level.active.name == &"Atrium" and a.is_on_floor(), "climb back into upper room")
 	await walk(368)
 	await ticks(45)
 	await walk(64)
 	check(level.active.name == &"Terminal", "west shaft returns to terminal")
-	check(absf(cam.get_screen_center_position().x - 384) < 1 and level.view.visible_bounds.size.x == 768, "narrow room horizontally centered and masked")
-	check(cam.zoom.x > 1.0 and uniform_zoom, "compact rooms scale uniformly to the viewport, including room pans")
+	check(absf(cam.get_screen_center_position().x - 384) < 1 and level.view.visible_bounds.size.x == 768, "narrow room horizontally centered and masked at native scale")
+	check(constant_zoom, "fixed 1x zoom on every sampled frame including room pans")
 	await interact_with_x()
 	check(level.completed, "finish connected circuit")
+	check(level.active.get_node("Surface/Checklist/Label").text == "2 / 2", "terminal confirms both inputs")
+	await interact_with_x()
+	await ticks(5)
+	check(current_scene.scene_file_path == "res://floors/01_living/Living.tscn", "completed reference opens the campaign via Next Floor")
+	change_scene_to_file("res://scenes/levels/RelayCircuit.tscn")
+	await ticks(10)
 	await tap("reset_level")
 	await ticks(10)
 	check(current_scene.active.name == &"Atrium" and not current_scene.active.flag_on(&"seal"), "restart whole layout")
@@ -226,7 +267,7 @@ func run() -> void:
 		await ticks(1)
 		wall_is_stable = wall_is_stable and a.global_position.is_equal_approx(wall_stop) and a.is_on_wall()
 	Input.action_release("left")
-	check(wall_is_stable and absf(wall_stop.x - 12) < 1 and current_scene.active.name == &"Atrium", "layout exterior wall stops held movement without jitter or room change")
+	check(wall_is_stable and absf(wall_stop.x - a.standing_size.x / 2.0) < 1 and current_scene.active.name == &"Atrium", "layout exterior wall stops held movement without jitter or room change")
 	a.global_position.x = 751
 	a.reset_motion()
 	Input.action_press("right")

@@ -1,0 +1,154 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
+[ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
+[ext_resource type="Resource" path="res://floors/story/living/Map.tres" id="map"]
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="box"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="lever"]
+[ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="bridge"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Plate.tscn" id="plate"]
+[ext_resource type="PackedScene" path="res://floors/story/BulkheadDoor.tscn" id="door"]
+[ext_resource type="PackedScene" path="res://floors/story/ArchiveDesk.tscn" id="note"]
+[ext_resource type="Script" path="res://floors/story/story_exit.gd" id="exit"]
+[ext_resource type="Texture2D" path="res://assets/art/reference/portal.png" id="portal"]
+[ext_resource type="Texture2D" path="res://assets/art/story/stairwell.png" id="bg"]
+
+[ext_resource type="Script" path="res://floors/story/service_panels.gd" id="panels"]
+[ext_resource type="Texture2D" path="res://assets/art/story/architecture/live_frame.png" id="frame_atlas"]
+
+[node name="Living_Stairwell" type="Node2D"]
+script = ExtResource("room")
+surface_skin = "live"
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 1024, 576)
+title = "梯井配重隔间"
+[node name="Backdrop" type="Sprite2D" parent="."]
+z_index = -32
+centered = false
+texture = ExtResource("bg")
+texture_filter = 1
+scale = Vector2(2,2)
+
+[node name="Surface" type="Node2D" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAXAAMAAQAEAAEAAAAYAAMAAQAEAAEAAAAZAAMAAQABAAAAAAAaAAMAAQAEAAEAAAAbAAMAAQAEAAEAAAAcAAMAAQAEAAEAAAAdAAMAAQAEAAEAAAAeAAMAAQAEAAEAAAAfAAMAAQAEAAEAAAAZAAQAAQAEAAAAAAAZAAUAAQAEAAAAAAAZAAYAAQAEAAAAAAAZAAcAAQAEAAAAAAAZAAgAAQAEAAAAAAALAAkAAQAAAAEAAAAMAAkAAQABAAEAAAANAAkAAQABAAEAAAAOAAkAAQABAAEAAAAPAAkAAQACAAEAAAAZAAkAAQABAAAAAAAaAAkAAQABAAAAAAAbAAkAAQABAAAAAAAIAAsAAQAAAAEAAAAJAAsAAQABAAEAAAAKAAsAAQABAAEAAAALAAsAAQACAAEAAAAdAAsAAQABAAAAAAAeAAsAAQABAAAAAAAfAAsAAQABAAAAAAAAAA4AAQABAAAAAAABAA4AAQAAAAAAAAACAA4AAQAAAAAAAAADAA4AAQAAAAAAAAAEAA4AAQAAAAAAAAAFAA4AAQAAAAAAAAAGAA4AAQADAAAAAAAHAA4AAQAAAAAAAAAIAA4AAQAAAAAAAAAJAA4AAQAAAAAAAAAKAA4AAQAAAAAAAAALAA4AAQAAAAAAAAAMAA4AAQADAAAAAAANAA4AAQAAAAAAAAAOAA4AAQAAAAAAAAAPAA4AAQAAAAAAAAAQAA4AAQAAAAAAAAARAA4AAQAAAAAAAAASAA4AAQADAAAAAAATAA4AAQAAAAAAAAAUAA4AAQAAAAAAAAAVAA4AAQAAAAAAAAAWAA4AAQAAAAAAAAAXAA4AAQAAAAAAAAAYAA4AAQADAAAAAAAZAA4AAQAAAAAAAAAaAA4AAQAAAAAAAAAbAA4AAQAAAAAAAAAcAA4AAQAAAAAAAAAdAA4AAQAAAAAAAAAeAA4AAQADAAAAAAAfAA4AAQACAAAAAAAAAA8AAQAEAAAAAAABAA8AAQAEAAAAAAACAA8AAQAEAAAAAAADAA8AAQAEAAAAAAAEAA8AAQAEAAAAAAAFAA8AAQAEAAAAAAAGAA8AAQAEAAAAAAAHAA8AAQAEAAAAAAAIAA8AAQAEAAAAAAAJAA8AAQAEAAAAAAAKAA8AAQAEAAAAAAALAA8AAQAEAAAAAAAMAA8AAQAEAAAAAAANAA8AAQAEAAAAAAAOAA8AAQAEAAAAAAAPAA8AAQAEAAAAAAAQAA8AAQAEAAAAAAARAA8AAQAEAAAAAAASAA8AAQAEAAAAAAATAA8AAQAEAAAAAAAUAA8AAQAEAAAAAAAVAA8AAQAEAAAAAAAWAA8AAQAEAAAAAAAXAA8AAQAEAAAAAAAYAA8AAQAEAAAAAAAZAA8AAQAEAAAAAAAaAA8AAQAEAAAAAAAbAA8AAQAEAAAAAAAcAA8AAQAEAAAAAAAdAA8AAQAEAAAAAAAeAA8AAQAEAAAAAAAfAA8AAQAEAAAAAAAAABAAAQAEAAAAAAABABAAAQAEAAAAAAACABAAAQAEAAAAAAADABAAAQAEAAAAAAAEABAAAQAEAAAAAAAFABAAAQAEAAAAAAAGABAAAQAEAAAAAAAHABAAAQAEAAAAAAAIABAAAQAEAAAAAAAJABAAAQAEAAAAAAAKABAAAQAEAAAAAAALABAAAQAEAAAAAAAMABAAAQAEAAAAAAANABAAAQAEAAAAAAAOABAAAQAEAAAAAAAPABAAAQAEAAAAAAAQABAAAQAEAAAAAAARABAAAQAEAAAAAAASABAAAQAEAAAAAAATABAAAQAEAAAAAAAUABAAAQAEAAAAAAAVABAAAQAEAAAAAAAWABAAAQAEAAAAAAAXABAAAQAEAAAAAAAYABAAAQAEAAAAAAAZABAAAQAEAAAAAAAaABAAAQAEAAAAAAAbABAAAQAEAAAAAAAcABAAAQAEAAAAAAAdABAAAQAEAAAAAAAeABAAAQAEAAAAAAAfABAAAQAEAAAAAAAAABEAAQAEAAAAAAABABEAAQAEAAAAAAACABEAAQAEAAAAAAADABEAAQAEAAAAAAAEABEAAQAEAAAAAAAFABEAAQAEAAAAAAAGABEAAQAEAAAAAAAHABEAAQAEAAAAAAAIABEAAQAEAAAAAAAJABEAAQAEAAAAAAAKABEAAQAEAAAAAAALABEAAQAEAAAAAAAMABEAAQAEAAAAAAANABEAAQAEAAAAAAAOABEAAQAEAAAAAAAPABEAAQAEAAAAAAAQABEAAQAEAAAAAAARABEAAQAEAAAAAAASABEAAQAEAAAAAAATABEAAQAEAAAAAAAUABEAAQAEAAAAAAAVABEAAQAEAAAAAAAWABEAAQAEAAAAAAAXABEAAQAEAAAAAAAYABEAAQAEAAAAAAAZABEAAQAEAAAAAAAaABEAAQAEAAAAAAAbABEAAQAEAAAAAAAcABEAAQAEAAAAAAAdABEAAQAEAAAAAAAeABEAAQAEAAAAAAAfABEAAQAEAAAAAAAcAAkAAQAFAAAAAAAdAAkAAQABAAAAAAAeAAkAAQABAAAAAAAfAAkAAQABAAAAAAAZAAAAAQAEAAAAAAAZAAEAAQAEAAAAAAAZAAIAAQAEAAAAAAAcAAcAAQAEAAAAAAAcAAgAAQAFAAAAAAA=")
+[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(103, 428)
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAIAAoAAAAAAAEAAAAJAAoAAAACAAEAAAAFAAwAAAAAAAEAAAAGAAwAAAABAAEAAAAHAAwAAAABAAEAAAAIAAwAAAACAAEAAAAcAAwAAAAAAAEAAAAdAAwAAAABAAEAAAAeAAwAAAACAAEAAAAAAA4AAAABAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAADAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAACAAAAAAAVAA4AAAABAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAADAAAAAAAZAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAeAA4AAAADAAAAAAAfAA4AAAACAAAAAAAAAA8AAAAEAAAAAAABAA8AAAAEAAAAAAACAA8AAAAEAAAAAAADAA8AAAAEAAAAAAAEAA8AAAAEAAAAAAAFAA8AAAAEAAAAAAAGAA8AAAAEAAAAAAAHAA8AAAAEAAAAAAAIAA8AAAAEAAAAAAAJAA8AAAAEAAAAAAAVAA8AAAAEAAAAAAAWAA8AAAAEAAAAAAAXAA8AAAAEAAAAAAAYAA8AAAAEAAAAAAAZAA8AAAAEAAAAAAAaAA8AAAAEAAAAAAAbAA8AAAAEAAAAAAAcAA8AAAAEAAAAAAAdAA8AAAAEAAAAAAAeAA8AAAAEAAAAAAAfAA8AAAAEAAAAAAAAABAAAAAEAAAAAAABABAAAAAEAAAAAAACABAAAAAEAAAAAAADABAAAAAEAAAAAAAEABAAAAAEAAAAAAAFABAAAAAEAAAAAAAGABAAAAAEAAAAAAAHABAAAAAEAAAAAAAIABAAAAAEAAAAAAAJABAAAAAEAAAAAAAVABAAAAAEAAAAAAAWABAAAAAEAAAAAAAXABAAAAAEAAAAAAAYABAAAAAEAAAAAAAZABAAAAAEAAAAAAAaABAAAAAEAAAAAAAbABAAAAAEAAAAAAAcABAAAAAEAAAAAAAdABAAAAAEAAAAAAAeABAAAAAEAAAAAAAfABAAAAAEAAAAAAAAABEAAAAEAAAAAAABABEAAAAEAAAAAAACABEAAAAEAAAAAAADABEAAAAEAAAAAAAEABEAAAAEAAAAAAAFABEAAAAEAAAAAAAGABEAAAAEAAAAAAAHABEAAAAEAAAAAAAIABEAAAAEAAAAAAAJABEAAAAEAAAAAAAVABEAAAAEAAAAAAAWABEAAAAEAAAAAAAXABEAAAAEAAAAAAAYABEAAAAEAAAAAAAZABEAAAAEAAAAAAAaABEAAAAEAAAAAAAbABEAAAAEAAAAAAAcABEAAAAEAAAAAAAdABEAAAAEAAAAAAAeABEAAAAEAAAAAAAfABEAAAAEAAAAAAA=")
+[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(160, 428)
+collision_mask = 2
+modulate = Color(0.60,0.81,1,1)
+[node name="Entries" type="Node2D" parent="."]
+[node name="Start" type="Node2D" parent="Entries"]
+[node name="A" type="Marker2D" parent="Entries/Start"]
+position = Vector2(103, 428)
+[node name="B" type="Marker2D" parent="Entries/Start"]
+position = Vector2(160, 428)
+[node name="Respawn" type="Node2D" parent="."]
+[node name="A" type="Marker2D" parent="Respawn"]
+position = Vector2(124, 428)
+[node name="B" type="Marker2D" parent="Respawn"]
+position = Vector2(188, 428)
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 18.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -48.0
+offset_bottom = -18.0
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
+[node name="Curtain" type="ColorRect" parent="HUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.07,0)
+
+[node name="Footstool" parent="Surface" instance=ExtResource("box")]
+position = Vector2(198,428)
+
+
+[node name="Winch" parent="Surface" instance=ExtResource("lever")]
+position = Vector2(430,286)
+flag = &"winch"
+level_wide = true
+caption = "给里侧配重桥供电"
+required_flag = &""
+locked_message = "请先检查配对装置。"
+
+[node name="WeightBridge" parent="Inner" instance=ExtResource("bridge")]
+position = Vector2(496,456)
+size_in_tiles = Vector2(11,0.5)
+channel = &"winch"
+
+[node name="Counterweight" parent="Inner" instance=ExtResource("box")]
+position = Vector2(755,428)
+
+
+[node name="Pan" parent="Inner" instance=ExtResource("plate")]
+position = Vector2(855,439)
+flag = &"balanced"
+accept_player = false
+
+[node name="LiftGate" parent="Surface" instance=ExtResource("door")]
+frame_art = ExtResource("frame_atlas")
+position = Vector2(816,384)
+size_in_tiles = Vector2(1,4)
+channel = &"balanced"
+
+[node name="Instructions" parent="Surface" instance=ExtResource("note")]
+position = Vector2(906,445)
+caption = "给新值班员的说明"
+body = "你所处的物质一侧叫「表世界」，与它对应的另一侧叫「里世界」。人的灵通常通过大脑与肉身相连。少数装了配对件的设备，能把一侧的动作传到另一侧。表侧墙体只挡肉身。遇到配对门，先看两侧的刻线，再找对应的控制件。"
+flag = &"stair_notice"
+level_wide = true
+
+[node name="Departure" type="Node2D" parent="Surface"]
+position = Vector2(973,424)
+script = ExtResource("exit")
+caption = "乘梯前往实验区"
+required_flag = &"stair_notice"
+locked_message = "请查阅梯口的交接说明。"
+rendezvous = false
+
+[node name="Hatch" type="Sprite2D" parent="Surface/Departure"]
+position = Vector2(0,-23)
+texture = ExtResource("portal")
+
+[node name="AccessPanels" type="Node2D" parent="Surface/Terrain"]
+z_index = 1
+script = ExtResource("panels")
+casing = Color(0.25,0.18,0.14,1)
+
+[node name="AccessPanels" type="Node2D" parent="Inner/Terrain"]
+z_index = 1
+script = ExtResource("panels")
+casing = Color(0.20,0.17,0.30,1)
+
+[node name="West" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/West" type="Marker2D"]
+position = Vector2(42,428)
+
+[node name="B" parent="Entries/West" type="Marker2D"]
+position = Vector2(66,428)
+
+[node name="East" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/East" type="Marker2D"]
+position = Vector2(979,428)
+
+[node name="B" parent="Entries/East" type="Marker2D"]
+position = Vector2(955,428)

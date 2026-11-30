@@ -1,15 +1,22 @@
 @tool
 extends Node2D
+const Bindings = preload("res://main_menu/bindings.gd")
 
 const LevelMap = preload("res://scripts/rooms/level_map.gd")
 const SIDE_WALL_THICKNESS := 16.0
 @export var preview_map: LevelMap
 ## 本地坐标中的房间矩形；在 Level 画布中与相邻 Room 共边。
-@export var bounds := Rect2(0,-256,768,640):
+@export var bounds := Rect2(0, 0, 1024, 576):
 	set(value):
 		bounds = value
 		if Engine.is_editor_hint():
 			queue_redraw()
+## 按 32 像素一格修改房间宽高。Bounds 保留左上角坐标和精确像素值。
+@export_custom(PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR) var size_in_tiles: Vector2i:
+	get:
+		return Vector2i((bounds.size / 32).round())
+	set(value):
+		bounds = Rect2(bounds.position, Vector2(value.maxi(1) * 32))
 ## 在 Godot 的 2D 画布上标出房间边界。
 @export var show_bounds_in_editor := true:
 	set(value):
@@ -20,7 +27,9 @@ var host
 var solo_view
 var initial_slash := {}
 @export var title := "房间"
-@export var fall_limit := 600.0
+@export_enum("lab", "live", "store") var surface_skin := "lab"
+## 自定义重生线的本地 Y 坐标，0 随房间下边界自动计算。
+@export var fall_limit := 0.0
 @export_range(0.0, 1.0) var ghost_alpha := 0.30
 
 var a
@@ -37,7 +46,11 @@ var inspecting := false
 var notice := ""
 var notice_time := 0.0
 var devices: Array[Node] = []
+var floor_doors: Array[Area2D] = []
 var original_colors := {}
+
+func fall_y() -> float:
+	return fall_limit if fall_limit != 0 else maxf(600, bounds.end.y + 32)
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -45,13 +58,16 @@ func _ready() -> void:
 	a = $Surface/A
 	b = $Inner/B
 	status = $HUD/Status
-	center_reader()
+	status.add_theme_stylebox_override("normal", preload("res://interface/sign_panel.tres"))
+	status.hide()
 	run = get_tree().get_meta("turn_run", {"map": preview_map, "flags": {}, "entry": &"Start"})
 	get_tree().set_meta("turn_run", run)
 	flags = run.flags
 	for world in [$Surface, $Inner]:
 		for obj in world.get_children():
 			devices.append(obj)
+			if obj.is_in_group("floor_doors"):
+				floor_doors.append(obj)
 			if obj.is_in_group("optics"):
 				initial_slash[obj] = obj.slash
 			original_colors[obj] = obj.modulate
@@ -69,9 +85,8 @@ func _ready() -> void:
 	if not point:
 		push_error("入口不存在：" + str(run.entry))
 		point = $Entries/Start
-	a.global_position = point.get_node("A").global_position
-	b.global_position = $Entries/Start/B.global_position
-	b.awaiting_control = true
+	for actor in [a, b]:
+		actor.global_position = point.get_node(str(actor.name)).global_position
 	if not get_parent().has_method("select_side"):
 		build_side_walls([])
 		solo_view = preload("res://scripts/rooms/room_camera.gd").new()
@@ -84,19 +99,6 @@ func _ready() -> void:
 		busy = false
 		freeze(false)
 	run.fade = false
-
-func center_reader() -> void:
-	var reader := $HUD/Reader as Control
-	if reader.anchor_right != 0.0 or reader.anchor_bottom != 0.0 or reader.anchor_left != 0.0 or reader.anchor_top != 0.0:
-		return
-	var half_width := int(ProjectSettings.get_setting("display/window/size/viewport_width")) * 0.5
-	var half_height := int(ProjectSettings.get_setting("display/window/size/viewport_height")) * 0.5
-	var offsets := Vector4(reader.offset_left, reader.offset_top, reader.offset_right, reader.offset_bottom)
-	reader.set_anchors_preset(Control.PRESET_CENTER)
-	reader.offset_left = offsets.x - half_width
-	reader.offset_top = offsets.y - half_height
-	reader.offset_right = offsets.z - half_width
-	reader.offset_bottom = offsets.w - half_height
 
 func _draw() -> void:
 	if not Engine.is_editor_hint() or not show_bounds_in_editor or not bounds.has_area():
@@ -117,10 +119,6 @@ func build_side_walls(rooms: Array) -> void:
 	walls.name = "SideWalls"
 	walls.collision_layer = 3 # 表世界与里世界共用边界。
 	walls.collision_mask = 0
-	var inner_walls := StaticBody2D.new()
-	inner_walls.name = "InnerRoomWalls"
-	inner_walls.collision_layer = 2
-	inner_walls.collision_mask = 0
 	for direction: float in [-1.0, 1.0]:
 		var edge_x := bounds.position.x if direction < 0 else bounds.end.x
 		var wall_x := edge_x + direction * SIDE_WALL_THICKNESS * 0.5
@@ -140,37 +138,21 @@ func build_side_walls(rooms: Array) -> void:
 		var wall_top := bounds.position.y
 		for opening in openings:
 			add_side_wall(walls, wall_x, wall_top, opening.x)
-			add_side_wall(inner_walls, wall_x, opening.x, opening.y)
 			wall_top = maxf(wall_top, opening.y)
 		add_side_wall(walls, wall_x, wall_top, bounds.end.y)
-	for neighbor in rooms:
-		var rect := Rect2(to_local(neighbor.to_global(neighbor.bounds.position)), neighbor.bounds.size)
-		if is_equal_approx(rect.end.y, bounds.position.y):
-			var left := maxf(bounds.position.x, rect.position.x)
-			var right := minf(bounds.end.x, rect.end.x)
-			if left < right:
-				var center := Vector2((left + right) * 0.5, bounds.position.y - SIDE_WALL_THICKNESS * 0.5)
-				add_wall(inner_walls, center, Vector2(right - left, SIDE_WALL_THICKNESS))
 	if walls.get_child_count() > 0:
 		add_child(walls)
 	else:
 		walls.free()
-	if inner_walls.get_child_count() > 0:
-		add_child(inner_walls)
-	else:
-		inner_walls.free()
 
 func add_side_wall(walls: StaticBody2D, x: float, top: float, bottom: float) -> void:
 	if bottom <= top:
 		return
-	add_wall(walls, Vector2(x, (top + bottom) * 0.5), Vector2(SIDE_WALL_THICKNESS, bottom - top))
-
-func add_wall(walls: StaticBody2D, center: Vector2, size: Vector2) -> void:
 	var rectangle := RectangleShape2D.new()
-	rectangle.size = size
+	rectangle.size = Vector2(SIDE_WALL_THICKNESS, bottom - top)
 	var collision := CollisionShape2D.new()
 	collision.shape = rectangle
-	collision.position = center
+	collision.position = Vector2(x, (top + bottom) * 0.5)
 	walls.add_child(collision)
 
 func world_of(obj: Node) -> int:
@@ -188,23 +170,28 @@ func set_side(which: int) -> void:
 	player = a if side == 1 else b
 	a.controlled = side == 1
 	b.controlled = side == 2
-	if b.controlled:
-		b.awaiting_control = false
 	$Surface.show()
 	$Inner.show()
 	for obj in devices:
 		var home := world_of(obj)
 		obj.visible = bool(rule(obj, "visible_in", 3 if home == 1 else 2) & side)
 		obj.modulate = original_colors[obj]
+		if obj.is_in_group("crates") and obj.collision_layer == 3:
+			obj.show_world_skin(surface_skin if side == 1 else "inner")
 		if home != side:
-			obj.modulate.a *= ghost_alpha
-			obj.z_index = -2
+			if obj is PhysicsBody2D and (obj.collision_layer & side) != 0:
+				obj.z_index = 0
+			else:
+				obj.modulate.a *= 0.72 if obj == a else ghost_alpha
+				obj.z_index = -2
 		else:
 			obj.z_index = 0
 	if solo_view:
 		solo_view.frame(self, player)
 	# Draw actors on top of floor fixtures.
 	player.z_index = 2
+	if side == 2:
+		b.modulate = Color.WHITE
 
 func freeze(value: bool) -> void:
 	for actor in [a, b]:
@@ -212,6 +199,13 @@ func freeze(value: bool) -> void:
 
 func flag_on(key: StringName) -> bool:
 	return bool(local.get(key, flags.get(key, false)))
+
+## 输入连接以 ! 表示反向，输出标记始终按原名存储。
+func input_on(key: StringName) -> bool:
+	var text := String(key)
+	if text.begins_with("!"):
+		return text.length() > 1 and not flag_on(StringName(text.substr(1)))
+	return key != &"" and flag_on(key)
 
 func write_flag(key: StringName, value: bool, level_wide: bool) -> void:
 	if key == &"":
@@ -227,7 +221,7 @@ func write_flag(key: StringName, value: bool, level_wide: bool) -> void:
 		local[key] = value
 
 func tell(text: String) -> void:
-	notice = text
+	notice = Bindings.format_hints(text)
 	notice_time = 2
 
 func nearest():
@@ -244,8 +238,7 @@ func nearest():
 	return best
 
 func read_note(heading: String, body: String, pause_player: bool) -> void:
-	$HUD/Reader/Text.text = heading + "\n\n" + body + "\n\n[X] 收起"
-	$HUD/Reader.show()
+	$HUD/Reader.present(heading + "\n\n" + body)
 	freeze(pause_player)
 
 func fade(from: float, to: float) -> void:
@@ -255,14 +248,11 @@ func fade(from: float, to: float) -> void:
 	await tween.finished
 
 func travel(exit_id: StringName) -> void:
-	if side == 2:
-		tell("由肉身通过后，灵会跟进")
-		return
 	var edge = run.map.route_for(scene_file_path, exit_id) if run.map else null
 	if not edge:
 		tell("出口未连接")
 		return
-	if edge.required_flag and not flag_on(edge.required_flag):
+	if edge.required_flag and not input_on(edge.required_flag):
 		tell("通路未开启 · " + str(edge.required_flag))
 		return
 	if host and not edge.next_level:
@@ -300,10 +290,11 @@ func reset_local() -> void:
 		if host.residents[actor] == self:
 			actor.global_position = $Entries/Start.get_node(str(actor.name)).global_position
 			actor.reset_motion()
-	b.awaiting_control = side == 1
 	for obj in devices:
 		if obj.has_method("restore"):
 			obj.restore()
+		if obj.is_in_group("detectors"):
+			obj.occupied = false
 		if obj.is_in_group("plates"):
 			obj.pressed = false
 		if obj.is_in_group("hazards"):
@@ -312,13 +303,21 @@ func reset_local() -> void:
 			obj.slash = initial_slash[obj]
 
 func respawn(actor) -> void:
+	get_node("/root/RespawnFade").play(restore_actor.bind(actor))
+
+func restore_actor(actor) -> void:
+	actor.get_node("Sounds").cue("respawn")
 	actor.global_position = $Respawn.get_node(str(actor.name)).global_position
 	actor.reset_motion()
+	if host:
+		host.previous_positions[actor] = actor.global_position
 	for obj in devices:
 		if obj.get("reset_on_death") == true:
 			if obj.has_method("restore"):
 				obj.restore()
 			elif obj.get("flag") != null:
+				if obj.is_in_group("detectors"):
+					obj.occupied = false
 				local.erase(obj.flag)
 				flags.erase(obj.flag)
 	if host and host.active == self and actor == player:
@@ -342,7 +341,7 @@ func update_devices() -> void:
 			obj.evaluate(self)
 	for obj in devices:
 		if obj.is_in_group("receivers"):
-			var powered := flag_on(obj.channel)
+			var powered := input_on(obj.channel)
 			if powered == obj.solid_when_powered and obj.get_node("CollisionShape2D").disabled:
 				var shape = obj.get_node("CollisionShape2D")
 				var query := PhysicsShapeQueryParameters2D.new()
@@ -357,12 +356,13 @@ func update_devices() -> void:
 					continue
 			obj.refresh(powered)
 		elif obj.is_in_group("hazards"):
-			var disabled := flag_on(obj.disabled_by)
+			var disabled := input_on(obj.disabled_by)
+			obj.set_safe(disabled)
 			obj.get_node("Teeth").modulate.a = 0.18 if disabled else 1.0
 			if disabled:
 				continue
 			for actor in obj.get_overlapping_bodies():
-				if actor.is_in_group("room_actors") and not actor.awaiting_control and accepts(obj, world_of(actor)):
+				if actor.is_in_group("room_actors") and accepts(obj, world_of(actor)) and obj.touches_actor(actor):
 					respawn(actor)
 
 func _physics_process(delta: float) -> void:
@@ -379,36 +379,50 @@ func _physics_process(delta: float) -> void:
 		change_room(scene_file_path, &"Start", false)
 		return
 	if finished:
-		status.text = title + "  ·  样板关完成！  F4 重新开始"
+		status.show()
+		status.text = title + "  ·  样板关完成！  " + Bindings.hint("reset_level") + " 重新开始"
 		return
 	if $HUD/Reader.visible:
 		for actor in [a, b]:
-			if not host and actor.position.y > fall_limit:
+			if not host and actor.position.y > fall_y():
 				respawn(actor)
 		update_devices()
 		if Input.is_action_just_pressed("interact"):
-			$HUD/Reader.hide()
+			$HUD/Reader.dismiss()
 			freeze(false)
 		return
-	if not host and Input.is_action_just_pressed("turn"):
+	var can_turn: bool = not run.map or run.map.permits_turn(flags)
+	if not host and can_turn and Input.is_action_just_pressed("turn"):
 		set_side(3 - side)
 	if Input.is_action_just_pressed("inspect_state"):
 		inspecting = not inspecting
 	for actor in [a, b]:
-		if not host and actor.position.y > fall_limit:
+		if not host and actor.position.y > fall_y():
 			respawn(actor)
 	update_devices()
+	if get_tree().paused:
+		return
+	for door in floor_doors:
+		if accepts(door, side) and door.overlaps_body(player):
+			if run.map and run.map.next_floor:
+				change_room(run.map.next_floor, &"Start", false)
+				return
+			tell("请在本层地图的 Next Floor 选择下一层总图")
 	var target = nearest()
 	if target and Input.is_action_just_pressed("interact"):
 		target.use(self)
 		if busy:
 			return
 	notice_time -= delta
-	var hint := "[X] " + str(target.caption) if target else "A/D 移动   Z 跳   C 冲刺   Tab 换人"
+	var hint := Bindings.hint("interact") + " " + Bindings.format_hints(str(target.caption)) if target else ""
 	if notice_time > 0:
 		hint = notice
-	status.text = "%s   |   %s\n%s" % [title, "A · 表世界" if side == 1 else "B · 里世界", hint]
+	status.visible = inspecting or not hint.is_empty()
+	status.text = hint
 	if inspecting:
+		status.text = "%s   |   %s" % [title, "A · 表世界" if side == 1 else "B · 里世界"]
+		if hint:
+			status.text += "\n" + hint
 		status.text += "\n%s  A%s  B%s\n房间 %s   关卡 %s" % [scene_file_path.get_file(), Vector2i(a.position), Vector2i(b.position), local, flags]
 		for obj in devices:
 			if obj.is_in_group("receivers"):

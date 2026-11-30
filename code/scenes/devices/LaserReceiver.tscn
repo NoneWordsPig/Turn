@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Optic.tscn" id="optic"]
+
+[node name="LaserReceiver" instance=ExtResource("optic")]
+kind = 3
+caption = "激光接收器"

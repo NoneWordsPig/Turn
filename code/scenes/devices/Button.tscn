@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Token.tscn" id="station"]
+[ext_resource type="Texture2D" path="res://assets/art/story/props/switchboard.png" id="panel"]
+
+[node name="Button" instance=ExtResource("station")]
+kind = 5
+caption = "按下按钮"
+mark_texture = ExtResource("panel")

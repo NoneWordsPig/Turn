@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="trigger"]
+size = Vector2(24, 52)
+
+[node name="FloorDoor" type="Area2D" groups=["floor_doors"]]
+collision_layer = 0
+collision_mask = 4
+
+[node name="Opening" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-16,0,-16,-54,16,-54,16,0)
+color = Color(0.10,0.18,0.22,1)
+
+[node name="Frame" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-20,0,-20,-58,20,-58,20,0,15,0,15,-53,-15,-53,-15,0)
+color = Color(0.95,0.75,0.34,1)
+
+[node name="Arrow" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-8,-30,2,-30,2,-35,10,-27,2,-19,2,-24,-8,-24)
+color = Color(0.95,0.75,0.34,1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0,-26)
+shape = SubResource("trigger")

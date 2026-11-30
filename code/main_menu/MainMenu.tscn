@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/pixel_motes.gd" id="motes"]
+[ext_resource type="Script" path="res://main_menu/main_menu.gd" id="menu"]
+[ext_resource type="Theme" path="res://main_menu/MenuTheme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/art/main_menu/calibration_bay.png" id="backdrop"]
+[ext_resource type="Texture2D" path="res://assets/art/main_menu/interference_spark.png" id="spark"]
+
+[ext_resource type="Shader" path="res://main_menu/focus_glow.gdshader" id="glow"]
+[ext_resource type="Shader" path="res://main_menu/calibration_light.gdshader" id="light"]
+
+[sub_resource type="ShaderMaterial" id="GlowMaterial"]
+shader = ExtResource("glow")
+
+[sub_resource type="ShaderMaterial" id="LightMaterial"]
+shader = ExtResource("light")
+
+[sub_resource type="Gradient" id="ScrimGradient"]
+offsets = PackedFloat32Array(0, 0.34, 0.53, 0.74)
+colors = PackedColorArray(0.018, 0.03, 0.055, 0.5, 0.018, 0.03, 0.055, 0.44, 0.018, 0.03, 0.055, 0.1, 0.018, 0.03, 0.055, 0)
+
+[sub_resource type="GradientTexture2D" id="ScrimTexture"]
+gradient = SubResource("ScrimGradient")
+width = 1024
+height = 4
+fill_to = Vector2(1, 0)
+
+[sub_resource type="Gradient" id="SparkLife"]
+offsets = PackedFloat32Array(0, 0.29, 0.68, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.78, 0.72, 0.87, 1, 0.57, 1, 1, 1, 0)
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("menu")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+material = SubResource("LightMaterial")
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("backdrop")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Scrim" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("ScrimTexture")
+expand_mode = 1
+
+[node name="Particles" type="CPUParticles2D" parent="."]
+texture_filter = 1
+position = Vector2(742, 329)
+amount = 42
+lifetime = 13.0
+preprocess = 13.0
+texture = ExtResource("spark")
+emission_shape = 3
+emission_rect_extents = Vector2(182, 166)
+direction = Vector2(-0.42, -1)
+spread = 37.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 1.8
+initial_velocity_max = 8.0
+scale_amount_min = 0.75
+scale_amount_max = 1.6
+color_ramp = SubResource("SparkLife")
+
+[node name="Glints" type="Node2D" parent="Particles"]
+script = ExtResource("motes")
+area = Vector2(520, 376)
+count = 62
+
+[node name="PauseShade" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.018, 0.035, 0.074, 0.9)
+
+[node name="Wordmark" type="Label" parent="."]
+offset_left = 61.0
+offset_top = 68.0
+offset_right = 494.0
+offset_bottom = 165.0
+theme_override_colors/font_color = Color(0.88, 0.98, 0.98, 1)
+theme_override_colors/font_shadow_color = Color(0.12, 0.39, 0.41, 0.77)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 72
+text = "单人同行"
+
+[node name="Subtitle" type="Label" parent="."]
+offset_left = 65.0
+offset_top = 174.0
+offset_right = 477.0
+offset_bottom = 198.0
+theme_override_colors/font_color = Color(0.66, 0.84, 0.85, 1)
+theme_override_font_sizes/font_size = 24
+text = "I take two"
+
+[node name="TitleRule" type="ColorRect" parent="."]
+offset_left = 65.0
+offset_top = 209.0
+offset_right = 121.0
+offset_bottom = 211.0
+mouse_filter = 2
+color = Color(0.44, 0.88, 0.81, 0.92)
+
+[node name="FocusGlow" type="ColorRect" parent="."]
+material = SubResource("GlowMaterial")
+mouse_filter = 2
+offset_right = 260.0
+offset_bottom = 52.0
+
+[node name="Rows" type="VBoxContainer" parent="."]
+offset_left = 65.0
+offset_top = 233.0
+offset_right = 455.0
+offset_bottom = 233.0
+
+[node name="Message" type="Label" parent="."]
+offset_left = 65.0
+offset_top = 514.0
+offset_right = 520.0
+offset_bottom = 537.0
+theme_override_colors/font_color = Color(0.89, 0.81, 0.66, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="InputLegend" type="Label" parent="."]
+offset_left = 65.0
+offset_top = 542.0
+offset_right = 552.0
+offset_bottom = 565.0
+theme_override_colors/font_color = Color(0.61, 0.75, 0.79, 1)
+theme_override_font_sizes/font_size = 16
+text = "↑ ↓  选择     Enter  确认     Esc  返回"

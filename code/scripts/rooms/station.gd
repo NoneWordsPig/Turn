@@ -1,7 +1,13 @@
 extends Node2D
-@export_enum("出口", "拉杆", "钥匙/按钮", "日志", "终点") var kind := 0
+const MechanismArt = preload("res://scripts/rooms/mechanism_art.gd")
+var skin: MechanismArt
+
+@export_enum("出口", "拉杆", "印记/拾取物", "日志", "终点", "一次按钮") var kind := 0
+@export var mark_texture: Texture2D
 @export var caption := "出口"
 @export var flag: StringName
+@export var required_flag: StringName
+@export var locked_message := "联锁尚未解除"
 @export var level_wide := false
 @export var reset_on_death := false
 @export var reach := 48.0
@@ -10,22 +16,54 @@ extends Node2D
 
 func _ready() -> void:
 	$Label.text = caption
+	$Label.hide()
+	if mark_texture and $Mark is Sprite2D:
+		$Mark.texture = mark_texture
+	if kind == 1:
+		skin = MechanismArt.attach(self, "lever", Vector2(0, -16))
+		$Mark.hide()
+	elif kind == 5:
+		skin = MechanismArt.attach(self, "button", $Mark.position)
+		$Mark.hide()
 
 func evaluate(room) -> void:
-	if kind == 2:
+	if kind in [2, 5]:
 		var taken: bool = room.flag_on(flag)
+		if kind == 5:
+			skin.show_state("used" if taken else "up", "press" if taken else "release", "button/press" if taken else "button/release")
 		$Mark.modulate.a = 0.28 if taken else 1.0
 		$Label.text = caption + (" ✓" if taken else "")
 	elif kind == 1:
+		var on: bool = room.flag_on(flag)
+		var action := "switch_on" if on else "switch_off"
+		skin.show_state("on" if on else "off", action, "lever/" + action)
 		$Label.text = "%s · %s" % [caption, "开" if room.flag_on(flag) else "关"]
 
 func use(room) -> void:
+	if required_flag and not room.input_on(required_flag):
+		room.tell(locked_message)
+		return
 	match kind:
 		0: room.travel(name)
-		1: room.write_flag(flag, not room.flag_on(flag), level_wide)
+		1:
+			var direction := -1 if room.flag_on(flag) else 1
+			room.player.operate_handle(global_position.x - direction * 10, direction, engage.bind(room, room.player, direction == 1))
 		2:
 			room.write_flag(flag, true, level_wide)
 			if room.flag_on(flag):
 				room.tell("%s ✓" % caption)
-		3: room.read_note(caption, body, pause_reading)
-		4: room.complete()
+		3:
+			room.write_flag(flag, true, level_wide)
+			room.read_note(caption, body, pause_reading)
+		4:
+			room.complete()
+		5:
+			if not room.flag_on(flag):
+				room.player.operate_handle(global_position.x, 0, engage.bind(room, room.player, true))
+
+func engage(room, actor: Node2D, value: bool) -> void:
+	if actor.global_position.distance_to(global_position) > reach or (required_flag and not room.input_on(required_flag)):
+		return
+	room.write_flag(flag, value, level_wide)
+	if kind == 5 and room.flag_on(flag):
+		room.tell("%s ✓" % caption)

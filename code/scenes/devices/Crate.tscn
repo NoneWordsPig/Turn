@@ -1,14 +1,12 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/rooms/crate.gd" id="s"]
+[ext_resource type="Texture2D" path="res://assets/art/crate_scene_lab_idle_00.png" id="art"]
 [sub_resource type="RectangleShape2D" id="box"]
 size = Vector2(36,36)
 [node name="Device" type="CharacterBody2D" groups=["crates"]]
 script = ExtResource("s")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("box")
-[node name="Box" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-18,-18,18,-18,18,18,-18,18)
-color = Color(0.73,0.49,0.23, 1)
-[node name="Stripe" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-16,11,11,-16,16,-16,16,-11,-11,16,-16,16)
-color = Color(0.96,0.77,0.47, 1)
+[node name="Box" type="Sprite2D" parent="."]
+texture = ExtResource("art")
+scale = Vector2(1.125, 1.125)

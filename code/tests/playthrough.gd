@@ -54,6 +54,7 @@ func run() -> void:
 	check(b.is_on_floor() and b.position.y < start_b.y - 20, "inactive B lands on inner platform")
 	await tap("turn")
 	await tap("interact")
+	await ticks(8)
 	check(level.channels.get(&"A", false), "B operates inner switch")
 	await tap("reset")
 	await ticks(15)
@@ -68,13 +69,28 @@ func run() -> void:
 	await tap("inspect_state")
 	check(level.hud.text.contains("实心"), "A sees powered surface bridge")
 	Input.action_press("right")
-	await ticks(204)
+	for frame in 480:
+		await ticks(1)
+		if level.a.position.x > 840:
+			break
 	check(level.a.position.x > 830 and level.a.is_on_floor() and level.b.position == parked_b, "A crosses bridge while B stays at switch")
-	await ticks(157)
+	for frame in 480:
+		await ticks(1)
+		if current_scene != level and current_scene != null:
+			break
 	Input.action_release("right")
 	check(current_scene.scene_file_path.ends_with("LevelTemplate.tscn"), "next level loads")
 	Input.action_press("right")
-	await ticks(180)
+	for frame in 480:
+		await ticks(1)
+		if current_scene.a.finished:
+			break
 	Input.action_release("right")
 	check(current_scene.a.finished and current_scene.b.finished, "final exit completes level for both")
+	var previous_id := current_scene.get_instance_id()
+	current_scene.a.position.y = current_scene.fall_limit + 50
+	await ticks(10)
+	check(current_scene.get_instance_id() == previous_id and paused, "fall keeps the old scene during fade to black")
+	await ticks(54)
+	check(current_scene.get_instance_id() != previous_id and not paused and not root.get_node("RespawnFade").visible, "reloaded level is playable after the reveal")
 	quit(1 if failed else 0)

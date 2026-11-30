@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/respawn_fade.gd" id="effect"]
+
+[node name="RespawnFade" type="CanvasLayer"]
+process_mode = 3
+layer = 32
+visible = false
+script = ExtResource("effect")
+
+[node name="Black" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

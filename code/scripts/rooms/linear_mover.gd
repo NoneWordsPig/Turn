@@ -1,0 +1,98 @@
+@tool
+extends StaticBody2D
+## 头部从放置格沿直线移动。电梯与活塞共用行程、推挤与遇阻检查。
+const AXES := [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]
+const HEAD := preload("res://assets/art/mechanisms/grid/piston.png")
+const DECK := preload("res://assets/art/mechanisms/grid/elevator.png")
+@export var channel: StringName
+@export_enum("右", "下", "左", "上") var direction := 0:
+	set(value):
+		direction = value
+		queue_redraw()
+@export_range(1, 64, 1) var travel_tiles := 3:
+	set(value):
+		travel_tiles = value
+		queue_redraw()
+@export_range(8, 480, 1, "suffix:px/s") var speed := 96.0
+@export var elevator := false
+var home: Vector2
+var distance := 0.0
+var powered := false
+
+func _ready() -> void:
+	home = position
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	process_physics_priority = -20
+	set_physics_process(not Engine.is_editor_hint())
+
+func evaluate(room) -> void:
+	powered = room.input_on(channel)
+
+func restore() -> void:
+	distance = 0
+	position = home
+	powered = false
+	queue_redraw()
+
+func _physics_process(delta: float) -> void:
+	var goal := float(travel_tiles * 32) if powered else 0.0
+	var step := move_toward(distance, goal, speed * delta) - distance
+	while absf(step) > 0.001:
+		var increment := clampf(step, -4.0, 4.0)
+		if not advance(AXES[direction] * increment):
+			return
+		distance += increment
+		step -= increment
+		queue_redraw()
+
+func body_rect(body: PhysicsBody2D) -> Rect2:
+	var collider: CollisionShape2D = body.get_node("CollisionShape2D")
+	return collider.global_transform * collider.shape.get_rect()
+
+func advance(motion: Vector2) -> bool:
+	# 先收集这一小步推到或托住的整组物体，再一起移动，避免把人或箱子挤进墙。
+	var candidates := get_tree().get_nodes_in_group("room_actors") + get_tree().get_nodes_in_group("crates")
+	var moving: Array[PhysicsBody2D] = [self]
+	var ids: Array[RID] = [get_rid()]
+	var index := 0
+	while index < moving.size():
+		var rect := body_rect(moving[index])
+		var next := Rect2(rect.position + motion, rect.size)
+		var top := Rect2(rect.position + Vector2(0.5, -0.6), Vector2(rect.size.x - 1, 0.7))
+		for other: PhysicsBody2D in candidates:
+			if moving.has(other) or not (other.collision_mask & collision_layer):
+				continue
+			var other_rect := body_rect(other)
+			if next.intersects(other_rect) or top.intersects(other_rect):
+				moving.append(other)
+				ids.append(other.get_rid())
+		index += 1
+	collision_mask = collision_layer
+	var query := PhysicsTestMotionParameters2D.new()
+	query.exclude_bodies = ids
+	query.motion = motion
+	query.margin = 0.01
+	for body in moving:
+		query.from = body.global_transform
+		if PhysicsServer2D.body_test_motion(body.get_rid(), query):
+			return false
+	for body in moving:
+		body.global_position += motion
+	return true
+
+func _draw() -> void:
+	var axis: Vector2 = AXES[direction]
+	var extent: Vector2 = $CollisionShape2D.shape.size if has_node("CollisionShape2D") else Vector2(32,32)
+	var middle := extent * 0.5
+	if Engine.is_editor_hint():
+		var end := middle + axis * travel_tiles * 32
+		draw_dashed_line(middle, end, Color("#e8c48b"), 1, 5)
+		draw_circle(end, 3, Color("#e8c48b"))
+	elif not elevator and distance > 0:
+		draw_line(middle - axis * distance, middle, Color("#435b6c"), 10)
+		draw_line(middle - axis * distance, middle, Color("#91a7ac"), 3)
+	if elevator:
+		draw_texture_rect(DECK, Rect2(Vector2.ZERO, extent), false)
+	else:
+		draw_set_transform(middle, axis.angle())
+		draw_texture_rect(HEAD, Rect2(-extent * 0.5, extent), false)

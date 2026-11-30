@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/detector.gd" id="device"]
+
+[sub_resource type="RectangleShape2D" id="box"]
+resource_local_to_scene = true
+size = Vector2(32, 32)
+
+[node name="Detector" type="Area2D" groups=["detectors"]]
+collision_layer = 0
+collision_mask = 7
+script = ExtResource("device")
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(16, 16)
+shape = SubResource("box")

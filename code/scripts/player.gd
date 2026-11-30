@@ -1,21 +1,21 @@
 extends CharacterBody2D
 
 const DashCamera = preload("res://scripts/dash_camera.gd")
-const PlayerArt = preload("res://scripts/player_art.gd")
-const CROUCH_HEIGHT := 22.0
-const CROUCH_SPEED_RATIO := 0.45
 
 @export_group("Run")
-@export_range(60, 600) var run_speed := 238.0
+@export_range(60, 600) var run_speed := 200.0
 ## 从静止到全速的时间（秒）。地面松键和反向会更快地减速。
 @export_range(0.02, 0.25, 0.01) var run_up_time := 0.08
 ## 空中水平加速度相对地面的比例。
 @export_range(0.1, 1.0, 0.05) var air_control := 0.7
+@export_range(40, 180) var crouch_speed := 80.0
+## 跑步循环的播放帧率。待机动画单独计时。
+@export_range(1.0, 24.0, 0.5) var run_animation_fps := 10.0
 @export_group("Jump")
-@export_range(100, 750) var jump_speed := 465.0
+@export_range(100, 750) var jump_speed := 470.0
 @export_range(400, 2000) var gravity := 1250.0
 ## 提前松开跳跃键时，保留的最大上升速度占起跳速度的比例。
-@export_range(0.2, 1.0, 0.05) var jump_release_ratio := 0.50
+@export_range(0.2, 1.0, 0.05) var jump_release_ratio := 0.45
 @export_range(0.0, 0.2, 0.01) var coyote_time := 0.08
 @export_range(0.0, 0.2, 0.01) var jump_buffer_time := 0.10
 @export_group("Dash")
@@ -26,6 +26,8 @@ const CROUCH_SPEED_RATIO := 0.45
 
 var controlled := false:
 	set(value):
+		if controlled and not value and is_node_ready():
+			$Sounds.reset_stride()
 		controlled = value
 		if not value:
 			buffer = 0.0
@@ -33,7 +35,6 @@ var controlled := false:
 			queued_jump = false
 			queued_dash = false
 var finished := false
-var awaiting_control := false
 var can_jump := false
 var dash_direction := 1.0
 var facing := 1.0
@@ -46,56 +47,134 @@ var paused_jump_hold := 0.0
 var paused_jump_released := false
 var queued_jump := false
 var queued_dash := false
-var crouched := false
-var jump_started := false
-var dash_started := false
 
-@onready var body_collision: CollisionShape2D = $CollisionShape2D
-@onready var standing_shape := body_collision.shape as RectangleShape2D
-@onready var standing_offset := body_collision.position
-@onready var body := $Body as Polygon2D
-@onready var standing_body_offset := body.position
+const CROUCH_HEIGHT := 22.0
+var crouching := false
+var figure_clock := 0.0
+enum Motion { IDLE, RUN, CROUCH_IN, CROUCH_IDLE, CROUCH_WALK, CROUCH_OUT, PUSH_IN, PUSH_LOOP, PUSH_HOLD, PUSH_OUT, RISE, APEX, FALL, DASH, CROUCH_START, CROUCH_STOP, PUSH_ONCE, PULL_ONCE, PRESS }
+const FRAME_COUNTS := [8, 8, 4, 4, 6, 4, 3, 6, 2, 3, 4, 3, 9, 5, 2, 2, 6, 6, 5]
+const FRAME_RATES := [5, 18, 24, 6, 12, 24, 24, 14, 6, 24, 24, 24, 12, 50, 24, 24, 24, 24, 24]
+var hand_motion := Motion.IDLE
+var hand_frame := 0.0
+var hand_contact := Callable()
+var hand_stance_x := 0.0
+var figure_row := Motion.IDLE
+var push_contact := 0.0
+var crate_moving := false
+@onready var collider: CollisionShape2D = $CollisionShape2D
+@onready var standing_size: Vector2 = collider.shape.size
 
-var crouching_shape := RectangleShape2D.new()
-var head_clearance := RectangleShape2D.new()
-var art: PlayerArt
+var headroom := RectangleShape2D.new()
 
 func _ready() -> void:
-	crouching_shape.size = Vector2(standing_shape.size.x, CROUCH_HEIGHT)
-	head_clearance.size = Vector2(standing_shape.size.x - safe_margin * 2.0, standing_shape.size.y - CROUCH_HEIGHT)
-	art = PlayerArt.new()
-	art.name = "Art"
-	art.position.y = -2.0
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(art)
-	art.configure(PlayerArt.frames_for("inner" if collision_mask == 2 else "outer"))
+	headroom.size = Vector2(standing_size.x - 0.1, standing_size.y - CROUCH_HEIGHT - 0.1)
 
-func set_crouched(value: bool) -> void:
-	if value == crouched:
+func set_crouching(value: bool) -> void:
+	if crouching == value:
 		return
-	var lower := (standing_shape.size.y - CROUCH_HEIGHT) * 0.5 if value else 0.0
-	crouched = value
-	body_collision.position = standing_offset + Vector2(0, lower)
-	body_collision.shape = crouching_shape if crouched else standing_shape
-	body.scale.y = body_collision.shape.size.y / standing_shape.size.y
-	body.position = standing_body_offset + Vector2(0, lower)
+	crouching = value
+	var height := CROUCH_HEIGHT if value else standing_size.y
+	collider.shape.size.y = height
+	collider.position.y = (standing_size.y - height) / 2.0
+	_set_motion(Motion.CROUCH_IN if value else Motion.CROUCH_OUT)
 
-func update_crouch() -> void:
-	if controlled and is_on_floor() and dash_time <= 0.0 and Input.is_action_pressed("crouch"):
-		set_crouched(true)
-	elif crouched:
-		var query := PhysicsShapeQueryParameters2D.new()
-		query.shape = head_clearance
-		query.transform = global_transform.translated_local(standing_offset - Vector2(0, CROUCH_HEIGHT * 0.5))
-		query.collision_mask = collision_mask
-		query.exclude = [get_rid()]
-		if get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty():
-			set_crouched(false)
+func can_stand() -> bool:
+	# 只检查头顶将要占据的空间，脚下的平台不参与判定。
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = headroom
+	query.transform = global_transform.translated_local(Vector2(0, -CROUCH_HEIGHT / 2.0))
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+func _set_motion(row: Motion) -> void:
+	if figure_row != row:
+		figure_row = row
+		figure_clock = 0.0
+
+## handle_direction is the direction the lever moves in world space, or zero for a button.
+func operate_handle(handle_x: float, handle_direction: int, contact: Callable) -> void:
+	if hand_motion != Motion.IDLE or finished or not controlled:
+		return
+	if absf(handle_x - global_position.x) > 1.0:
+		facing = signf(handle_x - global_position.x)
+	hand_stance_x = handle_x - facing * 13.0
+	dash_time = 0.0
+	buffer = 0.0
+	push_contact = 0.0
+	hand_motion = Motion.PRESS if handle_direction == 0 else (Motion.PUSH_ONCE if handle_direction == facing else Motion.PULL_ONCE)
+	hand_frame = 0.0
+	hand_contact = contact
+	_set_motion(hand_motion)
+
+func end_hand_action() -> void:
+	hand_motion = Motion.IDLE
+	hand_contact = Callable()
+
+func advance_hand_action(delta: float) -> void:
+	hand_frame += delta * float(FRAME_RATES[hand_motion])
+	var contact_frame := 2 if hand_motion == Motion.PRESS else 3
+	if hand_frame >= contact_frame and hand_contact.is_valid():
+		var commit := hand_contact
+		hand_contact = Callable()
+		commit.call()
+	if hand_frame >= float(FRAME_COUNTS[hand_motion]):
+		end_hand_action()
+
+func _motion() -> Motion:
+	var playing := figure_clock < float(FRAME_COUNTS[figure_row])
+	if dash_time > 0:
+		return Motion.DASH
+	if crouching:
+		if figure_row == Motion.CROUCH_IN and playing:
+			return Motion.CROUCH_IN
+		if absf(velocity.x) > 8:
+			if figure_row not in [Motion.CROUCH_START, Motion.CROUCH_WALK] or (figure_row == Motion.CROUCH_START and playing):
+				return Motion.CROUCH_START
+			return Motion.CROUCH_WALK
+		if figure_row == Motion.CROUCH_WALK or (figure_row == Motion.CROUCH_STOP and playing):
+			return Motion.CROUCH_STOP
+		return Motion.CROUCH_IDLE
+	if figure_row == Motion.CROUCH_OUT and playing:
+		return Motion.CROUCH_OUT
+	if not is_on_floor():
+		if absf(velocity.y) < 55:
+			return Motion.APEX
+		return Motion.RISE if velocity.y < 0 else Motion.FALL
+	if push_contact > 0:
+		if figure_row not in [Motion.PUSH_IN, Motion.PUSH_LOOP, Motion.PUSH_HOLD]:
+			return Motion.PUSH_IN
+		if figure_row == Motion.PUSH_IN and playing:
+			return Motion.PUSH_IN
+		return Motion.PUSH_LOOP if crate_moving else Motion.PUSH_HOLD
+	if figure_row in [Motion.PUSH_IN, Motion.PUSH_LOOP, Motion.PUSH_HOLD] or (figure_row == Motion.PUSH_OUT and playing):
+		return Motion.PUSH_OUT
+	return Motion.RUN if absf(velocity.x) > 12 else Motion.IDLE
+
+func _process(delta: float) -> void:
+	if hand_motion != Motion.IDLE:
+		_set_motion(hand_motion)
+		figure_clock = hand_frame
+	elif not finished:
+		_set_motion(_motion())
+		var rate := run_animation_fps if figure_row == Motion.RUN else float(FRAME_RATES[figure_row])
+		figure_clock += delta * rate
+	var count := int(FRAME_COUNTS[figure_row])
+	var one_shot := hand_motion != Motion.IDLE or figure_row in [Motion.CROUCH_IN, Motion.CROUCH_OUT, Motion.PUSH_IN, Motion.PUSH_OUT, Motion.RISE, Motion.APEX, Motion.DASH, Motion.CROUCH_START, Motion.CROUCH_STOP]
+	var frame_index := mini(int(figure_clock), count - 1) if one_shot else int(figure_clock) % count
+	if figure_row == Motion.FALL:
+		var band := int(velocity.y > jump_speed * 0.45) + int(velocity.y > jump_speed * 0.90)
+		frame_index = band * 3 + int(figure_clock) % 3
+	var row := figure_row + (FRAME_COUNTS.size() if collision_mask == 2 else 0)
+	$Figure.frame_coords = Vector2i(frame_index, row)
+	$Figure.scale.x = facing * 1.1
 
 func reset_motion() -> void:
-	set_crouched(false)
-	jump_started = false
-	dash_started = false
+	end_hand_action()
+	$Sounds.reset_stride()
+	set_crouching(false)
+	push_contact = 0
+	_set_motion(Motion.IDLE)
 	velocity = Vector2.ZERO
 	dash_time = 0
 	$Trail.clear()
@@ -118,31 +197,44 @@ func sample_room_transition_input(upward_pause_delta := 0.0) -> void:
 		else:
 			paused_jump_hold += upward_pause_delta
 
-func horizontal_input() -> float:
-	return Input.get_axis("left", "right") if controlled else 0.0
-
 func _physics_process(delta: float) -> void:
-	jump_started = false
-	dash_started = false
-	if finished or awaiting_control:
+	if finished:
 		return
-	update_crouch()
+	if hand_motion != Motion.IDLE:
+		velocity.x = 0
+		if hand_contact.is_valid() and is_on_floor():
+			var step_x := clampf(hand_stance_x - global_position.x, -run_speed * delta, run_speed * delta)
+			if test_move(global_transform.translated(Vector2(step_x, 0)), Vector2.DOWN * 2):
+				velocity.x = step_x / delta
+		velocity.y += gravity * delta
+		move_with_contacts()
+		can_jump = is_on_floor()
+		advance_hand_action(delta)
+		return
+	var started_on_floor := is_on_floor()
+	var before_x := global_position.x
+	var falling := velocity.y
 	buffer = maxf(0, buffer - delta)
 	grace = coyote_time if can_jump else maxf(0, grace - delta)
-	var direction := horizontal_input()
+	var direction := Input.get_axis("left", "right") if controlled else 0.0
+	push_contact = maxf(0, push_contact - delta) if direction * facing > 0 else 0.0
 	if direction and dash_time <= 0:
 		facing = signf(direction)
-	var jump_pressed := controlled and not crouched and (queued_jump or Input.is_action_just_pressed("jump"))
-	var dash_pressed := controlled and not crouched and (queued_dash or Input.is_action_just_pressed("dash"))
+	if controlled and dash_time <= 0:
+		if Input.is_action_pressed("crouch") and is_on_floor():
+			set_crouching(true)
+			buffer = 0.0
+		elif crouching and not Input.is_action_pressed("crouch") and can_stand():
+			set_crouching(false)
+	var jump_pressed := controlled and not crouching and (queued_jump or Input.is_action_just_pressed("jump"))
+	var dash_pressed := controlled and not crouching and (queued_dash or Input.is_action_just_pressed("dash"))
 	queued_jump = false
 	queued_dash = false
 	if jump_pressed:
 		buffer = jump_buffer_time
-	elif crouched:
-		buffer = 0.0
 	if charged and dash_pressed:
-		dash_started = true
 		dash_direction = facing
+		$Sounds.cue("dash")
 		dash_time = dash_duration
 		charged = false
 		grace = 0
@@ -155,10 +247,13 @@ func _physics_process(delta: float) -> void:
 	if dash_time > 0:
 		velocity = Vector2(dash_direction * dash_speed, 0)
 		dash_time -= delta
-		$Trail.stamp($Body)
-		move_and_slide()
+		$Trail.stamp($Figure)
+		move_with_contacts(dash_direction)
 		if is_on_wall():
+			$Sounds.cue("wall")
 			dash_time = 0
+		elif dash_time <= 0:
+			$Sounds.cue("recover")
 		return
 	if controlled:
 		var acceleration := run_speed / run_up_time
@@ -166,12 +261,11 @@ func _physics_process(delta: float) -> void:
 			acceleration *= 1.6
 		if not is_on_floor():
 			acceleration *= air_control
-		var speed := run_speed * CROUCH_SPEED_RATIO if crouched else run_speed
-		velocity.x = move_toward(velocity.x, direction * speed, acceleration * delta)
+		velocity.x = move_toward(velocity.x, direction * (crouch_speed if crouching else run_speed), acceleration * delta)
 	elif is_on_floor():
 		velocity.x = 0.0
-	if controlled and not crouched and (can_jump or grace > 0) and (jump_pressed or buffer > 0):
-		jump_started = true
+	if controlled and (can_jump or grace > 0) and (jump_pressed or buffer > 0):
+		$Sounds.cue("jump")
 		velocity.y = -jump_speed
 		grace = 0
 		buffer = 0
@@ -189,15 +283,33 @@ func _physics_process(delta: float) -> void:
 		steering_jump = false
 	if velocity.y >= jump_speed * 0.15:
 		steering_jump = false
-	move_and_slide()
+	move_with_contacts()
 	if controlled and direction:
 		for index in get_slide_collision_count():
 			var hit := get_slide_collision(index)
-			if absf(hit.get_normal().x) > 0.9 and hit.get_collider().has_method("push"):
-				hit.get_collider().push(self, direction, delta)
+			if hit.get_normal().x * signf(direction) < -0.9 and hit.get_collider().has_method("push"):
+				var moved: float = hit.get_collider().push(self, direction, delta)
+				crate_moving = absf(moved) > 0.01
+				push_contact = 0.09
+				if crate_moving:
+					move_and_collide(Vector2(moved, 0))
+					velocity.x = moved / delta
+				break
 	can_jump = is_on_floor()
+	if controlled:
+		$Sounds.ground_motion(absf(global_position.x - before_x), can_jump, crouching, push_contact > 0, crate_moving)
+		if can_jump and not started_on_floor and falling > 100:
+			$Sounds.cue("land")
 	if can_jump:
 		charged = true
 		steering_jump = false
 	elif is_on_ceiling():
 		steering_jump = false
+
+func move_with_contacts(dash_sign := 0.0) -> void:
+	move_and_slide()
+	for index in get_slide_collision_count():
+		var hit := get_slide_collision(index)
+		var body := hit.get_collider()
+		if body and body.has_method("actor_contact"):
+			body.actor_contact(hit.get_normal(), dash_sign)

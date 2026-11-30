@@ -1,12 +1,14 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/rooms/station.gd" id="s"]
+[ext_resource type="Texture2D" path="res://assets/art/reference/portal.png" id="art"]
 [node name="Device" type="Node2D" groups=["stations"]]
 script = ExtResource("s")
 kind = 0
 caption = "通道"
-[node name="Mark" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-18,0,-18,-54,18,-54,18,0,13,0,13,-49,-13,-49,-13,0)
-color = Color(0.9,0.73,0.35, 1)
+[node name="Mark" type="Sprite2D" parent="."]
+texture = ExtResource("art")
+position = Vector2(0,-27)
+scale = Vector2(0.55,0.58)
 [node name="Label" type="Label" parent="."]
 offset_left = -20.0
 offset_top = -80.0
