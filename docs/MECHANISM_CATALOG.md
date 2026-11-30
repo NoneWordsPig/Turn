@@ -14,14 +14,14 @@
 | Plate / 样板 | 角色或指定类型箱子占用，写入标记。持续模式离开即释放，一次模式保持，翻转模式每次压下翻转 | Flag、Mode、Accept Player、Item Type、Reset On Death | 两侧对象可经 Usable In 筛选；写入本房实时状态 |
 | Door、Bridge、Platform / 样板或组件 | Door、Bridge 根据标记开闭实体；Platform 是固定落脚面 | 使用 `components/`；Channel、Solid When Powered，后者仅限门桥 | Solid In 决定谁碰得到；门桥可读本房或全关标记。将门或桥放在墙面或地面位置即可局部改变地形 |
 | Crate / 样板 | 从侧面持续移动推动，上表面可站立，可保持压板 | Item Type、Push Speed、Reset On Death；Rules 的 Solid In、Usable In | 默认所属世界。可把同一箱体配置为 B 推、A 搭乘，组件测试覆盖。离房后位置保持，R 可复位 |
-| Spikes / 样板；往复危险物 / 组件 | 本世界角色碰到红色区域即在本房重生 | Travel、Period、Disabled By；Travel 非零时往复 | Rules/Usable In 选择受害侧；Disabled By 可读远端状态 |
+| 尖刺 / Spikes | 本世界角色碰到刺尖附近的伤害区即在本房重生 | Direction、Travel、Period、Disabled By | 四向画笔可贴地、墙、顶。Travel 非零时沿设定坐标往复。可挂在同侧活塞或电梯上 |
 | 钥匙＋锁 / 样板 | Token 将 Flag 置真；Door 或有条件出口读取它 | 不同钥匙用不同 Flag。多钥匙锁用 Logic 或 Recipe 汇总 | Token 可选 Level Wide；样板通行印记跨两个 Room 生效，不消耗 |
 | 顺序、无序、计数收集 / 组件 | 拾取各有唯一 ID 的 Token。TurnRecipe 与全关标记计算输出，重复操作不重复计数 | Map/Recipes 中配置 Items、Output、Mode、Needed、Wrong Order；Collector 放在房中用 Output 显示进度 | 任一侧可收集，Token 均开 Level Wide。按序模式支持忽略错误或清空本组已有进度；计数模式在清单中任取 N 个 |
 | 指定位置摆放 / 组合 | 多个 Plate 作插槽，各自只接受一种 Item Type。Logic 取各槽输出的 AND | Accept Player 关、持续模式、各槽不同 Flag；Logic 的 Inputs 与 Output | 同房可跨两侧；搬离即撤销。唯一性由作者设计箱子类型和槽位保证 |
-| 激光发射器、反光镜、分光棱镜、激光接收器 / 组件 | 可从画笔分别放置，旧 Optic 实例可用 Kind 切换。光源沿水平或竖直方向照射；交互旋转镜面，棱镜保留直射并产生反射；接收器更新标记 | Kind、Direction、Slash、Beam Range、Reach、Flag、Level Wide | 光束仅在当前 Room 求交，实体遮挡。镜面与接收器按 Usable In 匹配光源所在世界；可将接收器状态留给其他 Room。每光源最多 32 段 |
+| 激光发射器、反光镜、分光棱镜、激光接收器 | 金色铰链可按交互旋转，灰色固定镜引导光路。棱镜保留直射并增加反射 | Direction、Slash、Adjustable、Beam Range、Project To Inner、Cross Room、Neighbor Feed | 表侧光源默认在两侧分别发射。地形、箱子、镜子按光束所在侧求交。开启 Cross Room 后光束可以穿过两房的实际共边开口。在同一方向重遇同一镜面时终止该回路 |
 | 跨世界环境映射 / 组合 | 表侧水位开关或数量收集输出 `filled`，里侧 Spikes 的 Disabled By 读它，危险区域熄灭 | 触发量来自 Recipe；表现先用区域透明度 | 可跨世界、跨房。组件测试用光线输入验证同一熄灭接口；没有流体模拟 |
-| 弹簧、梯子、绳索、楼梯 / 组件或组合 | Lift 弹簧接触后提供向上速度；梯子和绳索在区域内按住跳跃向上；楼梯用可跳的图块台阶 | Style、Lift Speed、区域碰撞尺寸与摆位 | 按 Usable In 确定角色，仅当前房间。梯绳共用攀升行为，尚无摆绳物理 |
-| AND / OR / 组件 | 读取多个 Flag，写一个本地 Output | Logic 的 Inputs、Output、Condition | 可读来自任一世界的本地／全关状态。建议一层逻辑，避免自引用或循环 |
+| 弹簧、梯子、楼梯 | 普通弹簧接触后弹起。竖井弹簧可设为站稳后按跳跃发射。梯子按住跳跃上行，松开可下降 | Style、Lift Speed、Press To Launch、Ladder Tiles | 梯子的绘制与感应区一起按格延长。跨房梯子在共边两侧各放一段 |
+| 逻辑组合 | 全部满足、任一满足或至少 N 个输入满足时输出 | Inputs、Output、Condition、Minimum Active | 输入可取反。实时压板、光线与保持式侦测器可组合，例如三项里任选两项 |
 | 失效平台 / FadingPlatform | 首次踩到顶面后倒数，离开后继续；消失后等到冷却结束且区域空出再出现 | Contact Delay 默认 0.5 秒、Recovery Delay 默认 2 秒、Size In Tiles | 三种破碎组件都可按格放入任一侧，支持 Rules 和 Reset On Death |
 | 易碎地板 / FragileFloor | 首次踩到顶面后默认 0.5 秒碎裂，保持到复位 | Contact Delay、Size In Tiles | 单次拖出的整块一起碎 |
 | 易碎墙壁 / FragileWall | 横向冲刺撞击侧面时立即碎裂，保持到复位 | Size In Tiles | 普通行走碰墙时保持实体 |

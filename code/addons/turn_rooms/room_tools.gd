@@ -4,7 +4,10 @@ extends EditorPlugin
 const ITEMS := {
 	"拉杆": "devices/Lever", "压板": "devices/Plate", "可推箱": "devices/Crate",
 	"机关门": "Door", "伸缩桥": "Bridge", "逻辑组合": "devices/Logic",
-	"按钮": "devices/Button", "印记": "devices/Token", "地刺": "devices/Spikes", "单向平台": "OneWayPlatform",
+	"按钮": "devices/Button", "印记": "devices/Token",
+	"刺（朝上）": "devices/Spikes", "刺（朝右）": "devices/SpikesRight",
+	"刺（朝下）": "devices/SpikesDown", "刺（朝左）": "devices/SpikesLeft",
+	"单向平台": "OneWayPlatform",
 	"活塞": "devices/Piston", "电梯": "devices/Elevator", "侦测器": "devices/Detector",
 	"失效平台": "devices/FadingPlatform", "易碎地板": "devices/FragileFloor", "易碎墙壁": "devices/FragileWall",
 	"固定平台": "Platform", "升降／弹簧": "devices/Lift",
@@ -16,11 +19,12 @@ const BRUSH_ICONS := preload("res://assets/art/mechanisms/grid/brush_icons.png")
 # 图集从左到右、从上到下每五个一行。菜单顺序可独立调整。
 const ICON_ORDER := [
 	"拉杆", "压板", "可推箱", "机关门", "伸缩桥",
-	"逻辑组合", "按钮", "印记", "地刺", "单向平台",
+	"逻辑组合", "按钮", "印记", "刺（朝上）", "单向平台",
 	"活塞", "电梯", "侦测器", "失效平台", "易碎地板",
 	"易碎墙壁", "固定平台", "升降／弹簧", "激光发射器", "反光镜",
 	"分光棱镜", "激光接收器", "换层门", "记录", "终点",
 ]
+const SPIKE_ICON_TURNS := {"刺（朝右）": 1, "刺（朝下）": 2, "刺（朝左）": 3}
 var invert := CheckButton.new()
 var details := preload("res://addons/turn_rooms/tile_details.gd").new()
 var panel := VBoxContainer.new()
@@ -47,11 +51,7 @@ func _enter_tree() -> void:
 	side.add_item("里世界", 2)
 	tools.add_child(side)
 	for label in ITEMS:
-		var cell := ICON_ORDER.find(label)
-		var icon := AtlasTexture.new()
-		icon.atlas = BRUSH_ICONS
-		icon.region = Rect2((cell % 5) * 32, floori(cell / 5.0) * 32, 32, 32)
-		item.add_icon_item(icon, label)
+		item.add_icon_item(brush_icon(label), label)
 	tools.add_child(item)
 	place.text = "机关画笔"
 	place.toggle_mode = true
@@ -109,6 +109,20 @@ func _enter_tree() -> void:
 	scene_changed.connect(scene_switched)
 	get_tree().node_added.connect(extend_tooltip)
 	scene_switched(EditorInterface.get_edited_scene_root())
+
+func brush_icon(label: String) -> Texture2D:
+	var turns: int = SPIKE_ICON_TURNS.get(label, 0)
+	var cell := ICON_ORDER.find("刺（朝上）" if turns > 0 else label)
+	var region := Rect2i((cell % 5) * 32, floori(cell / 5.0) * 32, 32, 32)
+	if turns > 0:
+		var pixels: Image = BRUSH_ICONS.get_image().get_region(region)
+		for i in turns:
+			pixels.rotate_90(CLOCKWISE)
+		return ImageTexture.create_from_image(pixels)
+	var icon := AtlasTexture.new()
+	icon.atlas = BRUSH_ICONS
+	icon.region = Rect2(region)
+	return icon
 
 func _exit_tree() -> void:
 	get_tree().node_added.disconnect(extend_tooltip)
@@ -231,7 +245,9 @@ func place_device(world: Node2D, cells: Rect2i) -> void:
 		device.position = corner
 	elif device.is_in_group("stations") or device.is_in_group("floor_doors"):
 		device.position = corner + Vector2(16, 32)
-	elif device.is_in_group("crates") or device.is_in_group("plates") or device.is_in_group("hazards"):
+	elif device.is_in_group("hazards"):
+		device.position = corner + Vector2(16, 16) + device.brush_offset()
+	elif device.is_in_group("crates") or device.is_in_group("plates"):
 		var shape_node := device.get_node("CollisionShape2D") as CollisionShape2D
 		var box := shape_node.shape as RectangleShape2D
 		device.position = corner + Vector2(16, CELL - box.size.y * 0.5) - shape_node.position

@@ -7,4 +7,5 @@ script = ExtResource("map")
 layout = "res://floors/01_living/Living.tscn"
 first_room = "res://floors/01_living/LivingStart.tscn"
 next_floor = "res://floors/02_lab/Lab.tscn"
-world_switch = 1
+world_switch = 2
+unlock_flag = &"paired"

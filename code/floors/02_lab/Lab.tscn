@@ -1,9 +1,42 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/rooms/level_start.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/rooms/course_floor.gd" id="level"]
 [ext_resource type="Resource" path="res://floors/02_lab/Lab.tres" id="map"]
-[ext_resource type="PackedScene" path="res://floors/02_lab/LabStart.tscn" id="start"]
 [ext_resource type="Script" path="res://scripts/rooms/floor_overview.gd" id="overview"]
+
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab01.tscn" id="Lab01"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab02.tscn" id="Lab02"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab03.tscn" id="Lab03"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab04.tscn" id="Lab04"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab05.tscn" id="Lab05"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab06.tscn" id="Lab06"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab07.tscn" id="Lab07"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab08.tscn" id="Lab08"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab09.tscn" id="Lab09"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab10.tscn" id="Lab10"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab11.tscn" id="Lab11"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab12.tscn" id="Lab12"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab13.tscn" id="Lab13"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab14.tscn" id="Lab14"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab15.tscn" id="Lab15"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab16.tscn" id="Lab16"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab17.tscn" id="Lab17"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab18.tscn" id="Lab18"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab19.tscn" id="Lab19"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab20.tscn" id="Lab20"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/Lab21.tscn" id="Lab21"]
+
+[ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex01.tscn" id="LabAnnex01"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex02.tscn" id="LabAnnex02"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex03.tscn" id="LabAnnex03"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex04.tscn" id="LabAnnex04"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex05.tscn" id="LabAnnex05"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex06.tscn" id="LabAnnex06"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex07.tscn" id="LabAnnex07"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex08.tscn" id="LabAnnex08"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex09.tscn" id="LabAnnex09"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex10.tscn" id="LabAnnex10"]
+[ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex11.tscn" id="LabAnnex11"]
 
 [node name="Lab" type="Node2D"]
 script = ExtResource("level")
@@ -11,7 +44,101 @@ map = ExtResource("map")
 room_pan_seconds = 0.20
 room_pause_seconds = 0.24
 
-[node name="LabStart" parent="." instance=ExtResource("start")]
+[node name="Lab01" parent="." instance=ExtResource("Lab01")]
+position = Vector2(0, 0)
+
+[node name="Lab02" parent="." instance=ExtResource("Lab02")]
+position = Vector2(1024, 0)
+
+[node name="Lab03" parent="." instance=ExtResource("Lab03")]
+position = Vector2(2048, 0)
+
+[node name="LabAnnex01" parent="." instance=ExtResource("LabAnnex01")]
+position = Vector2(3072, 0)
+
+[node name="Lab04" parent="." instance=ExtResource("Lab04")]
+position = Vector2(4096, 0)
+
+[node name="Lab05" parent="." instance=ExtResource("Lab05")]
+position = Vector2(5120, 0)
+
+[node name="LabAnnex02" parent="." instance=ExtResource("LabAnnex02")]
+position = Vector2(5120, -576)
+
+[node name="Lab06" parent="." instance=ExtResource("Lab06")]
+position = Vector2(5120, -1152)
+
+[node name="Lab07" parent="." instance=ExtResource("Lab07")]
+position = Vector2(5120, -1728)
+
+[node name="LabAnnex03" parent="." instance=ExtResource("LabAnnex03")]
+position = Vector2(5120, -2304)
+
+[node name="Lab08" parent="." instance=ExtResource("Lab08")]
+position = Vector2(6144, -2304)
+
+[node name="Lab09" parent="." instance=ExtResource("Lab09")]
+position = Vector2(7680, -2304)
+
+[node name="LabAnnex04" parent="." instance=ExtResource("LabAnnex04")]
+position = Vector2(7680, -1728)
+
+[node name="Lab10" parent="." instance=ExtResource("Lab10")]
+position = Vector2(7680, -1152)
+
+[node name="LabAnnex05" parent="." instance=ExtResource("LabAnnex05")]
+position = Vector2(7680, -576)
+
+[node name="Lab11" parent="." instance=ExtResource("Lab11")]
+position = Vector2(7680, 0)
+
+[node name="Lab12" parent="." instance=ExtResource("Lab12")]
+position = Vector2(8704, 0)
+
+[node name="LabAnnex06" parent="." instance=ExtResource("LabAnnex06")]
+position = Vector2(8704, -576)
+
+[node name="Lab13" parent="." instance=ExtResource("Lab13")]
+position = Vector2(8704, -1152)
+
+[node name="Lab14" parent="." instance=ExtResource("Lab14")]
+position = Vector2(8704, -1728)
+
+[node name="LabAnnex07" parent="." instance=ExtResource("LabAnnex07")]
+position = Vector2(8704, -2304)
+
+[node name="Lab15" parent="." instance=ExtResource("Lab15")]
+position = Vector2(9728, -2304)
+
+[node name="Lab16" parent="." instance=ExtResource("Lab16")]
+position = Vector2(10752, -2304)
+
+[node name="LabAnnex08" parent="." instance=ExtResource("LabAnnex08")]
+position = Vector2(10752, -1728)
+
+[node name="Lab17" parent="." instance=ExtResource("Lab17")]
+position = Vector2(10752, -1152)
+
+[node name="Lab18" parent="." instance=ExtResource("Lab18")]
+position = Vector2(11776, -1152)
+
+[node name="LabAnnex09" parent="." instance=ExtResource("LabAnnex09")]
+position = Vector2(13312, -1152)
+
+[node name="Lab19" parent="." instance=ExtResource("Lab19")]
+position = Vector2(13312, -576)
+
+[node name="LabAnnex10" parent="." instance=ExtResource("LabAnnex10")]
+position = Vector2(13312, 0)
+
+[node name="Lab20" parent="." instance=ExtResource("Lab20")]
+position = Vector2(14336, 0)
+
+[node name="LabAnnex11" parent="." instance=ExtResource("LabAnnex11")]
+position = Vector2(14336, -576)
+
+[node name="Lab21" parent="." instance=ExtResource("Lab21")]
+position = Vector2(14336, -1152)
 
 [node name="Overview" type="Node2D" parent="."]
 z_index = 100

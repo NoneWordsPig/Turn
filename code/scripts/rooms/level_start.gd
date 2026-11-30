@@ -199,6 +199,9 @@ func _physics_process(delta: float) -> void:
 		target_side = 3-side
 	if target_side != side:
 		select_side(target_side)
+	# 所有光源先传播，再采样接收器。跨房信号不依赖房间在树里的排列顺序。
+	for room in rooms:
+		room.cast_beams()
 	for room in rooms:
 		if room != active:
 			room.update_devices()

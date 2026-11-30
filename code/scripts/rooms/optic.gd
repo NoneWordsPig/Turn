@@ -20,6 +20,14 @@ var skin: MechanismArt
 		slash = value
 		queue_redraw()
 @export var beam_range := 900.0
+## 表侧发射器在同一位置向里侧投光，两束光分别与各自世界碰撞。
+@export var project_to_inner := true
+## 光束可穿过共边的开口进入相邻房间，墙和遮光箱依然挡光。
+@export var cross_room := false
+## 此接收器由邻房供光。F6 单独运行时模拟该输入。
+@export var neighbor_feed := false
+## 固定镜作为光路的路标。带金色铰链的镜面可以用交互键旋转。
+@export var adjustable := true
 @export var flag: StringName = &"light"
 @export var level_wide := false
 @export var caption := "旋转镜面"
@@ -30,8 +38,10 @@ var showing_light := false
 var lines := PackedVector2Array()
 
 func _validate_property(property: Dictionary) -> void:
-	if (property.name in [&"direction", &"beam_range"] and kind != 0
+	if (property.name in [&"direction", &"beam_range", &"project_to_inner", &"cross_room"] and kind != 0
+			or property.name == &"neighbor_feed" and kind != 3
 			or property.name == &"slash" and kind not in [1, 2]
+			or property.name == &"adjustable" and kind not in [1, 2]
 			or property.name in [&"flag", &"level_wide"] and kind != 3):
 		property.usage &= ~PROPERTY_USAGE_EDITOR
 
@@ -43,15 +53,19 @@ func _ready() -> void:
 			skin.show_state("glow")
 
 func can_use() -> bool:
-	return kind == 1 or kind == 2
+	return adjustable and kind in [1, 2]
 
 func use(room) -> void:
+	if not can_use():
+		return
 	if required_flag and not room.input_on(required_flag):
 		room.tell("校准台待授权 · 请在表侧领取通行印记")
 		return
 	slash = not slash
 
 func _draw() -> void:
+	if kind in [1, 2]:
+		draw_circle(Vector2(10, -10), 3.5, Color.GOLD if adjustable else Color.SLATE_GRAY)
 	if skin:
 		if not lines.is_empty():
 			draw_multiline(lines, Color(0.88, 0.79, 0.28, 0.20), 6)
@@ -80,23 +94,35 @@ func shine(room) -> void:
 	if kind != 0:
 		return
 	lines.clear()
+	var home: int = room.world_of(self)
+	trace(room, home, room.side == home or not project_to_inner)
+	if home == 1 and project_to_inner:
+		trace(room, 2, room.side == 2)
+	queue_redraw()
+
+func trace(room, side: int, draw_beam: bool) -> void:
 	var axes := [Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT,Vector2.UP]
-	var paths := [[global_position, axes[direction]]]
+	var paths := [[global_position, axes[direction], room, beam_range]]
 	var seen := {}
-	var side: int = room.world_of(self)
-	while not paths.is_empty() and lines.size() < 64:
+	while not paths.is_empty():
 		var path: Array = paths.pop_back()
 		var start: Vector2 = path[0]
 		var ray: Vector2 = path[1]
-		var end := start + ray * beam_range
+		var chamber = path[2]
+		var remaining: float = path[3]
+		var rect := Rect2(chamber.to_global(chamber.bounds.position), chamber.bounds.size)
+		var edge := rect.end.x-start.x if ray.x > 0 else start.x-rect.position.x
+		if ray.y != 0:
+			edge = rect.end.y-start.y if ray.y > 0 else start.y-rect.position.y
+		var nearest := clampf(edge, 0, remaining)
+		var end := start + ray * nearest
 		var wall := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(start, end, side))
-		var nearest := beam_range
 		if not wall.is_empty():
 			end = wall.position
 			nearest = start.distance_to(end)
 		var hit
-		for obj in room.devices:
-			if not obj.is_in_group("optics") or obj.kind == 0 or not room.accepts(obj, side):
+		for obj in chamber.optics:
+			if obj.kind == 0 or not chamber.accepts(obj, side):
 				continue
 			var offset: Vector2 = obj.global_position - start
 			var along := offset.dot(ray)
@@ -104,9 +130,16 @@ func shine(room) -> void:
 				hit = obj
 				nearest = along
 				end = start + ray * along
-		lines.append(to_local(start))
-		lines.append(to_local(end))
+		if draw_beam:
+			lines.append(to_local(start))
+			lines.append(to_local(end))
 		if hit == null:
+			if cross_room and chamber.host and wall.is_empty() and edge >= 0 and edge + 1 < remaining:
+				var across := end + ray * 0.5
+				for neighbor in chamber.host.rooms:
+					if neighbor != chamber and neighbor.bounds.has_point(neighbor.to_local(across)):
+						paths.append([across, ray, neighbor, remaining-edge-0.5])
+						break
 			continue
 		var key := str(hit.get_instance_id()) + str(ray)
 		if seen.has(key):
@@ -118,15 +151,16 @@ func shine(room) -> void:
 			var reflected := Vector2(ray.y, ray.x)
 			if hit.slash:
 				reflected = -reflected
-			paths.append([end, reflected])
+			paths.append([end, reflected, chamber, beam_range])
 			if hit.kind == 2:
-				paths.append([end, ray])
-	queue_redraw()
+				paths.append([end, ray, chamber, beam_range])
 
 func sample(room) -> void:
 	if kind in [1, 2]:
 		skin.show_state("angle_a" if slash else "angle_b", "rotate_b_to_a" if slash else "rotate_a_to_b", "optic_mirror/rotate")
 	if kind == 3:
+		if neighbor_feed and not room.host:
+			lit = true
 		lit = lit and (not required_flag or room.input_on(required_flag))
 		showing_light = lit
 		var action := "light_up" if lit else "dim"

@@ -5,6 +5,8 @@ const Bindings = preload("res://main_menu/bindings.gd")
 const LevelMap = preload("res://scripts/rooms/level_map.gd")
 const SIDE_WALL_THICKNESS := 16.0
 @export var preview_map: LevelMap
+## F6 单房试玩时预置此前房间已取得的全层标记。
+@export var solo_start_flags: PackedStringArray
 ## 本地坐标中的房间矩形；在 Level 画布中与相邻 Room 共边。
 @export var bounds := Rect2(0, 0, 1024, 576):
 	set(value):
@@ -46,6 +48,7 @@ var inspecting := false
 var notice := ""
 var notice_time := 0.0
 var devices: Array[Node] = []
+var optics: Array[Node] = []
 var floor_doors: Array[Area2D] = []
 var original_colors := {}
 
@@ -63,12 +66,16 @@ func _ready() -> void:
 	run = get_tree().get_meta("turn_run", {"map": preview_map, "flags": {}, "entry": &"Start"})
 	get_tree().set_meta("turn_run", run)
 	flags = run.flags
+	if not get_parent().has_method("select_side"):
+		for key in solo_start_flags:
+			flags[StringName(key)] = true
 	for world in [$Surface, $Inner]:
 		for obj in world.get_children():
 			devices.append(obj)
 			if obj.is_in_group("floor_doors"):
 				floor_doors.append(obj)
 			if obj.is_in_group("optics"):
+				optics.append(obj)
 				initial_slash[obj] = obj.slash
 			original_colors[obj] = obj.modulate
 			var mask := rule(obj, "solid_in", world_of(obj))
@@ -326,13 +333,17 @@ func restore_actor(actor) -> void:
 		solo_view.frame(self, player)
 	tell("%s 已在本房间重生" % actor.name)
 
+func cast_beams() -> void:
+	for optic in optics:
+		if optic.kind == 0:
+			optic.shine(self)
+
 func update_devices() -> void:
 	if run.map:
 		for recipe in run.map.recipes:
 			flags[recipe.output] = recipe.target() > 0 and recipe.count(flags) >= recipe.target()
-	for obj in devices:
-		if obj.has_method("shine"):
-			obj.shine(self)
+	if not host:
+		cast_beams()
 	for obj in devices:
 		if obj.has_method("sample"):
 			obj.sample(self)

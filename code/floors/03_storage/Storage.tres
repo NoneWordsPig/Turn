@@ -2,8 +2,25 @@
 
 [ext_resource type="Script" path="res://scripts/rooms/level_map.gd" id="map"]
 
+[ext_resource type="Script" path="res://scripts/rooms/recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="storageannex15_ordered"]
+script = ExtResource("recipe")
+items = PackedStringArray("storageannex15_key1", "storageannex15_key3", "storageannex15_key0", "storageannex15_key2")
+output = &"storageannex15_ordered"
+mode = 2
+wrong_order = 1
+
 [resource]
 script = ExtResource("map")
 layout = "res://floors/03_storage/Storage.tscn"
-first_room = "res://floors/03_storage/StorageStart.tscn"
+first_room = "res://floors/03_storage/Storage01.tscn"
 next_floor = "res://floors/04_lab_return/LabReturn.tscn"
+
+
+
+
+
+
+
+recipes = Array[ExtResource("recipe")]([SubResource("storageannex15_ordered")])

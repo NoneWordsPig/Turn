@@ -2,7 +2,31 @@
 
 [ext_resource type="Script" path="res://scripts/rooms/level_map.gd" id="map"]
 
+[ext_resource type="Script" path="res://scripts/rooms/recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="labreturnannex07_ordered"]
+script = ExtResource("recipe")
+items = PackedStringArray("labreturnannex07_key3", "labreturnannex07_key1", "labreturnannex07_key2", "labreturnannex07_key0")
+output = &"labreturnannex07_ordered"
+mode = 2
+wrong_order = 1
+
+[sub_resource type="Resource" id="labreturnannex08_ordered"]
+script = ExtResource("recipe")
+items = PackedStringArray("labreturnannex08_key1", "labreturnannex08_key3", "labreturnannex08_key0", "labreturnannex08_key2")
+output = &"labreturnannex08_ordered"
+mode = 2
+wrong_order = 1
+
 [resource]
 script = ExtResource("map")
 layout = "res://floors/04_lab_return/LabReturn.tscn"
-first_room = "res://floors/04_lab_return/LabReturnStart.tscn"
+first_room = "res://floors/04_lab_return/LabReturn01.tscn"
+
+
+
+
+
+
+
+recipes = Array[ExtResource("recipe")]([SubResource("labreturnannex07_ordered"), SubResource("labreturnannex08_ordered")])

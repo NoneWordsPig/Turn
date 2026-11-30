@@ -1,19 +1,146 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://yfh0y0yrogm6"]
 
-[ext_resource type="Script" path="res://scripts/rooms/level_start.gd" id="level"]
+[ext_resource type="PackedScene" uid="uid://cfu4i4u2iud60" path="res://floors/01_living/Living_1.tscn" id="5_4lfi4"]
+[ext_resource type="PackedScene" uid="uid://ca4vqyh6cu1mo" path="res://floors/01_living/Living_2.tscn" id="6_ggvdf"]
+[ext_resource type="PackedScene" uid="uid://c3yvn5cvw2pdk" path="res://floors/01_living/Living_3.tscn" id="7_8rqc2"]
+[ext_resource type="Script" path="res://scripts/rooms/course_floor.gd" id="level"]
 [ext_resource type="Resource" path="res://floors/01_living/Living.tres" id="map"]
-[ext_resource type="PackedScene" path="res://floors/01_living/LivingStart.tscn" id="start"]
-[ext_resource type="Script" path="res://scripts/rooms/floor_overview.gd" id="overview"]
+[ext_resource type="Script" uid="uid://c2kf7ddaod8tf" path="res://scripts/rooms/floor_overview.gd" id="overview"]
+[ext_resource type="PackedScene" uid="uid://btw0jewkvj24x" path="res://floors/01_living/LivingStart.tscn" id="start"]
 
-[node name="Living" type="Node2D"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living05.tscn" id="Living05"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living06.tscn" id="Living06"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living07.tscn" id="Living07"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living08.tscn" id="Living08"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living09.tscn" id="Living09"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living10.tscn" id="Living10"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living11.tscn" id="Living11"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living12.tscn" id="Living12"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living13.tscn" id="Living13"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living14.tscn" id="Living14"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living15.tscn" id="Living15"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living16.tscn" id="Living16"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living17.tscn" id="Living17"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living18.tscn" id="Living18"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living19.tscn" id="Living19"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living20.tscn" id="Living20"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living21.tscn" id="Living21"]
+
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex01.tscn" id="LivingAnnex01"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex02.tscn" id="LivingAnnex02"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex03.tscn" id="LivingAnnex03"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex04.tscn" id="LivingAnnex04"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex05.tscn" id="LivingAnnex05"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex06.tscn" id="LivingAnnex06"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex07.tscn" id="LivingAnnex07"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex08.tscn" id="LivingAnnex08"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex09.tscn" id="LivingAnnex09"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex10.tscn" id="LivingAnnex10"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex11.tscn" id="LivingAnnex11"]
+
+[node name="Living" type="Node2D" unique_id=1077102967]
 script = ExtResource("level")
 map = ExtResource("map")
-room_pan_seconds = 0.20
+room_pan_seconds = 0.2
 room_pause_seconds = 0.24
 
-[node name="LivingStart" parent="." instance=ExtResource("start")]
+[node name="LivingStart" parent="." unique_id=671615261 instance=ExtResource("start")]
+position = Vector2(0, 0)
 
-[node name="Overview" type="Node2D" parent="."]
+[node name="Overview" type="Node2D" parent="." unique_id=282065388]
 z_index = 100
 script = ExtResource("overview")
 metadata/_edit_lock_ = true
+
+[node name="Living1" parent="." unique_id=1868937289 instance=ExtResource("5_4lfi4")]
+position = Vector2(1024, 0)
+
+[node name="Living2" parent="." unique_id=1199226255 instance=ExtResource("6_ggvdf")]
+position = Vector2(2048, 0)
+
+[node name="LivingStart2" parent="." unique_id=1754902739 instance=ExtResource("7_8rqc2")]
+position = Vector2(3072, 0)
+
+[node name="Living05" parent="." instance=ExtResource("Living05")]
+position = Vector2(4096, 0)
+
+[node name="LivingAnnex01" parent="." instance=ExtResource("LivingAnnex01")]
+position = Vector2(4096, 576)
+
+[node name="Living06" parent="." instance=ExtResource("Living06")]
+position = Vector2(4096, 1152)
+
+[node name="LivingAnnex02" parent="." instance=ExtResource("LivingAnnex02")]
+position = Vector2(4096, 1728)
+
+[node name="Living07" parent="." instance=ExtResource("Living07")]
+position = Vector2(4096, 2304)
+
+[node name="LivingAnnex03" parent="." instance=ExtResource("LivingAnnex03")]
+position = Vector2(5120, 2304)
+
+[node name="Living08" parent="." instance=ExtResource("Living08")]
+position = Vector2(5120, 1728)
+
+[node name="LivingAnnex04" parent="." instance=ExtResource("LivingAnnex04")]
+position = Vector2(5120, 1152)
+
+[node name="Living09" parent="." instance=ExtResource("Living09")]
+position = Vector2(5120, 576)
+
+[node name="LivingAnnex05" parent="." instance=ExtResource("LivingAnnex05")]
+position = Vector2(5120, 0)
+
+[node name="Living10" parent="." instance=ExtResource("Living10")]
+position = Vector2(6144, 0)
+
+[node name="LivingAnnex06" parent="." instance=ExtResource("LivingAnnex06")]
+position = Vector2(6144, -576)
+
+[node name="Living11" parent="." instance=ExtResource("Living11")]
+position = Vector2(6144, -1152)
+
+[node name="Living12" parent="." instance=ExtResource("Living12")]
+position = Vector2(7168, -1152)
+
+[node name="Living13" parent="." instance=ExtResource("Living13")]
+position = Vector2(8704, -1152)
+
+[node name="LivingAnnex07" parent="." instance=ExtResource("LivingAnnex07")]
+position = Vector2(8704, -576)
+
+[node name="Living14" parent="." instance=ExtResource("Living14")]
+position = Vector2(8704, 0)
+
+[node name="Living15" parent="." instance=ExtResource("Living15")]
+position = Vector2(8704, 576)
+
+[node name="LivingAnnex08" parent="." instance=ExtResource("LivingAnnex08")]
+position = Vector2(8704, 1152)
+
+[node name="Living16" parent="." instance=ExtResource("Living16")]
+position = Vector2(9728, 1152)
+
+[node name="Living17" parent="." instance=ExtResource("Living17")]
+position = Vector2(9728, 576)
+
+[node name="LivingAnnex09" parent="." instance=ExtResource("LivingAnnex09")]
+position = Vector2(9728, 0)
+
+[node name="Living18" parent="." instance=ExtResource("Living18")]
+position = Vector2(10752, 0)
+
+[node name="LivingAnnex10" parent="." instance=ExtResource("LivingAnnex10")]
+position = Vector2(10752, 576)
+
+[node name="Living19" parent="." instance=ExtResource("Living19")]
+position = Vector2(10752, 1152)
+
+[node name="Living20" parent="." instance=ExtResource("Living20")]
+position = Vector2(11776, 1152)
+
+[node name="LivingAnnex11" parent="." instance=ExtResource("LivingAnnex11")]
+position = Vector2(11776, 576)
+
+[node name="Living21" parent="." instance=ExtResource("Living21")]
+position = Vector2(11776, 0)
