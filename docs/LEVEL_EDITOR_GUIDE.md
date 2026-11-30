@@ -1,10 +1,10 @@
 # 《单人同行》 关卡制作指南
 
-用 Godot 4.6.3 标准版打开项目。本文的 `res://` 指仓库的 `code/`。以下以开发样板说明编辑器操作。正篇的能力开放与剧情节点查[游戏剧情](游戏剧情.md)，Room、Level 与验收规则查[关卡生成规范](LEVEL_GENERATION_STANDARD.md)。
+用 Godot 4.6.3 标准版打开项目。本文的 `res://` 指仓库的 `code/`。开工前可根据[制关规范](LEVEL_GENERATION_STANDARD.md#先写玩家要发现的规则)确定观察点、通路和出口条件。房间节点结构见 [Room 场景契约](LEVEL_GENERATION_STANDARD.md#room-场景契约)，各组件的字段见[机关目录](MECHANISM_CATALOG.md)。
 
 ## 启动游戏
 
-Windows 双击 `code/Edit TURN.cmd`，直接打开一层总图。也可以在 Godot 项目管理器导入 `code/project.godot`。**F5** 打开标题界面，新建游戏从生活区独立培养室开始，按剧情推进至登艇口。打开单间按 **F6** 试地形，打开楼层总图按 **F6** 试接缝和换层。**F8** 停止。旧剧情原型可打开 `res://scenes/story/quarters/Quarters.tscn` 按 F6。
+Windows 双击 `code/Edit TURN.cmd` 打开 `res://floors/01_living/Living.tscn` 手作总图。也可以在 Godot 项目管理器导入 `code/project.godot`。正篇总图在 `res://floors/story/`，**F5** 从标题进入。打开单间按 **F6** 试地形，打开楼层总图按 **F6** 试接缝和换层。**F8** 停止。旧剧情原型可打开 `res://scenes/story/quarters/Quarters.tscn` 按 F6。
 
 Windows 上也可以双击 `code/Play TURN.cmd` 打开标题界面。启动器在 PATH 中查找 `godot.exe`。首次找不到时，在弹窗中选已解压的 Godot 4.6.3 可执行文件。下次可直接双击启动，想更换引擎时删除本机的 `code/.godot/launcher-path.txt`。
 
@@ -96,7 +96,7 @@ Windows 上也可以双击 `code/Play TURN.cmd` 打开标题界面。启动器�
 | 第一层 · 生活区 | `01_living` | `Living.tscn` |
 | 第二层 · 实验区 | `02_lab` | `Lab.tscn` |
 | 第三层 · 仓库区 | `03_storage` | `Storage.tscn` |
-| 第四层 · 重返二层，异变实验区与尾声 | `04_lab_return` | `LabReturn.tscn` |
+| 第四阶段 · 重返二层，异变实验区与尾声 | `04_lab_return` | `LabReturn.tscn` |
 
 **画单间。** 打开 `floors/01_living/LivingStart.tscn`，选左侧 **Surface → Terrain**。底部 TileMap 面板选择“生活区”图集，点第一行的地块，在中央画布拖动左键画地面，右键擦除。用矩形工具一次填一片。每格 32 × 32 像素。改里侧地形时，切换 Surface 与 Inner 旁的眼睛，再选 **Inner → Terrain**。按 Ctrl+S、F6，在刚画的地方走一遍。编辑 A、B 出生点用 **Entries → Start** 下面的两个标记。
 
@@ -207,7 +207,7 @@ Demo 从中庭开始。A/D 或左右键移动，**S/↓ 下蹲、Z 跳、C 水�
 5. 需要钥匙才能通过时，在路上摆实体 Door，令 Channel 读取 Token 写入的 Level Wide 标记。只有设计明确说明的传送或跨 Level 才放 Portal，并在 Routes 填 Source Room、Exit Id、Target Room、Entry、条件与转场。
 6. 打开自己的 Level 启动场景按 F6，即可从新地图的首房玩完整路线。直接 F6 某个 Room 时，之前房间取得的标记为空；验证跨房门锁请从整个 Level 开始。菜单 **项目 → 将项目打包为 ZIP** 可分享可编辑工程，或在仓库根目录运行 `./code/tools/Export-Level.ps1 -Level scenes/levels/RelayCircuit.tscn -OutZip ./Circuit.zip`，收件人解压后导入 project.godot。
 
-更多组件的参数、可复用范围和自动检查命令见 [机关目录](MECHANISM_CATALOG.md) 与 [关卡生成规范](LEVEL_GENERATION_STANDARD.md)。
+组件参数见[机关目录](MECHANISM_CATALOG.md)，写完地图后按[每关提交前的验收](LEVEL_GENERATION_STANDARD.md#每关提交前的验收)做结构检查和试玩。
 
 ### 正篇舱门与检修层
 
