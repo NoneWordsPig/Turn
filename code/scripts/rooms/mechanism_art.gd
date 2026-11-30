@@ -4,21 +4,12 @@ var device: String
 var resting: StringName
 var voice := AudioStreamPlayer2D.new()
 
-static func attach(owner_node: Node2D, family: String, center := Vector2.ZERO):
-	var world := "lab"
-	var ancestor := owner_node.get_parent()
-	while ancestor:
-		if ancestor.name == &"Inner":
-			world = "inner"
-			break
-		if ancestor.has_method("world_of"):
-			world = ancestor.surface_skin
-			break
-		ancestor = ancestor.get_parent()
+static func attach(owner_node: Node2D, family: String, center := Vector2.ZERO, frames: SpriteFrames = null):
+	var world := preload("res://scripts/rooms/room_tile_art.gd").world_name(owner_node)
 	var skin = new()
 	skin.name = "MechanismArt"
 	skin.device = family
-	skin.sprite_frames = load("res://assets/art/mechanisms/%s_%s.tres" % [family, world])
+	skin.sprite_frames = frames if frames else load("res://assets/art/mechanisms/%s_%s.tres" % [family, world])
 	skin.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	skin.position = center
 	owner_node.add_child(skin)

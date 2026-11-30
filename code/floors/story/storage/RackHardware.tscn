@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://components/Platform.tscn" id="platform"]
+[ext_resource type="Script" path="res://scripts/rooms/platform_art.gd" id="art"]
+
+[node name="RackHardware" instance=ExtResource("platform")]
+
+[node name="Plate" parent="." index="0"]
+polygon = PackedVector2Array()
+texture_filter = 1
+script = ExtResource("art")
+fixed_rack = true

@@ -168,18 +168,19 @@ func return_to_title() -> Error:
 	return error
 
 func _unhandled_input(event: InputEvent) -> void:
-	if active_slot == 0 or not event.is_action_pressed("pause_game") or event.is_echo():
+	if not event.is_action_pressed("pause_game") or event.is_echo():
 		return
 	var level := get_tree().current_scene
-	if level == null or get_tree().paused or not FLOOR_NAMES.has(level.scene_file_path):
+	if level == null or get_tree().paused or not level.has_method("restart_current_room"):
 		return
-	if level.active == null or level.active.busy:
+	var room = level.active if level.has_method("select_side") else level
+	if room == null or room.busy:
 		return
 	get_viewport().set_input_as_handled()
-	_open_pause.call_deferred(level)
+	_open_pause.call_deferred(level, room)
 
-func _open_pause(level: Node) -> void:
-	if not is_instance_valid(level) or get_tree().current_scene != level or get_tree().paused or level.active.busy:
+func _open_pause(level: Node, room: Node) -> void:
+	if not is_instance_valid(level) or get_tree().current_scene != level or get_tree().paused or room.busy:
 		return
 	var layer := CanvasLayer.new()
 	layer.name = "PauseMenu"
@@ -188,12 +189,14 @@ func _open_pause(level: Node) -> void:
 	var menu = load(MENU_SCENE).instantiate()
 	menu.in_game = true
 	layer.add_child(menu)
-	menu.resume_requested.connect(func():
+	menu.resume_requested.connect(func(restart_room: bool):
 		# B also triggers dash. Let the paused physics tick consume that input.
 		await get_tree().physics_frame
 		await get_tree().process_frame
 		layer.queue_free()
 		get_tree().paused = false
+		if restart_room:
+			level.restart_current_room()
 	)
 	get_tree().paused = true
 	level.add_child(layer)

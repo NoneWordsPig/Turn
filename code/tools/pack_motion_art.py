@@ -10,7 +10,7 @@ CLIPS = ["standing/idle", "running/loop", "squatting/enter", "squatting/hold",
          "squatting/walk", "squatting/exit", "pull_push/push_start", "pull_push/push_loop",
          "pull_push/push_hold", "pull_push/push_end", "jumping/rise", "jumping/apex",
          "jumping/fall", "dashing/burst", "squatting/walk_start", "squatting/walk_stop",
-         "pull_push/push_once", "pull_push/pull_once", "pressing/tap"]
+         "pull_push/push_once", "pull_push/pull_once", "pressing/tap", "climbing/loop"]
 
 def actors():
     atlas = Image.new("RGBA", (64 * 9, 64 * len(CLIPS) * 2))
@@ -40,12 +40,13 @@ DEVICES = {
     "optic_receiver": ("dark lit light_up dim", 18),
 }
 
-def device(name, clips, fps, world):
+def device(name, clips, fps, world, aliases=None):
     dest = OUT / "mechanisms"
     dest.mkdir(exist_ok=True)
     base = name + "_" + world
     source = ART / "items" / name / ("scene_" + world)
-    clips = [(clip, sorted(source.glob(clip + "_[0-9][0-9].png"))) for clip in clips.split()]
+    aliases = aliases or {}
+    clips = [(clip, sorted(source.glob(aliases.get(clip, clip) + "_[0-9][0-9].png"))) for clip in clips.split()]
     w, h = Image.open(clips[0][1][0]).size
     atlas = Image.new("RGBA", (max(len(files) for _, files in clips) * w, len(clips) * h))
     res = ['[gd_resource type="SpriteFrames" format=3]', '',
@@ -68,7 +69,61 @@ def device(name, clips, fps, world):
     res += ['[resource]', 'animations = [' + ',\n'.join(anims) + ']']
     (dest / (base+".tres")).write_text('\n'.join(res)+'\n', encoding='utf-8')
 
+def room_tiles():
+    # Each row is one world. Columns follow the sequence used by the room device.
+    sheets = {
+        "wall": ("items/breakable_wall/scene_{}", ["tile_00"] + [f"breaking_{i:02}" for i in range(5)]),
+        "floor": ("items/fragile_floor/scene_{}", ["tile_solo_00", "tile_left_00", "tile_center_00", "tile_right_00"]
+                  + [f"warning_{i:02}" for i in range(4)] + [f"collapse_{i:02}" for i in range(5)]),
+        "ladder": ("scenes/scene_{}/architecture/ladders", ["top_00", "middle_00", "foot_00"]),
+        "one_way": ("scenes/scene_{}/terrain/one_way_platform", ["left_00", "center_00", "right_00"]),
+        "rack": ("scenes/scene_{}/architecture", ["grates/left_00", "grates/center_00",
+                 "grates/right_00", "support_beams/joint_00"]),
+    }
+    for name, (folder, columns) in sheets.items():
+        sheet = Image.new("RGBA", (32 * len(columns), 128))
+        for row, world in enumerate(("lab", "live", "store", "inner")):
+            for column, frame in enumerate(columns):
+                with Image.open(ART / folder.format(world) / (frame + ".png")) as image:
+                    assert image.size == (32, 32), frame
+                    sheet.paste(image.convert("RGBA"), (32 * column, 32 * row))
+        sheet.save(OUT / "mechanisms/grid" / (name + "_tiles.png"), optimize=True)
+
+def warehouse():
+    dest = OUT / "mechanisms/warehouse"
+    dest.mkdir(exist_ok=True, parents=True)
+    for world in ["inner", "store"]:
+        device("freight_scale", "up down press release", 18, world, {"press":"down", "release":"up"})
+        device("receipt_window", "up used press release", 18, world,
+               {"up":"blank", "used":"stamped", "press":"stamped", "release":"blank"})
+    device("receipt_press", "up used press release", 18, "store",
+           {"up":"ready", "used":"stamped", "press":"stamped", "release":"ready"})
+    strips = {
+        "scale_dial": ("zero load", ["store", "inner"]),
+        "watch_indicator": ("vacant occupied", ["store", "inner"]),
+        "freight_carriage": ("docked moving", ["store"]),
+        "docking_pin": ("inserted withdrawn", ["store"]),
+        "spring_pad": ("rest compressed rebound", ["inner"]),
+        "inspection_counter": ("empty one two", ["store"]),
+        "hook_tag": ("idle", ["store"]), "lead_seal": ("idle", ["inner"]), "stock_tag": ("idle", ["inner"]),
+    }
+    for name, (states, worlds) in strips.items():
+        for world in worlds:
+            source = ART / "items" / name / ("scene_" + world)
+            frames = [Image.open(source / (state + "_00.png")).convert("RGBA") for state in states.split()]
+            width, height = frames[0].size
+            sheet = Image.new("RGBA", (width * len(frames), height))
+            for i, frame in enumerate(frames):
+                assert frame.size == (width, height)
+                sheet.paste(frame, (i * width, 0))
+            sheet.save(dest / f"{name}_{world}.png", optimize=True)
+    for name, world in [("upper_berth_sign","store"), ("lower_berth_sign","store"),
+                        ("toolbox_packet","store"), ("wheel_note","inner"), ("dispatch_terminal","store")]:
+        copyfile(ART / "scenes" / ("scene_" + world) / "props" / name / "idle_00.png", dest / (name + ".png"))
+
 if __name__ == "__main__":
+    warehouse()
+    room_tiles()
     actors()
     frames = ART / "scenes/scene_lab/architecture/doorway/frame"
     portal = Image.new("RGBA", (96, 96))

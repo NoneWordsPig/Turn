@@ -153,6 +153,16 @@ func _run() -> void:
 	_check(paused and _focused("Continue"), "Start opens a real pause overlay")
 	await _joy(JOY_BUTTON_B)
 	_check(not paused and level.a.dash_time == 0.0, "B resumes gameplay from pause without triggering dash")
+	var room = level.active
+	room.write_flag(&"restart_test_local",true,false)
+	room.write_flag(&"restart_test_floor",true,true)
+	await _key(KEY_ESCAPE)
+	await _key(KEY_DOWN)
+	_check(_focused("RestartRoom"), "pause offers restart for this room")
+	await _key(KEY_ENTER)
+	await _frames(5)
+	_check(not paused and level.active == room and not room.flag_on("restart_test_local") and room.flag_on("restart_test_floor"), "restart clears the room and preserves chapter progress")
+	_check(level.a.global_position.distance_to(room.get_node("Entries/Start/A").global_position) < 3 and level.b.global_position.distance_to(room.get_node("Entries/Start/B").global_position) < 3, "restart places both actors at the room entrance")
 
 	var door = DOOR.instantiate()
 	door.position = level.active.get_node("Surface").to_local(level.a.global_position)
@@ -165,6 +175,7 @@ func _run() -> void:
 	_check(current_scene.scene_file_path == LAB and session.read_slot(1).updated == last_updated, "F4 resets the current floor and preserves its checkpoint")
 
 	await _key(KEY_ESCAPE)
+	await _joy(JOY_BUTTON_DPAD_DOWN)
 	await _joy(JOY_BUTTON_DPAD_DOWN)
 	await _joy(JOY_BUTTON_DPAD_DOWN)
 	await _joy(JOY_BUTTON_A)

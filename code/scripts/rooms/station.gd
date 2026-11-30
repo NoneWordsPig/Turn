@@ -4,6 +4,7 @@ var skin: MechanismArt
 
 @export_enum("出口", "拉杆", "印记/拾取物", "日志", "终点", "一次按钮") var kind := 0
 @export var mark_texture: Texture2D
+@export var button_art: SpriteFrames
 @export var caption := "出口"
 @export var flag: StringName
 @export var required_flag: StringName
@@ -23,7 +24,7 @@ func _ready() -> void:
 		skin = MechanismArt.attach(self, "lever", Vector2(0, -16))
 		$Mark.hide()
 	elif kind == 5:
-		skin = MechanismArt.attach(self, "button", $Mark.position)
+		skin = MechanismArt.attach(self, "button", $Mark.position, button_art)
 		$Mark.hide()
 
 func evaluate(room) -> void:

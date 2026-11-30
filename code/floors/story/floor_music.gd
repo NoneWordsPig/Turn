@@ -11,8 +11,9 @@ func _ready() -> void:
 	finished.connect(func(): wait_seconds = randf_range(75, 180))
 
 func _process(delta: float) -> void:
-	# Camera pans temporarily pause physics. Keep the score continuous at room seams.
-	var hold: bool = get_tree().paused and get_parent().room_pause_left <= 0.0
+	# The camera and the respawn blackout suspend physics while the score continues.
+	var hold: bool = (get_tree().paused and get_parent().room_pause_left <= 0.0
+		and not get_node("/root/RespawnFade").resume_on_reveal)
 	if stream_paused != hold:
 		stream_paused = hold
 	if hold or playing or tracks.is_empty():

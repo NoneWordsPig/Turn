@@ -57,10 +57,12 @@ func leap(x: float) -> void:
 	Input.action_release("jump")
 	await frames(38)
 
-func read_at(x: float) -> void:
+func read_at(x: float, title := "") -> void:
 	await go(x)
 	await tap("interact")
 	check(chapter.active.get_node("HUD/Reader").visible, "read paper at %.0f" % x)
+	if not title.is_empty():
+		check(chapter.active.get_node("HUD/Reader").content.begins_with(title + "\n\n"), "read " + title)
 	await tap("interact")
 
 func use_at(x: float) -> void:
@@ -201,9 +203,14 @@ func run() -> void:
 	await go(2048+351)
 	await use_at(2048+338)
 	check(chapter.active.flag_on("calibrated"), "both optical paths and permit release freight lock")
+	await go(2048+706)
+	await leap(2048+746)
+	await tap("dash")
+	await frames(14)
 	await read_at(2048+891)
 	await leave(2048+973,"storage")
 
+	await read_at(133, "E-07 配对牌")
 	await turn()
 	await go(137)
 	await climb(173,384)
@@ -214,8 +221,10 @@ func run() -> void:
 	await turn()
 	await go(701)
 	await leap(803)
-	await read_at(901)
-	await go(1024+220)
+	await read_at(901, "货轨异常")
+	await use_at(1024+92)
+	await frames(80)
+	await preload("res://tests/warehouse_route.gd").new(self).run()
 	await turn()
 	await go(1024+204)
 	await climb(1024+247,384)
@@ -234,7 +243,7 @@ func run() -> void:
 	await climb(1024+298,384)
 	await use_at(1024+247)
 	await turn()
-	await read_at(1024+905)
+	await read_at(1024+905, "全站联调工单")
 	await leave(1024+973,"return_lab")
 
 	var resting_soul: Vector2 = chapter.b.global_position

@@ -164,6 +164,12 @@ func track(actor) -> void:
 	if point.y > minf(old.fall_y(), old.bounds.end.y):
 		old.respawn(actor)
 
+func restart_current_room() -> void:
+	end_room_pause()
+	active.reset_local()
+	view.frame(active, a if side == 1 else b)
+	completed = false
+
 func _physics_process(delta: float) -> void:
 	if not active or (get_tree().paused and room_pause_left <= 0.0):
 		return
@@ -173,10 +179,7 @@ func _physics_process(delta: float) -> void:
 	if active.busy:
 		return
 	if Input.is_action_just_pressed("reset"):
-		end_room_pause()
-		active.reset_local()
-		view.frame(active, a if side == 1 else b)
-		completed = false
+		restart_current_room()
 		return
 	if completed:
 		if map.next_floor and Input.is_action_just_pressed("interact"):

@@ -23,7 +23,7 @@ script = ExtResource("trail")
 [node name="Figure" type="Sprite2D" parent="."]
 texture = ExtResource("art")
 hframes = 9
-vframes = 38
+vframes = 40
 centered = false
 offset = Vector2(-32, -52)
 position = Vector2(0, 20)

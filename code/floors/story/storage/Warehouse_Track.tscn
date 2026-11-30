@@ -1,4 +1,6 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://floors/story/storage/sealed_clamp.gd" id="recoil"]
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/warehouse/dispatch_terminal.png" id="dispatch_terminal"]
 [ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
 
 [ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
@@ -82,13 +84,6 @@ body = "【警告｜配对装置】\n编号：E-07 封装试件\n联动关系：
 flag = &""
 level_wide = true
 
-[node name="Wheel" parent="Surface" instance=ExtResource("note")]
-position = Vector2(417,317)
-caption = "老周的检修便签"
-body = "老周的检修便签\n二层那帮搞脑科学的天天琢磨灵魂出窍，真该来三层拧两天扳手。\n什么叫“精神自由”？货轨卡死的时候，里头那个看不见的东西使再大劲也推不动一毫米；反过来，人要是光知道干瞪眼使蛮力、不找里头的锚点松扣，手轮拧断了箱子也照样趴窝。天底下哪有单靠一头就能办成的事？\n\n烟盒背面的涂字\n今晚三点全站又要搞什么鬼标定。干了三十年总装，我还是觉得铁疙瘩比那些虚头巴脑的波靠谱。\n不过林总有句话倒没瞎说——要是能在舱里拨动外头的封装检修臂，把船壳的破洞补好，倒能少冻坏几个小伙子。等干完这票，回生活区找小李喝两口二锅头。"
-flag = &""
-level_wide = true
-
 [node name="Points" parent="Inner" instance=ExtResource("lever")]
 position = Vector2(378,252)
 flag = &"points"
@@ -129,10 +124,19 @@ caption = "货轨异常"
 body = "【自动日志｜异常告警】\n03:00:06：E-07 沿货轨自行滑移 0.8 米撞击止挡。装卸端无机械输入。相邻普通周转箱 01、02 仍在原位。\n协同记录：同一站钟时刻，一层生活区两处试装件同步发生位移。\n溯源：信号来自二层总标定台。二层主控区已自动封锁，本地支路仍在持续回传，请派员返回二层排查。"
 flag = &"report_e07"
 level_wide = true
+mark_texture = ExtResource("dispatch_terminal")
 
 [node name="clamp0" type="Sprite2D" parent="Surface"]
 position = Vector2(636,426)
 texture = ExtResource("clamp")
+script = ExtResource("recoil")
+trigger = &"shipped"
+
+[node name="BufferClamp" type="Sprite2D" parent="Surface"]
+position = Vector2(784,426)
+texture = ExtResource("clamp")
+script = ExtResource("recoil")
+trigger = &"shipped"
 
 [node name="AccessPanels" type="Node2D" parent="Surface/Terrain"]
 z_index = 1

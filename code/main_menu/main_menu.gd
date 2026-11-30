@@ -1,6 +1,6 @@
 extends Control
 
-signal resume_requested
+signal resume_requested(restart_room: bool)
 
 const Bindings = preload("res://main_menu/bindings.gd")
 var _pad := false
@@ -28,7 +28,7 @@ func _ready() -> void:
 		$Wordmark.text = "暂停"
 		$Wordmark.remove_theme_font_override("font")
 		$Wordmark.add_theme_font_size_override("font_size", 72)
-		$Subtitle.text = "存档 %02d" % GameSession.active_slot
+		$Subtitle.text = "存档 %02d" % GameSession.active_slot if GameSession.active_slot else "关卡试玩"
 	GameSession.settings_changed.connect(_update_particles)
 	_update_particles()
 	_show_home()
@@ -107,6 +107,7 @@ func _show_home() -> void:
 	_begin(Page.HOME)
 	if in_game:
 		_button("Continue", "继续游戏", _resume)
+		_button("RestartRoom", "重新开始本关", _resume.bind(true))
 		_button("Settings", "设置", _open_settings)
 		_button("Return", "返回标题", _confirm_return)
 		if not GameSession.checkpoint_error.is_empty():
@@ -309,9 +310,9 @@ func _confirm_quit() -> void:
 	_button("Confirm", "退出游戏", func(): get_tree().quit())
 	_focus()
 
-func _resume() -> void:
+func _resume(restart_room := false) -> void:
 	_busy = true
-	resume_requested.emit()
+	resume_requested.emit(restart_room)
 
 func _back() -> void:
 	match _page:

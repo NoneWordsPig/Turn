@@ -9,6 +9,17 @@
 [ext_resource type="PackedScene" path="res://floors/story/storage/Warehouse_Track.tscn" id="Warehouse_Track"]
 [ext_resource type="PackedScene" path="res://floors/story/storage/Warehouse_Resonance.tscn" id="Warehouse_Resonance"]
 
+[ext_resource type="PackedScene" path="res://floors/story/storage/WeighIn.tscn" id="WeighIn"]
+[ext_resource type="PackedScene" path="res://floors/story/storage/RackSlot.tscn" id="RackSlot"]
+[ext_resource type="PackedScene" path="res://floors/story/storage/DropChute.tscn" id="DropChute"]
+[ext_resource type="PackedScene" path="res://floors/story/storage/Berths.tscn" id="Berths"]
+[ext_resource type="PackedScene" path="res://floors/story/storage/Skylight.tscn" id="Skylight"]
+[ext_resource type="PackedScene" path="res://floors/story/storage/HollowRack.tscn" id="HollowRack"]
+[ext_resource type="PackedScene" path="res://floors/story/storage/Clearance.tscn" id="Clearance"]
+[ext_resource type="PackedScene" path="res://floors/story/storage/WatchPosts.tscn" id="WatchPosts"]
+[ext_resource type="PackedScene" path="res://floors/story/storage/Sampling.tscn" id="Sampling"]
+[ext_resource type="PackedScene" path="res://floors/story/storage/WeighOut.tscn" id="WeighOut"]
+
 [node name="WarehouseChapter" type="Node2D"]
 script = ExtResource("level")
 map = ExtResource("map")
@@ -20,6 +31,36 @@ position = Vector2(0,0)
 
 [node name="Warehouse_Resonance" parent="." instance=ExtResource("Warehouse_Resonance")]
 position = Vector2(1024,0)
+
+[node name="WeighIn" parent="." instance=ExtResource("WeighIn")]
+position = Vector2(1024, -576)
+
+[node name="RackSlot" parent="." instance=ExtResource("RackSlot")]
+position = Vector2(2048, -576)
+
+[node name="DropChute" parent="." instance=ExtResource("DropChute")]
+position = Vector2(3072, -576)
+
+[node name="Berths" parent="." instance=ExtResource("Berths")]
+position = Vector2(4096, -576)
+
+[node name="Skylight" parent="." instance=ExtResource("Skylight")]
+position = Vector2(4096, -1152)
+
+[node name="HollowRack" parent="." instance=ExtResource("HollowRack")]
+position = Vector2(4096, 0)
+
+[node name="Clearance" parent="." instance=ExtResource("Clearance")]
+position = Vector2(5120, -576)
+
+[node name="WatchPosts" parent="." instance=ExtResource("WatchPosts")]
+position = Vector2(6144, -576)
+
+[node name="Sampling" parent="." instance=ExtResource("Sampling")]
+position = Vector2(7168, -576)
+
+[node name="WeighOut" parent="." instance=ExtResource("WeighOut")]
+position = Vector2(8704, -576)
 
 [node name="Memory" parent="." instance=ExtResource("film")]
 

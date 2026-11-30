@@ -27,6 +27,16 @@ func verify() -> void:
 			assert(not music.stream_paused)
 			current_scene.room_pause_left = 0
 			paused = false
+			if i == 0:
+				var fade = root.get_node("RespawnFade")
+				fade.play(func(): pass)
+				var saw_black := false
+				for frame in 85:
+					await process_frame
+					if paused and fade.get_node("Black").color.a > 0.99:
+						saw_black = true
+					assert(music.playing and not music.stream_paused and music.stream == recent)
+				assert(saw_black and not paused)
 			music.stop()
 			music.finished.emit()
 			assert(music.wait_seconds >= 75 and music.wait_seconds <= 180)

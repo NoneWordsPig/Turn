@@ -1,0 +1,25 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/receipt_window_store.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="up_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="used_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="press_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="release_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 96, 32, 32)
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("up_0")}], "loop": false, "name": &"up", "speed": 18.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("used_0")}], "loop": false, "name": &"used", "speed": 18.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("press_0")}], "loop": false, "name": &"press", "speed": 18.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("release_0")}], "loop": false, "name": &"release", "speed": 18.0}]

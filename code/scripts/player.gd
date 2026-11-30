@@ -51,9 +51,10 @@ var queued_dash := false
 const CROUCH_HEIGHT := 22.0
 var crouching := false
 var figure_clock := 0.0
-enum Motion { IDLE, RUN, CROUCH_IN, CROUCH_IDLE, CROUCH_WALK, CROUCH_OUT, PUSH_IN, PUSH_LOOP, PUSH_HOLD, PUSH_OUT, RISE, APEX, FALL, DASH, CROUCH_START, CROUCH_STOP, PUSH_ONCE, PULL_ONCE, PRESS }
-const FRAME_COUNTS := [8, 8, 4, 4, 6, 4, 3, 6, 2, 3, 4, 3, 9, 5, 2, 2, 6, 6, 5]
-const FRAME_RATES := [5, 18, 24, 6, 12, 24, 24, 14, 6, 24, 24, 24, 12, 50, 24, 24, 24, 24, 24]
+enum Motion { IDLE, RUN, CROUCH_IN, CROUCH_IDLE, CROUCH_WALK, CROUCH_OUT, PUSH_IN, PUSH_LOOP, PUSH_HOLD, PUSH_OUT, RISE, APEX, FALL, DASH, CROUCH_START, CROUCH_STOP, PUSH_ONCE, PULL_ONCE, PRESS, CLIMB }
+const FRAME_COUNTS := [8, 8, 4, 4, 6, 4, 3, 6, 2, 3, 4, 3, 9, 5, 2, 2, 6, 6, 5, 4]
+const FRAME_RATES := [5, 18, 24, 6, 12, 24, 24, 14, 6, 24, 24, 24, 12, 50, 24, 24, 24, 24, 24, 8]
+var last_climb_tick := -2
 var hand_motion := Motion.IDLE
 var hand_frame := 0.0
 var hand_contact := Callable()
@@ -125,6 +126,8 @@ func _motion() -> Motion:
 	var playing := figure_clock < float(FRAME_COUNTS[figure_row])
 	if dash_time > 0:
 		return Motion.DASH
+	if controlled and Engine.get_physics_frames() - last_climb_tick <= 1:
+		return Motion.CLIMB
 	if crouching:
 		if figure_row == Motion.CROUCH_IN and playing:
 			return Motion.CROUCH_IN
@@ -158,7 +161,8 @@ func _process(delta: float) -> void:
 	elif not finished:
 		_set_motion(_motion())
 		var rate := run_animation_fps if figure_row == Motion.RUN else float(FRAME_RATES[figure_row])
-		figure_clock += delta * rate
+		if figure_row != Motion.CLIMB or absf(get_real_velocity().y) > 1.0:
+			figure_clock += delta * rate
 	var count := int(FRAME_COUNTS[figure_row])
 	var one_shot := hand_motion != Motion.IDLE or figure_row in [Motion.CROUCH_IN, Motion.CROUCH_OUT, Motion.PUSH_IN, Motion.PUSH_OUT, Motion.RISE, Motion.APEX, Motion.DASH, Motion.CROUCH_START, Motion.CROUCH_STOP]
 	var frame_index := mini(int(figure_clock), count - 1) if one_shot else int(figure_clock) % count
@@ -170,6 +174,7 @@ func _process(delta: float) -> void:
 	$Figure.scale.x = facing * 1.1
 
 func reset_motion() -> void:
+	last_climb_tick = -2
 	end_hand_action()
 	$Sounds.reset_stride()
 	set_crouching(false)

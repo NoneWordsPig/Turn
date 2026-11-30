@@ -1,0 +1,187 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/mechanisms/receipt_window_inner.tres" id="receipt_window_inner"]
+[ext_resource type="Script" path="res://floors/story/storage/mechanical_indicator.gd" id="indicator"]
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/warehouse/scale_dial_inner.png" id="scale_dial_inner"]
+[ext_resource type="SpriteFrames" path="res://assets/art/mechanisms/freight_scale_inner.tres" id="freight_scale_inner"]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+[ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
+[ext_resource type="Resource" path="res://floors/story/storage/Map.tres" id="map"]
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="Texture2D" path="res://assets/art/story/storage.png" id="bg"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Elevator.tscn" id="Elevator"]
+[ext_resource type="Texture2D" path="res://assets/art/story/architecture/store_frame.png" id="frame"]
+[ext_resource type="PackedScene" path="res://floors/story/BulkheadDoor.tscn" id="Door"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="Crate"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Plate.tscn" id="Plate"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Button.tscn" id="Button"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Portal.tscn" id="Portal"]
+[ext_resource type="PackedScene" path="res://components/OneWayPlatform.tscn" id="OneWayPlatform"]
+[ext_resource type="PackedScene" path="res://floors/story/storage/RackHardware.tscn" id="Platform"]
+[ext_resource type="Script" path="res://floors/story/storage/inspection_lamp.gd" id="lamp"]
+
+[ext_resource type="StyleBox" path="res://floors/story/storage/Placard.tres" id="placard"]
+
+[node name="WeighIn" type="Node2D"]
+script = ExtResource("room")
+surface_skin = "store"
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 1024, 576)
+title = "检修 01 · 留秤"
+[node name="Backdrop" type="Sprite2D" parent="."]
+self_modulate = Color(0.78, 0.78, 0.78, 1)
+z_index = -32
+centered = false
+texture = ExtResource("bg")
+texture_filter = 1
+scale = Vector2(2,2)
+
+[node name="Surface" type="Node2D" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAAAAAAAgABAAAAAAABAAAAAgAAAAAAAAACAAAAAgAAAAAAAAADAAAAAgAAAAAAAAAEAAAAAgAAAAAAAAAFAAAAAgAAAAAAAAAGAAAAAgAAAAAAAAAHAAAAAgAAAAAAAAAIAAAAAgAAAAAAAAAJAAAAAgAAAAAAAAAKAAAAAgAAAAAAAAALAAAAAgAAAAAAAAAMAAAAAgAAAAAAAAANAAAAAgAAAAAAAAAOAAAAAgAAAAAAAAAPAAAAAgAAAAAAAAAQAAAAAgAAAAAAAAARAAAAAgAAAAAAAAASAAAAAgAAAAAAAAATAAAAAgAAAAAAAAAUAAAAAgAAAAAAAAAVAAAAAgAAAAAAAAAWAAAAAgAAAAAAAAAXAAAAAgAAAAAAAAAYAAAAAgAAAAAAAAAZAAAAAgAAAAAAAAAaAAAAAgAAAAAAAAAbAAAAAgAAAAAAAAAcAAAAAgAAAAAAAAAdAAAAAgAAAAAAAAAeAAAAAgAAAAAAAAAfAAAAAgACAAAAAAAZAAEAAgAEAAAAAAAZAAIAAgAEAAAAAAAZAAMAAgAEAAAAAAAZAAQAAgAEAAAAAAAZAAUAAgAEAAAAAAAZAAYAAgAEAAAAAAAZAAcAAgAEAAAAAAAZAAgAAgAEAAAAAAALAAkAAgABAAAAAAAMAAkAAgAAAAAAAAANAAkAAgAAAAAAAAAOAAkAAgAAAAAAAAAPAAkAAgAAAAAAAAAQAAkAAgACAAAAAAAZAAkAAgAEAAAAAAALAAoAAgAEAAAAAAAMAAoAAgAEAAAAAAANAAoAAgAEAAAAAAAOAAoAAgAEAAAAAAAPAAoAAgAEAAAAAAAQAAoAAgAEAAAAAAARAAoAAgAAAAAAAAASAAoAAgAAAAAAAAATAAoAAgACAAAAAAALAAsAAgAEAAAAAAAMAAsAAgAEAAAAAAANAAsAAgAEAAAAAAAOAAsAAgAEAAAAAAAPAAsAAgAEAAAAAAAQAAsAAgAEAAAAAAALAAwAAgAEAAAAAAAMAAwAAgAEAAAAAAANAAwAAgAEAAAAAAAOAAwAAgAEAAAAAAAPAAwAAgAEAAAAAAAQAAwAAgAEAAAAAAAUAAwAAgABAAAAAAAVAAwAAgAAAAAAAAAWAAwAAgACAAAAAAALAA0AAgAEAAAAAAAMAA0AAgAEAAAAAAANAA0AAgAEAAAAAAAOAA0AAgAEAAAAAAAPAA0AAgAEAAAAAAAQAA0AAgAEAAAAAAAAAA4AAgABAAAAAAABAA4AAgAAAAAAAAACAA4AAgAAAAAAAAADAA4AAgAAAAAAAAAEAA4AAgAAAAAAAAAFAA4AAgAAAAAAAAAGAA4AAgAAAAAAAAAHAA4AAgACAAAAAAALAA4AAgAEAAAAAAAMAA4AAgAEAAAAAAANAA4AAgAEAAAAAAAOAA4AAgAEAAAAAAAPAA4AAgAEAAAAAAAQAA4AAgAEAAAAAAARAA4AAgAAAAAAAAASAA4AAgAAAAAAAAATAA4AAgAAAAAAAAAUAA4AAgAAAAAAAAAVAA4AAgAAAAAAAAAWAA4AAgAAAAAAAAAXAA4AAgAAAAAAAAAYAA4AAgAAAAAAAAAZAA4AAgAAAAAAAAAaAA4AAgAAAAAAAAAbAA4AAgAAAAAAAAAcAA4AAgAAAAAAAAAdAA4AAgAAAAAAAAAeAA4AAgAAAAAAAAAfAA4AAgACAAAAAAAAAA8AAgAEAAAAAAABAA8AAgAEAAAAAAACAA8AAgAEAAAAAAADAA8AAgAEAAAAAAAEAA8AAgAEAAAAAAAFAA8AAgAEAAAAAAAGAA8AAgAEAAAAAAAHAA8AAgAEAAAAAAAIAA8AAgAAAAAAAAAJAA8AAgAAAAAAAAAKAA8AAgAAAAAAAAALAA8AAgAEAAAAAAAMAA8AAgAEAAAAAAANAA8AAgAEAAAAAAAOAA8AAgAEAAAAAAAPAA8AAgAEAAAAAAAQAA8AAgAEAAAAAAARAA8AAgAEAAAAAAASAA8AAgAEAAAAAAATAA8AAgAEAAAAAAAUAA8AAgAEAAAAAAAVAA8AAgAEAAAAAAAWAA8AAgAEAAAAAAAXAA8AAgAEAAAAAAAYAA8AAgAEAAAAAAAZAA8AAgAEAAAAAAAaAA8AAgAEAAAAAAAbAA8AAgAEAAAAAAAcAA8AAgAEAAAAAAAdAA8AAgAEAAAAAAAeAA8AAgAEAAAAAAAfAA8AAgAEAAAAAAAAABAAAgAEAAAAAAABABAAAgAEAAAAAAACABAAAgAEAAAAAAADABAAAgAEAAAAAAAEABAAAgAEAAAAAAAFABAAAgAEAAAAAAAGABAAAgAEAAAAAAAHABAAAgAEAAAAAAAIABAAAgAEAAAAAAAJABAAAgAEAAAAAAAKABAAAgAEAAAAAAALABAAAgAEAAAAAAAMABAAAgAEAAAAAAANABAAAgAEAAAAAAAOABAAAgAEAAAAAAAPABAAAgAEAAAAAAAQABAAAgAEAAAAAAARABAAAgAEAAAAAAASABAAAgAEAAAAAAATABAAAgAEAAAAAAAUABAAAgAEAAAAAAAVABAAAgAEAAAAAAAWABAAAgAEAAAAAAAXABAAAgAEAAAAAAAYABAAAgAEAAAAAAAZABAAAgAEAAAAAAAaABAAAgAEAAAAAAAbABAAAgAEAAAAAAAcABAAAgAEAAAAAAAdABAAAgAEAAAAAAAeABAAAgAEAAAAAAAfABAAAgAEAAAAAAAAABEAAgAEAAAAAAABABEAAgAEAAAAAAACABEAAgAEAAAAAAADABEAAgAEAAAAAAAEABEAAgAEAAAAAAAFABEAAgAEAAAAAAAGABEAAgAEAAAAAAAHABEAAgAEAAAAAAAIABEAAgAEAAAAAAAJABEAAgAEAAAAAAAKABEAAgAEAAAAAAALABEAAgAEAAAAAAAMABEAAgAEAAAAAAANABEAAgAEAAAAAAAOABEAAgAEAAAAAAAPABEAAgAEAAAAAAAQABEAAgAEAAAAAAARABEAAgAEAAAAAAASABEAAgAEAAAAAAATABEAAgAEAAAAAAAUABEAAgAEAAAAAAAVABEAAgAEAAAAAAAWABEAAgAEAAAAAAAXABEAAgAEAAAAAAAYABEAAgAEAAAAAAAZABEAAgAEAAAAAAAaABEAAgAEAAAAAAAbABEAAgAEAAAAAAAcABEAAgAEAAAAAAAdABEAAgAEAAAAAAAeABEAAgAEAAAAAAAfABEAAgAEAAAAAAA=")
+[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(128, 428)
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAAAAAAAAABAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAfAAAAAAACAAAAAAAdAAEAAAAEAAAAAAAdAAIAAAAEAAAAAAAdAAMAAAAEAAAAAAAdAAQAAAAEAAAAAAAdAAUAAAAEAAAAAAAdAAYAAAAEAAAAAAAdAAcAAAAEAAAAAAAdAAgAAAAEAAAAAAAdAAkAAAAEAAAAAAAdAAoAAAAEAAAAAAAdAAsAAAAEAAAAAAAdAAwAAAAEAAAAAAAdAA0AAAAEAAAAAAAAAA4AAAABAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAAAAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAAAAAAAAAMAA4AAAAAAAAAAAANAA4AAAAAAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAAAAAAAAAAQAA4AAAAAAAAAAAARAA4AAAAAAAAAAAASAA4AAAAAAAAAAAATAA4AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAAAAAAAAAAZAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAEAAAAAAAeAA4AAAAAAAAAAAAfAA4AAAACAAAAAAAAAA8AAAAEAAAAAAABAA8AAAAEAAAAAAACAA8AAAAEAAAAAAADAA8AAAAEAAAAAAAEAA8AAAAEAAAAAAAFAA8AAAAEAAAAAAAGAA8AAAAEAAAAAAAHAA8AAAAEAAAAAAAIAA8AAAAEAAAAAAAJAA8AAAAEAAAAAAAKAA8AAAAEAAAAAAALAA8AAAAEAAAAAAAMAA8AAAAEAAAAAAANAA8AAAAEAAAAAAAOAA8AAAAEAAAAAAAPAA8AAAAEAAAAAAAQAA8AAAAEAAAAAAARAA8AAAAEAAAAAAASAA8AAAAEAAAAAAATAA8AAAAEAAAAAAAUAA8AAAAEAAAAAAAVAA8AAAAEAAAAAAAWAA8AAAAEAAAAAAAXAA8AAAAEAAAAAAAYAA8AAAAEAAAAAAAZAA8AAAAEAAAAAAAaAA8AAAAEAAAAAAAbAA8AAAAEAAAAAAAcAA8AAAAEAAAAAAAdAA8AAAAEAAAAAAAeAA8AAAAEAAAAAAAfAA8AAAAEAAAAAAAAABAAAAAEAAAAAAABABAAAAAEAAAAAAACABAAAAAEAAAAAAADABAAAAAEAAAAAAAEABAAAAAEAAAAAAAFABAAAAAEAAAAAAAGABAAAAAEAAAAAAAHABAAAAAEAAAAAAAIABAAAAAEAAAAAAAJABAAAAAEAAAAAAAKABAAAAAEAAAAAAALABAAAAAEAAAAAAAMABAAAAAEAAAAAAANABAAAAAEAAAAAAAOABAAAAAEAAAAAAAPABAAAAAEAAAAAAAQABAAAAAEAAAAAAARABAAAAAEAAAAAAASABAAAAAEAAAAAAATABAAAAAEAAAAAAAUABAAAAAEAAAAAAAVABAAAAAEAAAAAAAWABAAAAAEAAAAAAAXABAAAAAEAAAAAAAYABAAAAAEAAAAAAAZABAAAAAEAAAAAAAaABAAAAAEAAAAAAAbABAAAAAEAAAAAAAcABAAAAAEAAAAAAAdABAAAAAEAAAAAAAeABAAAAAEAAAAAAAfABAAAAAEAAAAAAAAABEAAAAEAAAAAAABABEAAAAEAAAAAAACABEAAAAEAAAAAAADABEAAAAEAAAAAAAEABEAAAAEAAAAAAAFABEAAAAEAAAAAAAGABEAAAAEAAAAAAAHABEAAAAEAAAAAAAIABEAAAAEAAAAAAAJABEAAAAEAAAAAAAKABEAAAAEAAAAAAALABEAAAAEAAAAAAAMABEAAAAEAAAAAAANABEAAAAEAAAAAAAOABEAAAAEAAAAAAAPABEAAAAEAAAAAAAQABEAAAAEAAAAAAARABEAAAAEAAAAAAASABEAAAAEAAAAAAATABEAAAAEAAAAAAAUABEAAAAEAAAAAAAVABEAAAAEAAAAAAAWABEAAAAEAAAAAAAXABEAAAAEAAAAAAAYABEAAAAEAAAAAAAZABEAAAAEAAAAAAAaABEAAAAEAAAAAAAbABEAAAAEAAAAAAAcABEAAAAEAAAAAAAdABEAAAAEAAAAAAAeABEAAAAEAAAAAAAfABEAAAAEAAAAAAA=")
+[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(160, 428)
+collision_mask = 2
+modulate = Color(0.60,0.81,1,1)
+[node name="Entries" type="Node2D" parent="."]
+[node name="Start" type="Node2D" parent="Entries"]
+[node name="A" type="Marker2D" parent="Entries/Start"]
+position = Vector2(128, 428)
+[node name="B" type="Marker2D" parent="Entries/Start"]
+position = Vector2(160, 428)
+[node name="Respawn" type="Node2D" parent="."]
+[node name="A" type="Marker2D" parent="Respawn"]
+position = Vector2(136, 428)
+[node name="B" type="Marker2D" parent="Respawn"]
+position = Vector2(168, 428)
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 18.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -48.0
+offset_bottom = -18.0
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
+[node name="Curtain" type="ColorRect" parent="HUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.07,0)
+
+[node name="Cage" parent="Surface" instance=ExtResource("Elevator")]
+position = Vector2(282, 448)
+channel = "weight"
+travel_tiles = 5
+direction = 3
+
+[node name="DispatchGate" parent="Surface" instance=ExtResource("Door")]
+position = Vector2(816, 384)
+size_in_tiles = Vector2(1, 4)
+channel = "signed"
+frame_art = ExtResource("frame")
+
+[node name="Ballast" parent="Inner" instance=ExtResource("Crate")]
+position = Vector2(225, 428)
+
+[node name="Scale" parent="Inner" instance=ExtResource("Plate")]
+position = Vector2(350, 439)
+flag = "weight"
+accept_player = true
+item_type = "box"
+scale_art = ExtResource("freight_scale_inner")
+
+[node name="Sign" parent="Inner" instance=ExtResource("Button")]
+position = Vector2(700, 436)
+flag = "signed"
+caption = "签收本批货件"
+required_flag = "weight"
+locked_message = "秤盘已空，签收笔没有供电。"
+level_wide = false
+button_art = ExtResource("receipt_window_inner")
+
+[node name="BackToHall" parent="Surface" instance=ExtResource("Portal")]
+position = Vector2(72, 430)
+caption = "返回谐振区西厅"
+required_flag = ""
+locked_message = ""
+
+[node name="ScaleWalkway" parent="Inner" instance=ExtResource("OneWayPlatform")]
+position = Vector2(352, 350)
+
+[node name="Station" parent="Surface/Terrain" type="Label"]
+offset_left = 50
+offset_top = 340
+mouse_filter = 2
+theme_override_styles/normal = ExtResource("placard")
+theme_override_colors/font_color = Color(0.92,0.86,0.72,1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 15
+text = "收货台   ↑   签收廊"
+
+[node name="ScaleMark" parent="Inner/Terrain" type="Label"]
+offset_left = 280
+offset_top = 365
+mouse_filter = 2
+theme_override_styles/normal = ExtResource("placard")
+theme_override_colors/font_color = Color(0.92,0.86,0.72,1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 15
+text = "签收用秤"
+
+[node name="WestBuffer" parent="Inner" instance=ExtResource("Platform")]
+position = Vector2(58, 410)
+scale = Vector2(0.22, 1)
+
+[node name="EastBuffer" parent="Inner" instance=ExtResource("Platform")]
+position = Vector2(850, 410)
+scale = Vector2(0.22, 1)
+
+[node name="PenPower" parent="Inner" type="Label"]
+offset_left = 639
+offset_top = 355
+mouse_filter = 2
+theme_override_styles/normal = ExtResource("placard")
+script = ExtResource("lamp")
+flag = "weight"
+caption = "签收供电"
+text = "○ 签收供电"
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 15
+
+[node name="West" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/West" type="Marker2D"]
+position = Vector2(48, 428)
+
+[node name="B" parent="Entries/West" type="Marker2D"]
+position = Vector2(64, 428)
+
+[node name="East" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/East" type="Marker2D"]
+position = Vector2(976, 428)
+
+[node name="B" parent="Entries/East" type="Marker2D"]
+position = Vector2(960, 428)
+
+[node name="ScaleDial" type="Sprite2D" parent="Inner"]
+position = Vector2(388, 402)
+texture_filter = 1
+texture = ExtResource("scale_dial_inner")
+hframes = 2
+script = ExtResource("indicator")
+flag = &"weight"

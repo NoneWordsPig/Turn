@@ -1,9 +1,13 @@
 @tool
 extends StaticBody2D
 
-const FLOOR_TILE := preload("res://assets/art/mechanisms/grid/floor.png")
-const WALL_TILE := preload("res://assets/art/mechanisms/grid/wall.png")
+const TileArt = preload("res://scripts/rooms/room_tile_art.gd")
+const FLOOR_ART := preload("res://assets/art/mechanisms/grid/floor_tiles.png")
+const WALL_ART := preload("res://assets/art/mechanisms/grid/wall_tiles.png")
 const FADING_TILE := preload("res://assets/art/mechanisms/grid/fading_platform.png")
+const BREAK_FPS := 18.0
+const BREAK_FRAMES := 5
+const FLOOR_RELEASE_FRAME := 2
 
 enum Kind { RECOVERING_PLATFORM, FRAGILE_FLOOR, FRAGILE_WALL }
 enum State { SOLID, COUNTDOWN, BROKEN }
@@ -40,11 +44,36 @@ func update_shape() -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	if state == State.BROKEN or not is_node_ready():
+	if not is_node_ready():
 		return
-	var rect := Rect2(Vector2.ZERO, $CollisionShape2D.shape.size)
-	var tile: Texture2D = [FADING_TILE, FLOOR_TILE, WALL_TILE][kind]
-	draw_texture_rect(tile, rect, true, Color("#ffcc78") if state == State.COUNTDOWN else Color.WHITE)
+	if kind == Kind.RECOVERING_PLATFORM:
+		if state != State.BROKEN:
+			var rect := Rect2(Vector2.ZERO, $CollisionShape2D.shape.size)
+			draw_texture_rect(FADING_TILE, rect, true, Color("#ffcc78") if state == State.COUNTDOWN else Color.WHITE)
+		return
+	if state == State.BROKEN and remaining <= 0.0:
+		return
+	var sheet := WALL_ART if kind == Kind.FRAGILE_WALL else FLOOR_ART
+	var row := TileArt.theme_row(self)
+	for x in size_in_tiles.x:
+		var region := TileArt.region(art_column(x), row)
+		for y in size_in_tiles.y:
+			draw_texture_rect_region(sheet, Rect2(x * 32, y * 32, 32, 32), region)
+
+func art_column(x: int) -> int:
+	if state == State.BROKEN:
+		var frame := clampi(BREAK_FRAMES - ceili(remaining * BREAK_FPS), 0, BREAK_FRAMES - 1)
+		return (1 if kind == Kind.FRAGILE_WALL else 8) + frame
+	if state == State.COUNTDOWN:
+		# The first two collapse frames still have a supporting top edge.
+		if remaining <= FLOOR_RELEASE_FRAME / BREAK_FPS:
+			return 8 + clampi(FLOOR_RELEASE_FRAME - ceili(remaining * BREAK_FPS), 0, 1)
+		return 4 + clampi(floori((contact_delay - remaining) * 12.0), 0, 3)
+	if kind == Kind.FRAGILE_WALL or size_in_tiles.x == 1:
+		return 0
+	if x == 0:
+		return 1
+	return 3 if x == size_in_tiles.x - 1 else 2
 
 func actor_contact(normal: Vector2, dash_direction: float) -> void:
 	if state != State.SOLID:
@@ -60,18 +89,28 @@ func actor_contact(normal: Vector2, dash_direction: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	remaining -= delta
+	if kind != Kind.RECOVERING_PLATFORM:
+		queue_redraw()
 	if remaining > 0.00001:
 		return
 	if state == State.COUNTDOWN:
 		break_apart()
+	elif kind != Kind.RECOVERING_PLATFORM:
+		remaining = 0.0
+		set_physics_process(false)
 	elif state == State.BROKEN and clear_to_restore():
 		restore()
 
 func break_apart() -> void:
 	state = State.BROKEN
 	$CollisionShape2D.disabled = true
-	remaining = recovery_delay
-	set_physics_process(kind == Kind.RECOVERING_PLATFORM)
+	if kind == Kind.RECOVERING_PLATFORM:
+		remaining = recovery_delay
+	elif kind == Kind.FRAGILE_FLOOR:
+		remaining = (BREAK_FRAMES - FLOOR_RELEASE_FRAME) / BREAK_FPS
+	else:
+		remaining = BREAK_FRAMES / BREAK_FPS
+	set_physics_process(true)
 	queue_redraw()
 
 func clear_to_restore() -> bool:

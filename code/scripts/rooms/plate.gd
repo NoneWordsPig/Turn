@@ -6,13 +6,15 @@ var skin: MechanismArt
 @export_enum("持续", "一次", "翻转") var mode := 0
 @export var required_flag: StringName
 @export var accept_player := true
+@export var scale_art: SpriteFrames
 @export var item_type: StringName = &"box"
 @export var reset_on_death := false
 var pressed := false
 
 func _ready() -> void:
-	skin = MechanismArt.attach(self, "pressure_plate", Vector2(0, -7))
-	skin.scale.x = 1.75
+	skin = MechanismArt.attach(self, "pressure_plate", Vector2(0, -1 if scale_art else -7), scale_art)
+	if not scale_art:
+		skin.scale.x = 1.75
 	$Pad.hide()
 	$Label.hide()
 

@@ -280,6 +280,9 @@ func complete() -> void:
 	finished = true
 	freeze(true)
 
+func restart_current_room() -> void:
+	change_room(scene_file_path, &"Start", false)
+
 func reset_local() -> void:
 	local.clear()
 	notice_time = 0
@@ -376,7 +379,7 @@ func _physics_process(delta: float) -> void:
 		change_room(run.map.layout if run.map.layout else run.map.first_room, &"Start", false)
 		return
 	if Input.is_action_just_pressed("reset"):
-		change_room(scene_file_path, &"Start", false)
+		restart_current_room()
 		return
 	if finished:
 		status.show()

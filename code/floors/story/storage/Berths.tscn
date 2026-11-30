@@ -1,0 +1,219 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/warehouse/wheel_note.png" id="wheel_note"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="story_record"]
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/warehouse/lower_berth_sign.png" id="lower_berth_sign"]
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/warehouse/upper_berth_sign.png" id="upper_berth_sign"]
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/warehouse/freight_carriage_store.png" id="freight_carriage_store"]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+[ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
+[ext_resource type="Resource" path="res://floors/story/storage/Map.tres" id="map"]
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="Texture2D" path="res://assets/art/story/storage.png" id="bg"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Elevator.tscn" id="Elevator"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="Lever"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Button.tscn" id="Button"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Portal.tscn" id="Portal"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
+[ext_resource type="Texture2D" path="res://assets/art/story/architecture/store_frame.png" id="frame"]
+[ext_resource type="PackedScene" path="res://floors/story/BulkheadDoor.tscn" id="Door"]
+[ext_resource type="Script" path="res://floors/story/storage/inspection_lamp.gd" id="lamp"]
+
+[ext_resource type="StyleBox" path="res://floors/story/storage/Placard.tres" id="placard"]
+
+[node name="Berths" type="Node2D"]
+script = ExtResource("room")
+surface_skin = "store"
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 1024, 576)
+title = "检修 04 · 双泊位"
+[node name="Backdrop" type="Sprite2D" parent="."]
+self_modulate = Color(0.78, 0.78, 0.78, 1)
+z_index = -32
+centered = false
+texture = ExtResource("bg")
+texture_filter = 1
+scale = Vector2(2,2)
+
+[node name="Surface" type="Node2D" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAAAAAAAgABAAAAAAABAAAAAgAAAAAAAAACAAAAAgAAAAAAAAADAAAAAgAAAAAAAAAEAAAAAgAAAAAAAAAFAAAAAgAAAAAAAAAGAAAAAgAAAAAAAAAHAAAAAgAAAAAAAAAIAAAAAgAAAAAAAAAJAAAAAgAAAAAAAAAKAAAAAgAAAAAAAAALAAAAAgAAAAAAAAAMAAAAAgAAAAAAAAANAAAAAgAAAAAAAAAOAAAAAgAAAAAAAAAPAAAAAgAAAAAAAAAQAAAAAgAAAAAAAAARAAAAAgAAAAAAAAASAAAAAgAAAAAAAAATAAAAAgAAAAAAAAAUAAAAAgAAAAAAAAAVAAAAAgAAAAAAAAAWAAAAAgAAAAAAAAAXAAAAAgAAAAAAAAAYAAAAAgAAAAAAAAAZAAAAAgAAAAAAAAAaAAAAAgAAAAAAAAAbAAAAAgAAAAAAAAAcAAAAAgAAAAAAAAAdAAAAAgAAAAAAAAAeAAAAAgAAAAAAAAAfAAAAAgACAAAAAAAdAAEAAgAEAAAAAAAdAAIAAgAEAAAAAAAdAAMAAgAEAAAAAAASAAQAAgABAAAAAAATAAQAAgAAAAAAAAAUAAQAAgAAAAAAAAAVAAQAAgAAAAAAAAAWAAQAAgAAAAAAAAAXAAQAAgAAAAAAAAAYAAQAAgAAAAAAAAAZAAQAAgAAAAAAAAAaAAQAAgAAAAAAAAAbAAQAAgACAAAAAAAdAAQAAgAEAAAAAAAdAAUAAgAEAAAAAAAdAAYAAgAEAAAAAAAYAAcAAgABAAAAAAAZAAcAAgAAAAAAAAAaAAcAAgACAAAAAAAdAAcAAgAEAAAAAAAdAAgAAgAEAAAAAAAKAAkAAgABAAAAAAALAAkAAgAAAAAAAAAMAAkAAgAAAAAAAAANAAkAAgAAAAAAAAAOAAkAAgACAAAAAAAdAAkAAgAEAAAAAAAXAAoAAgABAAAAAAAYAAoAAgAAAAAAAAAZAAoAAgACAAAAAAAYAAwAAgABAAAAAAAZAAwAAgAAAAAAAAAaAAwAAgACAAAAAAAAAA4AAgABAAAAAAABAA4AAgAAAAAAAAACAA4AAgAAAAAAAAADAA4AAgAAAAAAAAAEAA4AAgAAAAAAAAAFAA4AAgAAAAAAAAAGAA4AAgACAAAAAAAKAA4AAgABAAAAAAALAA4AAgAAAAAAAAAMAA4AAgAAAAAAAAANAA4AAgAAAAAAAAAOAA4AAgAAAAAAAAAPAA4AAgAAAAAAAAAQAA4AAgAAAAAAAAARAA4AAgAAAAAAAAASAA4AAgAAAAAAAAATAA4AAgAAAAAAAAAUAA4AAgAAAAAAAAAVAA4AAgAAAAAAAAAWAA4AAgAAAAAAAAAXAA4AAgAAAAAAAAAYAA4AAgAAAAAAAAAZAA4AAgAAAAAAAAAaAA4AAgAAAAAAAAAbAA4AAgAAAAAAAAAcAA4AAgAAAAAAAAAdAA4AAgAAAAAAAAAeAA4AAgAAAAAAAAAfAA4AAgACAAAAAAAAAA8AAgAEAAAAAAABAA8AAgAEAAAAAAACAA8AAgAEAAAAAAADAA8AAgAEAAAAAAAEAA8AAgAEAAAAAAAFAA8AAgAEAAAAAAAGAA8AAgAEAAAAAAAHAA8AAgAAAAAAAAAIAA8AAgAAAAAAAAAJAA8AAgAAAAAAAAAKAA8AAgAEAAAAAAALAA8AAgAEAAAAAAAMAA8AAgAEAAAAAAANAA8AAgAEAAAAAAAOAA8AAgAEAAAAAAAPAA8AAgAEAAAAAAAQAA8AAgAEAAAAAAARAA8AAgAEAAAAAAASAA8AAgAEAAAAAAATAA8AAgAEAAAAAAAUAA8AAgAEAAAAAAAVAA8AAgAEAAAAAAAWAA8AAgAEAAAAAAAXAA8AAgAEAAAAAAAYAA8AAgAEAAAAAAAZAA8AAgAEAAAAAAAaAA8AAgAEAAAAAAAbAA8AAgAEAAAAAAAcAA8AAgAEAAAAAAAdAA8AAgAEAAAAAAAeAA8AAgAEAAAAAAAfAA8AAgAEAAAAAAAAABAAAgAEAAAAAAABABAAAgAEAAAAAAACABAAAgAEAAAAAAADABAAAgAEAAAAAAAEABAAAgAEAAAAAAAFABAAAgAEAAAAAAAGABAAAgAEAAAAAAAHABAAAgAEAAAAAAAIABAAAgAEAAAAAAAJABAAAgAEAAAAAAAKABAAAgAEAAAAAAALABAAAgAEAAAAAAAMABAAAgAEAAAAAAANABAAAgAEAAAAAAAOABAAAgAEAAAAAAAPABAAAgAEAAAAAAAQABAAAgAEAAAAAAARABAAAgAEAAAAAAASABAAAgAEAAAAAAATABAAAgAEAAAAAAAUABAAAgAEAAAAAAAVABAAAgAEAAAAAAAWABAAAgAEAAAAAAAXABAAAgAEAAAAAAAYABAAAgAEAAAAAAAZABAAAgAEAAAAAAAaABAAAgAEAAAAAAAbABAAAgAEAAAAAAAcABAAAgAEAAAAAAAdABAAAgAEAAAAAAAeABAAAgAEAAAAAAAfABAAAgAEAAAAAAAAABEAAgAEAAAAAAABABEAAgAEAAAAAAACABEAAgAEAAAAAAADABEAAgAEAAAAAAAEABEAAgAEAAAAAAAFABEAAgAEAAAAAAAGABEAAgAEAAAAAAAHABEAAgAEAAAAAAAIABEAAgAEAAAAAAAJABEAAgAEAAAAAAAKABEAAgAEAAAAAAALABEAAgAEAAAAAAAMABEAAgAEAAAAAAANABEAAgAEAAAAAAAOABEAAgAEAAAAAAAPABEAAgAEAAAAAAAQABEAAgAEAAAAAAARABEAAgAEAAAAAAASABEAAgAEAAAAAAATABEAAgAEAAAAAAAUABEAAgAEAAAAAAAVABEAAgAEAAAAAAAWABEAAgAEAAAAAAAXABEAAgAEAAAAAAAYABEAAgAEAAAAAAAZABEAAgAEAAAAAAAaABEAAgAEAAAAAAAbABEAAgAEAAAAAAAcABEAAgAEAAAAAAAdABEAAgAEAAAAAAAeABEAAgAEAAAAAAAfABEAAgAEAAAAAAA=")
+[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(96, 428)
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAAAAAAAAABAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAfAAAAAAACAAAAAAAdAAEAAAAEAAAAAAAdAAIAAAAEAAAAAAAdAAMAAAAEAAAAAAAdAAQAAAAEAAAAAAAdAAUAAAAEAAAAAAAdAAYAAAAEAAAAAAAdAAcAAAAEAAAAAAAdAAgAAAAEAAAAAAAdAAkAAAAEAAAAAAAdAAoAAAAEAAAAAAAdAAsAAAAEAAAAAAAdAAwAAAAEAAAAAAAdAA0AAAAEAAAAAAAAAA4AAAABAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAAAAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAAAAAAAAAMAA4AAAAAAAAAAAANAA4AAAAAAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAAAAAAAAAAQAA4AAAAAAAAAAAARAA4AAAAAAAAAAAASAA4AAAAAAAAAAAATAA4AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAAAAAAAAAAZAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAEAAAAAAAeAA4AAAAAAAAAAAAfAA4AAAACAAAAAAAAAA8AAAAEAAAAAAABAA8AAAAEAAAAAAACAA8AAAAEAAAAAAADAA8AAAAEAAAAAAAEAA8AAAAEAAAAAAAFAA8AAAAEAAAAAAAGAA8AAAAEAAAAAAAHAA8AAAAEAAAAAAAIAA8AAAAEAAAAAAAJAA8AAAAEAAAAAAAKAA8AAAAEAAAAAAALAA8AAAAEAAAAAAAMAA8AAAAEAAAAAAANAA8AAAAEAAAAAAAOAA8AAAAEAAAAAAAPAA8AAAAEAAAAAAAQAA8AAAAEAAAAAAARAA8AAAAEAAAAAAASAA8AAAAEAAAAAAATAA8AAAAEAAAAAAAUAA8AAAAEAAAAAAAVAA8AAAAEAAAAAAAWAA8AAAAEAAAAAAAXAA8AAAAEAAAAAAAYAA8AAAAEAAAAAAAZAA8AAAAEAAAAAAAaAA8AAAAEAAAAAAAbAA8AAAAEAAAAAAAcAA8AAAAEAAAAAAAdAA8AAAAEAAAAAAAeAA8AAAAEAAAAAAAfAA8AAAAEAAAAAAAAABAAAAAEAAAAAAABABAAAAAEAAAAAAACABAAAAAEAAAAAAADABAAAAAEAAAAAAAEABAAAAAEAAAAAAAFABAAAAAEAAAAAAAGABAAAAAEAAAAAAAHABAAAAAEAAAAAAAIABAAAAAEAAAAAAAJABAAAAAEAAAAAAAKABAAAAAEAAAAAAALABAAAAAEAAAAAAAMABAAAAAEAAAAAAANABAAAAAEAAAAAAAOABAAAAAEAAAAAAAPABAAAAAEAAAAAAAQABAAAAAEAAAAAAARABAAAAAEAAAAAAASABAAAAAEAAAAAAATABAAAAAEAAAAAAAUABAAAAAEAAAAAAAVABAAAAAEAAAAAAAWABAAAAAEAAAAAAAXABAAAAAEAAAAAAAYABAAAAAEAAAAAAAZABAAAAAEAAAAAAAaABAAAAAEAAAAAAAbABAAAAAEAAAAAAAcABAAAAAEAAAAAAAdABAAAAAEAAAAAAAeABAAAAAEAAAAAAAfABAAAAAEAAAAAAAAABEAAAAEAAAAAAABABEAAAAEAAAAAAACABEAAAAEAAAAAAADABEAAAAEAAAAAAAEABEAAAAEAAAAAAAFABEAAAAEAAAAAAAGABEAAAAEAAAAAAAHABEAAAAEAAAAAAAIABEAAAAEAAAAAAAJABEAAAAEAAAAAAAKABEAAAAEAAAAAAALABEAAAAEAAAAAAAMABEAAAAEAAAAAAANABEAAAAEAAAAAAAOABEAAAAEAAAAAAAPABEAAAAEAAAAAAAQABEAAAAEAAAAAAARABEAAAAEAAAAAAASABEAAAAEAAAAAAATABEAAAAEAAAAAAAUABEAAAAEAAAAAAAVABEAAAAEAAAAAAAWABEAAAAEAAAAAAAXABEAAAAEAAAAAAAYABEAAAAEAAAAAAAZABEAAAAEAAAAAAAaABEAAAAEAAAAAAAbABEAAAAEAAAAAAAcABEAAAAEAAAAAAAdABEAAAAEAAAAAAAeABEAAAAEAAAAAAAfABEAAAAEAAAAAAA=")
+[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(128, 428)
+collision_mask = 2
+modulate = Color(0.60,0.81,1,1)
+[node name="Entries" type="Node2D" parent="."]
+[node name="Start" type="Node2D" parent="Entries"]
+[node name="A" type="Marker2D" parent="Entries/Start"]
+position = Vector2(96, 428)
+[node name="B" type="Marker2D" parent="Entries/Start"]
+position = Vector2(128, 428)
+[node name="Respawn" type="Node2D" parent="."]
+[node name="A" type="Marker2D" parent="Respawn"]
+position = Vector2(104, 428)
+[node name="B" type="Marker2D" parent="Respawn"]
+position = Vector2(136, 428)
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 18.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -48.0
+offset_bottom = -18.0
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
+[node name="Curtain" type="ColorRect" parent="HUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.07,0)
+
+[node name="WestBerth" parent="Surface" instance=ExtResource("Elevator")]
+position = Vector2(249, 448)
+channel = "berth"
+travel_tiles = 5
+direction = 3
+carriage_art = ExtResource("freight_carriage_store")
+
+[node name="EastBerth" parent="Surface" instance=ExtResource("Elevator")]
+position = Vector2(488, 288)
+channel = "!berth"
+travel_tiles = 5
+direction = 3
+carriage_art = ExtResource("freight_carriage_store")
+
+[node name="Winch" parent="Inner" instance=ExtResource("Lever")]
+position = Vector2(237, 434)
+flag = "berth"
+caption = "换向两座驳台"
+
+[node name="OpenDesk" parent="Surface" instance=ExtResource("Button")]
+position = Vector2(610, 116)
+flag = "desk_open"
+caption = "启用两座检修梯"
+required_flag = ""
+locked_message = ""
+level_wide = true
+
+[node name="UpperLift" parent="Surface" instance=ExtResource("Portal")]
+position = Vector2(701, 113)
+caption = "上库 · 光学复核"
+required_flag = "desk_open"
+locked_message = "请先启用值班台。"
+
+[node name="LowerLift" parent="Surface" instance=ExtResource("Portal")]
+position = Vector2(814, 113)
+caption = "下库 · 隔墙复核"
+required_flag = "desk_open"
+locked_message = "请先启用值班台。"
+
+[node name="SealCheck" parent="Surface" instance=ExtResource("Logic")]
+position = Vector2(0, 0)
+output = "reviewed"
+inputs = PackedStringArray("wh_optic_ok", "wh_shell_ok")
+condition = 1
+
+[node name="ReviewGate" parent="Surface" instance=ExtResource("Door")]
+position = Vector2(944, 384)
+size_in_tiles = Vector2(1, 4)
+channel = "reviewed"
+frame_art = ExtResource("frame")
+
+[node name="Branches" parent="Surface/Terrain" type="Label"]
+offset_left = 559
+offset_top = 56
+mouse_filter = 2
+theme_override_styles/normal = ExtResource("placard")
+theme_override_colors/font_color = Color(0.92,0.86,0.72,1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 15
+text = "值班台"
+
+[node name="Seals" parent="Surface/Terrain" type="Label"]
+offset_left = 770
+offset_top = 376
+mouse_filter = 2
+theme_override_styles/normal = ExtResource("placard")
+theme_override_colors/font_color = Color(0.92,0.86,0.72,1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 15
+text = "上库 或 下库 · 凭章通行"
+
+[node name="UpperReceipt" parent="Surface" type="Label"]
+offset_left = 652
+offset_top = 31
+mouse_filter = 2
+theme_override_styles/normal = ExtResource("placard")
+script = ExtResource("lamp")
+flag = "wh_optic_ok"
+caption = "上库"
+text = "○ 上库"
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 15
+
+[node name="LowerReceipt" parent="Surface" type="Label"]
+offset_left = 777
+offset_top = 31
+mouse_filter = 2
+theme_override_styles/normal = ExtResource("placard")
+script = ExtResource("lamp")
+flag = "wh_shell_ok"
+caption = "下库"
+text = "○ 下库"
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 15
+
+[node name="West" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/West" type="Marker2D"]
+position = Vector2(48, 428)
+
+[node name="B" parent="Entries/West" type="Marker2D"]
+position = Vector2(64, 428)
+
+[node name="East" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/East" type="Marker2D"]
+position = Vector2(976, 428)
+
+[node name="B" parent="Entries/East" type="Marker2D"]
+position = Vector2(960, 428)
+
+[node name="Desk" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/Desk" type="Marker2D"]
+position = Vector2(667, 108)
+
+[node name="B" parent="Entries/Desk" type="Marker2D"]
+position = Vector2(170, 428)
+
+[node name="UpperPlaque" type="Sprite2D" parent="Surface"]
+position = Vector2(682, 66)
+texture_filter = 1
+texture = ExtResource("upper_berth_sign")
+
+[node name="LowerPlaque" type="Sprite2D" parent="Surface"]
+position = Vector2(831, 66)
+texture_filter = 1
+texture = ExtResource("lower_berth_sign")
+
+[node name="WheelNote" parent="Inner" instance=ExtResource("story_record")]
+position = Vector2(155, 433)
+caption = "老周的检修便签"
+body = "二层那帮搞脑科学的天天琢磨灵魂出窍，真该来三层拧两天扳手。\n什么叫“精神自由”？货轨卡死的时候，里头那个看不见的东西使再大劲也推不动一毫米；反过来，人要是光知道干瞪眼使蛮力、不找里头的锚点松扣，手轮拧断了箱子也照样趴窝。天底下哪有单靠一头就能办成的事？"
+mark_texture = ExtResource("wheel_note")
+reach = 40.0

@@ -1,4 +1,6 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://floors/story/storage/sealed_clamp.gd" id="recoil"]
+[ext_resource type="Texture2D" path="res://assets/art/story/props/clamp.png" id="damper"]
 [ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
 
 [ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
@@ -10,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Button.tscn" id="button"]
 [ext_resource type="PackedScene" path="res://floors/story/BulkheadDoor.tscn" id="door"]
 [ext_resource type="Script" path="res://floors/story/story_exit.gd" id="exit"]
+[ext_resource type="Script" path="res://floors/story/storage/inspection_lamp.gd" id="status_lamp"]
 [ext_resource type="Texture2D" path="res://assets/art/reference/portal.png" id="portal"]
 [ext_resource type="Texture2D" path="res://assets/art/story/resonance.png" id="bg"]
 
@@ -17,6 +20,9 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="rules"]
 
 [ext_resource type="Texture2D" path="res://assets/art/story/architecture/store_frame.png" id="frame_atlas"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Portal.tscn" id="portal_station"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="line_check"]
 
 [node name="Warehouse_Resonance" type="Node2D"]
 script = ExtResource("room")
@@ -75,8 +81,8 @@ color = Color(0.03,0.05,0.07,0)
 
 [node name="Diagram" parent="Surface" instance=ExtResource("note")]
 position = Vector2(238,317)
-caption = "共感试验摘要"
-body = "线路图：先接通止挡端 I，再接中继 II，最后接近端 III。\n\n【理论摘要｜共感与精神海浪】\n里侧活动之间存在“共感”：距离进入临界范围且节律接近时，原本独立的波动会彼此牵引、同步聚合；过近则产生短程斥力以维持各自边界。\n警示：单路微弱回波仅能拨动探针；若多路扰动在封闭空间内同步叠加并突破阈值，将形成足以直接推动重型封装机械的「精神海浪」。"
+caption = "货轨线路图"
+body = "止挡端 I → 中继 II → 近端 III。三个节点接入后，到表侧货闸后取全站联调工单。"
 flag = &""
 level_wide = true
 
@@ -85,30 +91,42 @@ position = Vector2(754,252)
 flag = &"node_one"
 level_wide = true
 caption = "I · 止挡端"
-required_flag = &"report_e07"
-locked_message = "先查看货轨止挡后的调度日志。"
+required_flag = &"line_ready"
+locked_message = "货线尚未验空。请核对 E-07 日志，由西厅检修梯进入收货台。"
 
 [node name="Repeater" parent="Inner" instance=ExtResource("button")]
 position = Vector2(503,316)
 flag = &"node_two"
 level_wide = true
 caption = "II · 中继"
-required_flag = &"report_e07"
-locked_message = "先查看货轨止挡后的调度日志。"
+required_flag = &"line_ready"
+locked_message = "货线尚未验空。请核对 E-07 日志，由西厅检修梯进入收货台。"
 
 [node name="Input" parent="Inner" instance=ExtResource("button")]
 position = Vector2(247,380)
 flag = &"node_three"
 level_wide = true
 caption = "III · 近端"
-required_flag = &"report_e07"
-locked_message = "先查看货轨止挡后的调度日志。"
+required_flag = &"line_ready"
+locked_message = "货线尚未验空。请核对 E-07 日志，由西厅检修梯进入收货台。"
 
 [node name="CargoHatch" parent="Surface" instance=ExtResource("door")]
 frame_art = ExtResource("frame_atlas")
 position = Vector2(816,384)
 size_in_tiles = Vector2(1,4)
 channel = &"resonant"
+
+[node name="InputDamper" type="Sprite2D" parent="Inner"]
+position = Vector2(288, 367)
+texture = ExtResource("damper")
+script = ExtResource("recoil")
+trigger = &"resonant"
+
+[node name="HatchDamper" type="Sprite2D" parent="Surface"]
+position = Vector2(850, 423)
+texture = ExtResource("damper")
+script = ExtResource("recoil")
+trigger = &"resonant"
 
 [node name="NetworkOrder" parent="Surface" instance=ExtResource("note")]
 position = Vector2(905,445)
@@ -161,3 +179,32 @@ position = Vector2(979,428)
 
 [node name="B" parent="Entries/East" type="Marker2D"]
 position = Vector2(955,428)
+
+[node name="InspectionLift" parent="Surface" instance=ExtResource("portal_station")]
+position = Vector2(92, 430)
+caption = "前往夜班检修线"
+required_flag = &"report_e07"
+locked_message = "请先查看 E-07 止挡后的调度日志。"
+
+[node name="LineStatus" type="Label" parent="Surface"]
+offset_left = 45.0
+offset_top = 335.0
+mouse_filter = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "○ 货线验空"
+script = ExtResource("status_lamp")
+flag = &"wh_line_clear"
+caption = "货线验空"
+
+[node name="LineInterlock" parent="Inner" instance=ExtResource("line_check")]
+inputs = PackedStringArray("report_e07", "wh_line_clear")
+output = &"line_ready"
+
+[node name="InspectionHall" type="Node2D" parent="Entries"]
+
+[node name="A" type="Marker2D" parent="Entries/InspectionHall"]
+position = Vector2(78, 428)
+
+[node name="B" type="Marker2D" parent="Entries/InspectionHall"]
+position = Vector2(80, 428)

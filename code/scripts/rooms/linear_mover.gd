@@ -15,6 +15,9 @@ const DECK := preload("res://assets/art/mechanisms/grid/elevator.png")
 		queue_redraw()
 @export_range(8, 480, 1, "suffix:px/s") var speed := 96.0
 @export var elevator := false
+@export var carriage_art: Texture2D
+@export var brake_art: Texture2D
+var rolling := false
 var home: Vector2
 var distance := 0.0
 var powered := false
@@ -32,17 +35,22 @@ func restore() -> void:
 	distance = 0
 	position = home
 	powered = false
+	rolling = false
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
 	var goal := float(travel_tiles * 32) if powered else 0.0
 	var step := move_toward(distance, goal, speed * delta) - distance
+	var previous := distance
 	while absf(step) > 0.001:
 		var increment := clampf(step, -4.0, 4.0)
 		if not advance(AXES[direction] * increment):
-			return
+			break
 		distance += increment
 		step -= increment
+		queue_redraw()
+	if rolling != (previous != distance):
+		rolling = previous != distance
 		queue_redraw()
 
 func body_rect(body: PhysicsBody2D) -> Rect2:
@@ -53,6 +61,7 @@ func advance(motion: Vector2) -> bool:
 	# 先收集这一小步推到或托住的整组物体，再一起移动，避免把人或箱子挤进墙。
 	var candidates := get_tree().get_nodes_in_group("room_actors") + get_tree().get_nodes_in_group("crates")
 	var moving: Array[PhysicsBody2D] = [self]
+	var following_crate: Array[PhysicsBody2D] = []
 	var ids: Array[RID] = [get_rid()]
 	var index := 0
 	while index < moving.size():
@@ -64,6 +73,12 @@ func advance(motion: Vector2) -> bool:
 				continue
 			var other_rect := body_rect(other)
 			if next.intersects(other_rect) or top.intersects(other_rect):
+				# Horizontal crate motion is already inherited by a grounded rider
+				# in move_and_slide. Include it in clearance checks only.
+				if (motion.x != 0 and moving[index].is_in_group("crates")
+						and top.intersects(other_rect) and other is CharacterBody2D
+						and other.is_on_floor() and (other.platform_floor_layers & moving[index].collision_layer)):
+					following_crate.append(other)
 				moving.append(other)
 				ids.append(other.get_rid())
 		index += 1
@@ -77,7 +92,8 @@ func advance(motion: Vector2) -> bool:
 		if PhysicsServer2D.body_test_motion(body.get_rid(), query):
 			return false
 	for body in moving:
-		body.global_position += motion
+		if not following_crate.has(body):
+			body.global_position += motion
 	return true
 
 func _draw() -> void:
@@ -91,7 +107,12 @@ func _draw() -> void:
 	elif not elevator and distance > 0:
 		draw_line(middle - axis * distance, middle, Color("#435b6c"), 10)
 		draw_line(middle - axis * distance, middle, Color("#91a7ac"), 3)
-	if elevator:
+	if carriage_art:
+		var frame_x := 1 if rolling else 0
+		draw_texture_rect_region(carriage_art, Rect2(Vector2.ZERO, extent), Rect2(frame_x * 64, 0, 64, 16))
+		if brake_art:
+			draw_texture_rect_region(brake_art, Rect2(extent.x - 14, 3, 8, 12), Rect2(frame_x * 16, 0, 16, 24))
+	elif elevator:
 		draw_texture_rect(DECK, Rect2(Vector2.ZERO, extent), false)
 	else:
 		draw_set_transform(middle, axis.angle())
