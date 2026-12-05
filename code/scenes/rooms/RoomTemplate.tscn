@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="TileSet" path="res://assets/art/background/modules/StationBackgrounds.tres" id="background_tiles"]
 [ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
 [ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
@@ -9,6 +10,39 @@ script = ExtResource("room")
 preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 768, 384)
 title = "房间模板"
+[node name="Backdrop" type="Node2D" parent="."]
+z_index = -10
+texture_filter = 1
+scale = Vector2(2, 2)
+modulate = Color(0.73, 0.73, 0.73, 1)
+
+[node name="Wall" type="TileMapLayer" parent="Backdrop"]
+collision_enabled = false
+tile_set = ExtResource("background_tiles")
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAABAAAAAAADAAAAAAABAAAAAAAAAAEAAAACAAAAAAABAAEAAAADAAAAAAACAAEAAAACAAAAAAADAAEAAAADAAAAAAA=")
+
+[node name="Details" type="TileMapLayer" parent="Backdrop"]
+collision_enabled = false
+tile_set = ExtResource("background_tiles")
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAEAAAADAAAAAAADAAEAAAABAAEAAAABAAEAAAA=")
+
+[node name="InnerBackdrop" type="Node2D" parent="."]
+visible = false
+z_index = -11
+texture_filter = 1
+scale = Vector2(2, 2)
+modulate = Color(0.61, 0.61, 0.66, 1)
+
+[node name="Wall" type="TileMapLayer" parent="InnerBackdrop"]
+collision_enabled = false
+tile_set = ExtResource("background_tiles")
+tile_map_data = PackedByteArray("AAAAAAAAAwABAAAAAAABAAAAAwAAAAAAAAACAAAAAwAAAAAAAAADAAAAAwACAAAAAAAAAAEAAwADAAAAAAABAAEAAwAAAAAAAAACAAEAAwADAAAAAAADAAEAAwAAAAAAAAA=")
+
+[node name="Details" type="TileMapLayer" parent="InnerBackdrop"]
+collision_enabled = false
+tile_set = ExtResource("background_tiles")
+tile_map_data = PackedByteArray("AAACAAAAAwABAAEAAAAAAAEAAwAAAAEAAAA=")
+
 [node name="Surface" type="Node2D" parent="."]
 [node name="Terrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")

@@ -2,7 +2,7 @@
 
 按任务查阅 [场景风格](#场景风格)、[跨层过场](cutscenes/README.md)、[人物动作](#人物动作)、[机关素材](#机关素材)、[场景模块](#场景模块)或[生图任务示例](#生图任务示例)。本指南记录制作、验收与 Godot 接入需要的路径、帧序、触点和状态。帧数和尺寸是首轮打样基准。
 
-本页记录可直接给制作使用的色表、素材和绑定规格。[美术设计](basic_design.md) · [空间站设定](../docs/世界观架构.md#3-空间站设计) · [场景与世界规则](../docs/rules_for_agent.md) · [机关目录](../docs/MECHANISM_CATALOG.md)
+[美术设计](basic_design.md) · [空间站设定](../docs/世界观架构.md#3-空间站设计) · [场景与世界规则](../docs/rules_for_agent.md) · [机关目录](../docs/MECHANISM_CATALOG.md)
 
 ## 目录与交付
 
@@ -57,8 +57,22 @@ art/
 | 跨层过场 | 三段横幅像素分镜，每格为 144 × 96，配套部件为 32 × 32 透明 PNG。 | 按图绑定道具关键帧、声音和换房事件。[跨层过场索引](cutscenes/README.md) |
 | 角色 | `outer` 和 `inner` 各有 34 个动作片段、147 帧，共 294 张 64 × 64 RGBA PNG。覆盖站、蹲、蹲走、跑、转身、跳跃、冲刺、推拉和按压。 | 两套逐帧共用剪影、帧序和脚底基准。运行时按下表接入切换、速度分档和事件帧。 |
 | 机关 | 本指南列出的 20 种机关已有四个分区的源 PNG。伸缩桥还包含单节、左端、中段、右端的 `deck_*` 拼件。 | 贴图待绑定到运行时状态。耦合锚点、定时开关、调谐轮等的玩法仍属构想。可动墙、可撞碎墙和易碎地板的接入状态见下文。 |
-| 场景 | 四套分区已有 `terrain/`、`architecture/`、`hazards/` 的 32 × 32 RGBA 拼件，包括地板、墙、平台、门框和危险物底座。 | `props/`、`background/`、`foreground/` 和 `effects/` 已预留目录，待按实际关卡补图。斜坡等特殊碰撞还需在关卡里验证。 |
-| 运行时 | 当前样板使用占位地块和多边形。 | `code/assets/art/` 已预留，正式源 PNG 和动画状态待接入。 |
+| 场景 | 四套分区已有 32 × 32 的地形、结构与危险物底座，另有[八张整景](basic_design.md#房间背景原图)和[三十二件背景拼件](basic_design.md#普通房间的背景拼件)。 | 道具、近景和特效按实际关卡补图。斜坡等特殊碰撞还需在关卡里验证。 |
+| 运行时 | 四个样板 Room 已引用整幅背景，房间模板另有四区共用的墙板与挂饰画板。 | 切到里侧时，`Backdrop` 沿用房间的 `ghost_alpha`，其后的 `InnerBackdrop` 显示里侧墙体。 |
+
+### 使用房间背景
+
+横幅源图为 384 × 192 px。在 768 × 384 的样板 Room 根节点下放 `Backdrop`，关闭 Centered，使用最近邻过滤、两倍缩放，将 Z Index 设为 −10。让它对齐 Bounds 左上角。表侧明度用 Self Modulate 调整；切到里侧时 Room 自动降低 Modulate 的透明度。背景单独绘制，碰撞、光束和操作反馈由机关与地形负责。
+
+循环水箱与吊车为 384 × 576 px 纵幅。三间竖向相邻的房各取 384 × 192 的 Region Rect，源图 Y 依次为 0、192、384。回访观察窗与初访使用同一取景范围。更新已接入的源 PNG 时，将同一文件复制到 `code/assets/art/background/`，Godot 会重新导入。[按房间选图](basic_design.md#房间背景原图)
+
+### 用拼件画普通房间
+
+1. 从 `res://scenes/rooms/RoomTemplate.tscn` 另存新房。选 **Backdrop → Wall**，在 TileMap 面板选择生活区、实验区、仓库区或里世界图集，用上排四格铺墙。每格源图为 96 × 96 px，父节点两倍缩放，一格在房间内占 192 × 192 px。样板的 768 × 384 房间铺四列两行。
+2. 选同一父节点下的 **Details**，用图集下排四格点画透明挂饰；擦掉挂饰仍能看到原墙。长房或竖井可以向任一方向续画。尺寸不能整除 192 的房间可在边缘用 Sprite2D 的 Region 裁出剩余宽度。两层都没有碰撞。
+3. 编辑里侧时在场景树隐藏 **Backdrop**，显示 **InnerBackdrop**，在它的 Wall 与 Details 上作画。保存时恢复表侧预览。F6 后按 Tab 比较两侧，再切回检查。配重间和观察廊示范了把整幅表侧图与拼件里侧配在一起。
+
+每区八张独立 PNG 在 `art/scenes/scene_*/background/modules/`。更新后在仓库根目录运行 `python code/tools/pack_background_tiles.py`（需要 Pillow），重建四张运行时图集。每张图集的格位固定，现有房间按格位引用。[背景 TileSet](../code/assets/art/background/modules/StationBackgrounds.tres) · [组合示例](basic_design.md#普通房间的背景拼件)
 
 ## 场景风格
 

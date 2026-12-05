@@ -1,5 +1,7 @@
 [gd_scene format=4 uid="uid://dmxo81db7mw27"]
 
+[ext_resource type="TileSet" path="res://assets/art/background/modules/StationBackgrounds.tres" id="background_tiles"]
+[ext_resource type="Texture2D" path="res://assets/art/background/observation_ring.png" id="backdrop"]
 [ext_resource type="TileSet" uid="uid://cfllqrqt2vuaw" path="res://assets/tiles/Inner.tres" id="Inner"]
 [ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
 [ext_resource type="PackedScene" uid="uid://dx8l7lx608cw" path="res://components/Player.tscn" id="player"]
@@ -13,6 +15,31 @@ script = ExtResource("room")
 preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 768, 384)
 title = "观察廊"
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+z_index = -10
+texture_filter = 1
+self_modulate = Color(0.73, 0.73, 0.73, 1)
+scale = Vector2(2, 2)
+texture = ExtResource("backdrop")
+centered = false
+
+[node name="InnerBackdrop" type="Node2D" parent="."]
+visible = false
+z_index = -11
+texture_filter = 1
+scale = Vector2(2, 2)
+modulate = Color(0.61, 0.61, 0.66, 1)
+
+[node name="Wall" type="TileMapLayer" parent="InnerBackdrop"]
+collision_enabled = false
+tile_set = ExtResource("background_tiles")
+tile_map_data = PackedByteArray("AAAAAAAAAwAAAAAAAAABAAAAAwADAAAAAAACAAAAAwADAAAAAAADAAAAAwACAAAAAAAAAAEAAwABAAAAAAABAAEAAwAAAAAAAAACAAEAAwAAAAAAAAADAAEAAwADAAAAAAA=")
+
+[node name="Details" type="TileMapLayer" parent="InnerBackdrop"]
+collision_enabled = false
+tile_set = ExtResource("background_tiles")
+tile_map_data = PackedByteArray("AAACAAAAAwADAAEAAAA=")
 
 [node name="Surface" type="Node2D" parent="." unique_id=1568732920]
 position = Vector2(0, 32)

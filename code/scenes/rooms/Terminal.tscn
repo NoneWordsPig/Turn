@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://ce62f8ard1x2y"]
 
+[ext_resource type="Texture2D" path="res://assets/art/background/dock_horizon.png" id="backdrop"]
 [ext_resource type="PackedScene" path="res://components/Door.tscn" id="Door"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Goal.tscn" id="Goal"]
 [ext_resource type="TileSet" uid="uid://cfllqrqt2vuaw" path="res://assets/tiles/Inner.tres" id="Inner"]
@@ -14,6 +15,14 @@ script = ExtResource("room")
 preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 768, 384)
 title = "终端室"
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+z_index = -10
+texture_filter = 1
+self_modulate = Color(0.73, 0.73, 0.73, 1)
+scale = Vector2(2, 2)
+texture = ExtResource("backdrop")
+centered = false
 
 [node name="Surface" type="Node2D" parent="." unique_id=653587449]
 position = Vector2(0, 32)

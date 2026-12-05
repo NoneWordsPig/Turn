@@ -17,5 +17,5 @@ TURN 是为 21 天 Game Jam 制作的 2D 横版解谜平台游戏。许衡在一
 - 游戏玩法与验证计划见[游戏设计](docs/game_design.md)，设定与研究背景见[世界观架构](docs/世界观架构.md)。
 - 正篇流程、剧情关、游戏内文稿与过场分镜见[游戏剧情](docs/游戏剧情.md)，前传小说见[世界故事线](docs/世界故事线.md)。
 - Godot 操作、房间拼接与机关配置见[关卡制作指南](docs/LEVEL_EDITOR_GUIDE.md)。
-- 角色、机关和场景参考及接入规格见[美术制作与绑定指南](art/design_for_agent.md)。
+- [房间背景原图](art/basic_design.md#房间背景原图)列出样板使用的四张舱室背景，以及竖井、光学暗室和回访观察窗。角色、机关与场景的接入规格见[美术制作与绑定指南](art/design_for_agent.md)。
 - 按任务查找文档、模板和测试见[Agent 工作导航](AGENT.md)。
