@@ -15,7 +15,7 @@ enum State { SOLID, COUNTDOWN, BROKEN }
 			update_shape()
 @export_range(0.05, 10, 0.05, "suffix:s") var contact_delay := 0.5
 @export_range(0.1, 60, 0.1, "suffix:s") var recovery_delay := 2.0
-@export var reset_on_death := true
+@export_storage var reset_on_death := true
 @export var size_in_tiles := Vector2i.ONE:
 	set(value):
 		size_in_tiles = value.maxi(1)

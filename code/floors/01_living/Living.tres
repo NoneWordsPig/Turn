@@ -3,7 +3,9 @@
 [ext_resource type="Script" path="res://scripts/rooms/level_map.gd" id="map"]
 
 [resource]
+grid_rooms = true
 script = ExtResource("map")
+allow_air_turn = false
 layout = "res://floors/01_living/Living.tscn"
 first_room = "res://floors/01_living/LivingStart.tscn"
 next_floor = "res://floors/02_lab/Lab.tscn"

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Optic.tscn" id="optic"]
+
+[node name="BeamInlet" instance=ExtResource("optic")]
+kind = 4
+caption = "邻房入光口"

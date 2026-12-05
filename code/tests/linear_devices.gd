@@ -26,6 +26,8 @@ func place(parent: Node, kind: String, point: Vector2):
 func run() -> void:
 	var room = preload("res://tests/fixtures/FlatRoom.tscn").instantiate()
 	var world := room.get_node("Surface")
+	# Leave clearance around the press in its retracted (post-death) position.
+	room.get_node("Respawn/A").position = Vector2(55,268)
 	var head = place(world, "Piston", Vector2(96,256))
 	head.channel = &"feed"
 	head.travel_tiles = 3

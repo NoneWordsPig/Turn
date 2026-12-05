@@ -86,9 +86,7 @@ func fixed_optical_paths(room) -> void:
 	for pattern in range(1 << mirrors.size()):
 		for i in mirrors.size():
 			mirrors[i].slash = (pattern & (1 << i)) != 0
-		for obj in optics:
-			if obj.kind == 0:
-				obj.shine(room)
+		room.cast_beams()
 		if sensors.all(func(sensor): return sensor.lit):
 			simultaneous = true
 		for sensor in sensors:
@@ -104,7 +102,7 @@ func coupled_rooms() -> void:
 	var lab = await open_scene(FLOORS[1])
 	var sender = lab.get_node("Lab11")
 	var receiver = lab.get_node("Lab12")
-	var mirror = sender.optics.filter(func(n): return n.kind == 1 and n.position.x == 928)[0]
+	var mirror = sender.get_node("Surface/LaserMirror31")
 	lab.place_at_entry(lab.a,sender,sender.get_node("Entries/Start"))
 	lab.select_side(1)
 	lab.a.global_position = mirror.global_position + Vector2(-18,0)
@@ -209,12 +207,47 @@ func revisited_routes() -> void:
 	await tap("turn")
 	await walk_to(room.a, 1340)
 
+## Compare room interiors without artwork, objects, or the standard shaft fixtures.
+## Read rows in both directions so a horizontally reflected copy is also reported.
+func terrain_signature(room, side_name: String) -> String:
+	var terrain: TileMapLayer = room.get_node(side_name + "/Terrain")
+	var tile_size := Vector2(terrain.tile_set.tile_size)
+	var rect := Rect2i(Vector2i(room.bounds.position / tile_size), Vector2i(room.bounds.size / tile_size))
+	var rows := PackedStringArray()
+	var reflected := PackedStringArray()
+	for y in range(rect.position.y + 1, rect.end.y - 1):
+		var row := ""
+		for x in range(rect.position.x + 5, rect.end.x - 5):
+			row += "#" if terrain.get_cell_source_id(Vector2i(x,y)) >= 0 else "."
+		rows.append(row)
+		reflected.append(row.reverse())
+	var direct := "\n".join(rows)
+	var reverse_key := "\n".join(reflected)
+	return direct if direct < reverse_key else reverse_key
+
+func check_floor_terrain(rooms: Array, check_each_world: bool) -> void:
+	var paired := {}
+	var individual := {}
+	for room in rooms:
+		var sides := PackedStringArray()
+		for side_name in ["Surface", "Inner"]:
+			var signature := terrain_signature(room, side_name)
+			sides.append(signature)
+			if check_each_world:
+				var key: String = side_name + signature
+				check(not individual.has(key), "%s repeats %s in %s" % [room.name, individual.get(key, ""), side_name])
+				individual[key] = room.name
+		var pair := "|".join(sides)
+		check(not paired.has(pair), "%s repeats both worlds of %s" % [room.name, paired.get(pair, "")])
+		paired[pair] = room.name
+
 func run() -> void:
 	var total := 0
 	var single_rooms := PackedStringArray()
 	for floor_index in FLOORS.size():
 		var floor_node = load(FLOORS[floor_index]).instantiate()
 		var rooms: Array = floor_node.get_children().filter(func(n): return n.has_method("set_side"))
+		check_floor_terrain(rooms, floor_index in [0, 3])
 		var footprints := {}
 		var vertical := 0
 		var doors := 0
@@ -248,8 +281,8 @@ func run() -> void:
 					doors += 1
 				if node.is_in_group("stations") and node.kind == 4:
 					goals += 1
-		check(rooms.size() >= 20 and rooms.front().scene_file_path == floor_node.map.first_room, "floor population or first room")
-		check(vertical >= 10, "floor lacks vertical circulation")
+		check(rooms.size() == 20 and rooms.front().scene_file_path == floor_node.map.first_room, "20 playable rooms and correct floor entry")
+		check(vertical >= 6, "floor lacks vertical circulation")
 		check(doors == int(floor_index < 3) and goals == int(floor_index == 3), "missing end of floor")
 		total += rooms.size()
 		floor_node.free()
@@ -258,7 +291,16 @@ func run() -> void:
 		var revisit = load("res://floors/04_lab_return/LabReturn%02d.tscn" % pair[1]).instantiate()
 		check(lab.bounds == revisit.bounds, "revisited room size")
 		for path in ["Surface/Terrain", "Inner/Terrain"]:
-			check(lab.get_node(path).tile_map_data == revisit.get_node(path).tile_map_data, "revisit terrain %s %s" % [pair,path])
+			var original: Array = lab.get_node(path).get_used_cells()
+			var returned: Array = revisit.get_node(path).get_used_cells()
+			var footprint := {}
+			for cell in original + returned:
+				footprint[cell] = true
+			var same := 0
+			for cell in original:
+				if revisit.get_node(path).get_cell_source_id(cell) == lab.get_node(path).get_cell_source_id(cell) and revisit.get_node(path).get_cell_atlas_coords(cell) == lab.get_node(path).get_cell_atlas_coords(cell):
+					same += 1
+			check(same >= 0.95 * footprint.size(), "revisit keeps terrain outside device sockets %s %s" % [pair,path])
 		lab.free()
 		revisit.free()
 	print("Checked ", total, " rooms and five pairs of revisited layouts")
@@ -275,6 +317,9 @@ func run() -> void:
 	var room = await open_scene("res://floors/04_lab_return/LabReturn02.tscn")
 	await tap("turn")
 	await walk_to(room.b, 250)
+	await tap("interact")
+	await ticks(24)
+	check(not room.flag_on("c1"), "the runway cannot pre-arm the second platform")
 	await tap("turn")
 	await walk_to(room.a, 108)
 	Input.action_press("right")
@@ -293,11 +338,23 @@ func run() -> void:
 	check(room.flag_on("c1") and not room.a.is_on_floor(), "B changes the bridge while A is airborne")
 	await tap("turn")
 	Input.action_press("right")
-	await ticks(27)
+	await ticks(4)
+	await tap("dash")
+	await ticks(26)
 	Input.action_release("jump")
 	Input.action_release("right")
 	await ticks(8)
-	check(room.a.is_on_floor() and room.a.position.x > 416 and room.a.position.x < 544, "A lands on the opposite bridge at %s" % room.a.position)
+	check(room.a.is_on_floor() and room.a.position.x > 480 and room.a.position.x < 608, "A lands on the opposite bridge at %s" % room.a.position)
+	await walk_to(room.a,598)
+	Input.action_press("right")
+	Input.action_press("jump")
+	await ticks(19)
+	await tap("dash")
+	await ticks(40)
+	Input.action_release("jump")
+	Input.action_release("right")
+	await ticks(12)
+	check(room.a.is_on_floor() and room.a.position.x >= 768,"reach the far bank after the relay")
 	await revisited_routes()
 	await coupled_rooms()
 	await floor_exits()

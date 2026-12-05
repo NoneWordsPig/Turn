@@ -1,7 +1,7 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/rooms/hazard.gd" id="s"]
 [sub_resource type="RectangleShape2D" id="box"]
-size = Vector2(36, 8)
+size = Vector2(24, 8)
 [node name="Device" type="Area2D" groups=["hazards"]]
 script = ExtResource("s")
 collision_layer = 0

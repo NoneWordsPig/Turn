@@ -120,7 +120,7 @@ func run() -> void:
 	check(room.b.velocity.y < -200, "spring lifts actor")
 	room.respawn(room.b)
 	await wait_ticks(62)
-	check(crate.position == crate.origin and room.flag_on(&"beta"), "death selectively restores crate and keeps level flag")
+	check(crate.position == crate.origin and not room.flag_on(&"beta") and not room.flag_on(&"alpha"), "death restores crate and rolls back the room's recipe inputs")
 	var validator = load("res://tests/validate_level.gd").new()
 	var broken = room.preview_map.duplicate(true)
 	broken.first_room = "res://scenes/rooms/RoomTemplate.tscn"

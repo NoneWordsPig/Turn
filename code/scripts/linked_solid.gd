@@ -33,6 +33,9 @@ func _ready() -> void:
 func update_geometry() -> void:
 	var extent := size_in_tiles * 32
 	var corner := Vector2.ZERO if corner_origin else -extent * 0.5
+	# The authored rectangle fixes the deck's top edge, including old centred bridges.
+	if artwork == 1:
+		extent.y = minf(extent.y, 8.0)
 	var center := corner + extent * 0.5
 	var collider: CollisionShape2D = $CollisionShape2D
 	collider.shape.size = extent

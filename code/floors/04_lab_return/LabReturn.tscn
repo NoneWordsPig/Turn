@@ -1,194 +1,96 @@
-[gd_scene format=3]
-
-[ext_resource type="Script" path="res://scripts/rooms/course_floor.gd" id="level"]
-[ext_resource type="Resource" path="res://floors/04_lab_return/LabReturn.tres" id="map"]
-[ext_resource type="Script" path="res://scripts/rooms/floor_overview.gd" id="overview"]
+[gd_scene format=3 uid="uid://xd3vqna3inmm"]
 
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn01.tscn" id="LabReturn01"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn02.tscn" id="LabReturn02"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn03.tscn" id="LabReturn03"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn04.tscn" id="LabReturn04"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn05.tscn" id="LabReturn05"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn06.tscn" id="LabReturn06"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn07.tscn" id="LabReturn07"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn08.tscn" id="LabReturn08"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn09.tscn" id="LabReturn09"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn10.tscn" id="LabReturn10"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn11.tscn" id="LabReturn11"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn12.tscn" id="LabReturn12"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn13.tscn" id="LabReturn13"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn14.tscn" id="LabReturn14"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn15.tscn" id="LabReturn15"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn16.tscn" id="LabReturn16"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn17.tscn" id="LabReturn17"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn18.tscn" id="LabReturn18"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn19.tscn" id="LabReturn19"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn20.tscn" id="LabReturn20"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn21.tscn" id="LabReturn21"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn22.tscn" id="LabReturn22"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn23.tscn" id="LabReturn23"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn24.tscn" id="LabReturn24"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn25.tscn" id="LabReturn25"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn26.tscn" id="LabReturn26"]
-
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex01.tscn" id="LabReturnAnnex01"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex02.tscn" id="LabReturnAnnex02"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex03.tscn" id="LabReturnAnnex03"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex04.tscn" id="LabReturnAnnex04"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex05.tscn" id="LabReturnAnnex05"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex06.tscn" id="LabReturnAnnex06"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex07.tscn" id="LabReturnAnnex07"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex08.tscn" id="LabReturnAnnex08"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex09.tscn" id="LabReturnAnnex09"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex10.tscn" id="LabReturnAnnex10"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex11.tscn" id="LabReturnAnnex11"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex12.tscn" id="LabReturnAnnex12"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex13.tscn" id="LabReturnAnnex13"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex14.tscn" id="LabReturnAnnex14"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex15.tscn" id="LabReturnAnnex15"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex16.tscn" id="LabReturnAnnex16"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex17.tscn" id="LabReturnAnnex17"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex18.tscn" id="LabReturnAnnex18"]
+[ext_resource type="Script" uid="uid://dorqu8ostuua" path="res://scripts/rooms/course_floor.gd" id="level"]
+[ext_resource type="Resource" uid="uid://baqnl2bale3os" path="res://floors/04_lab_return/LabReturn.tres" id="map"]
+[ext_resource type="Script" uid="uid://c2kf7ddaod8tf" path="res://scripts/rooms/floor_overview.gd" id="overview"]
 
-[node name="LabReturn" type="Node2D"]
+[node name="LabReturn" type="Node2D" unique_id=269213255]
 script = ExtResource("level")
 map = ExtResource("map")
-room_pan_seconds = 0.20
+room_pan_seconds = 0.2
 room_pause_seconds = 0.24
 
-[node name="LabReturn01" parent="." instance=ExtResource("LabReturn01")]
-position = Vector2(0, 0)
+[node name="LabReturn01" parent="." unique_id=1097481764 instance=ExtResource("LabReturn01")]
+position = Vector2(0, 1152)
 
-[node name="LabReturn02" parent="." instance=ExtResource("LabReturn02")]
-position = Vector2(1024, 0)
+[node name="LabReturn02" parent="." unique_id=1177342431 instance=ExtResource("LabReturn02")]
+position = Vector2(1024, 1152)
 
-[node name="LabReturnAnnex01" parent="." instance=ExtResource("LabReturnAnnex01")]
-position = Vector2(2048, 0)
+[node name="LabReturn03" parent="." unique_id=1089138490 instance=ExtResource("LabReturn03")]
+position = Vector2(2048, 1152)
 
-[node name="LabReturn03" parent="." instance=ExtResource("LabReturn03")]
-position = Vector2(3072, 0)
+[node name="LabReturn06" parent="." unique_id=1561235085 instance=ExtResource("LabReturn06")]
+position = Vector2(3072, 1152)
 
-[node name="LabReturn04" parent="." instance=ExtResource("LabReturn04")]
-position = Vector2(4096, 0)
-
-[node name="LabReturnAnnex02" parent="." instance=ExtResource("LabReturnAnnex02")]
-position = Vector2(4096, 576)
-
-[node name="LabReturn05" parent="." instance=ExtResource("LabReturn05")]
+[node name="LabReturn07" parent="." unique_id=1566039251 instance=ExtResource("LabReturn07")]
 position = Vector2(4096, 1152)
 
-[node name="LabReturnAnnex03" parent="." instance=ExtResource("LabReturnAnnex03")]
-position = Vector2(4096, 1728)
+[node name="LabReturnAnnex04" parent="." unique_id=143707541 instance=ExtResource("LabReturnAnnex04")]
+position = Vector2(5120, 1152)
 
-[node name="LabReturn06" parent="." instance=ExtResource("LabReturn06")]
-position = Vector2(4096, 2304)
+[node name="LabReturn08" parent="." unique_id=1882377030 instance=ExtResource("LabReturn08")]
+position = Vector2(5120, 576)
 
-[node name="LabReturn07" parent="." instance=ExtResource("LabReturn07")]
-position = Vector2(5120, 2304)
+[node name="LabReturnAnnex05" parent="." unique_id=1663594227 instance=ExtResource("LabReturnAnnex05")]
+position = Vector2(5120, 0)
 
-[node name="LabReturnAnnex04" parent="." instance=ExtResource("LabReturnAnnex04")]
-position = Vector2(6144, 2304)
-
-[node name="LabReturn08" parent="." instance=ExtResource("LabReturn08")]
-position = Vector2(6144, 1728)
-
-[node name="LabReturnAnnex05" parent="." instance=ExtResource("LabReturnAnnex05")]
-position = Vector2(6144, 1152)
-
-[node name="LabReturn09" parent="." instance=ExtResource("LabReturn09")]
-position = Vector2(6144, 576)
-
-[node name="LabReturn10" parent="." instance=ExtResource("LabReturn10")]
+[node name="LabReturn12" parent="." unique_id=1165777489 instance=ExtResource("LabReturn12")]
 position = Vector2(6144, 0)
 
-[node name="LabReturnAnnex06" parent="." instance=ExtResource("LabReturnAnnex06")]
-position = Vector2(7168, 0)
+[node name="LabReturnAnnex08" parent="." unique_id=743450451 instance=ExtResource("LabReturnAnnex08")]
+position = Vector2(7680, 0)
 
-[node name="LabReturn11" parent="." instance=ExtResource("LabReturn11")]
-position = Vector2(7168, 576)
+[node name="LabReturn13" parent="." unique_id=124420059 instance=ExtResource("LabReturn13")]
+position = Vector2(7680, -576)
 
-[node name="LabReturnAnnex07" parent="." instance=ExtResource("LabReturnAnnex07")]
-position = Vector2(7168, 1152)
+[node name="LabReturn14" parent="." unique_id=1701183240 instance=ExtResource("LabReturn14")]
+position = Vector2(7680, -1152)
 
-[node name="LabReturn12" parent="." instance=ExtResource("LabReturn12")]
-position = Vector2(8192, 1152)
+[node name="LabReturnAnnex09" parent="." unique_id=1168913292 instance=ExtResource("LabReturnAnnex09")]
+position = Vector2(7680, -1728)
 
-[node name="LabReturnAnnex08" parent="." instance=ExtResource("LabReturnAnnex08")]
-position = Vector2(9728, 1152)
+[node name="LabReturn15" parent="." unique_id=1222274778 instance=ExtResource("LabReturn15")]
+position = Vector2(7680, -2304)
 
-[node name="LabReturn13" parent="." instance=ExtResource("LabReturn13")]
-position = Vector2(9728, 576)
+[node name="LabReturn17" parent="." unique_id=121534043 instance=ExtResource("LabReturn17")]
+position = Vector2(8704, -2304)
 
-[node name="LabReturn14" parent="." instance=ExtResource("LabReturn14")]
-position = Vector2(9728, 0)
+[node name="LabReturnAnnex12" parent="." unique_id=1530162997 instance=ExtResource("LabReturnAnnex12")]
+position = Vector2(9728, -2304)
 
-[node name="LabReturnAnnex09" parent="." instance=ExtResource("LabReturnAnnex09")]
-position = Vector2(9728, -576)
+[node name="LabReturn21" parent="." unique_id=144973557 instance=ExtResource("LabReturn21")]
+position = Vector2(10752, -2304)
 
-[node name="LabReturn15" parent="." instance=ExtResource("LabReturn15")]
-position = Vector2(9728, -1152)
+[node name="LabReturn22" parent="." unique_id=615368503 instance=ExtResource("LabReturn22")]
+position = Vector2(11776, -2304)
 
-[node name="LabReturn16" parent="." instance=ExtResource("LabReturn16")]
-position = Vector2(10752, -1152)
+[node name="LabReturn25" parent="." unique_id=1618182155 instance=ExtResource("LabReturn25")]
+position = Vector2(13312, -2304)
 
-[node name="LabReturnAnnex10" parent="." instance=ExtResource("LabReturnAnnex10")]
-position = Vector2(11776, -1152)
+[node name="LabReturn26" parent="." unique_id=1574146389 instance=ExtResource("LabReturn26")]
+position = Vector2(14336, -2304)
 
-[node name="LabReturn17" parent="." instance=ExtResource("LabReturn17")]
-position = Vector2(12800, -1152)
-
-[node name="LabReturnAnnex11" parent="." instance=ExtResource("LabReturnAnnex11")]
-position = Vector2(13824, -1152)
-
-[node name="LabReturn18" parent="." instance=ExtResource("LabReturn18")]
-position = Vector2(13824, -576)
-
-[node name="LabReturnAnnex12" parent="." instance=ExtResource("LabReturnAnnex12")]
-position = Vector2(13824, 0)
-
-[node name="LabReturn19" parent="." instance=ExtResource("LabReturn19")]
-position = Vector2(13824, 576)
-
-[node name="LabReturnAnnex13" parent="." instance=ExtResource("LabReturnAnnex13")]
-position = Vector2(13824, 1152)
-
-[node name="LabReturn20" parent="." instance=ExtResource("LabReturn20")]
-position = Vector2(14848, 1152)
-
-[node name="LabReturnAnnex14" parent="." instance=ExtResource("LabReturnAnnex14")]
-position = Vector2(14848, 576)
-
-[node name="LabReturn21" parent="." instance=ExtResource("LabReturn21")]
-position = Vector2(14848, 0)
-
-[node name="LabReturn22" parent="." instance=ExtResource("LabReturn22")]
-position = Vector2(15872, 0)
-
-[node name="LabReturnAnnex15" parent="." instance=ExtResource("LabReturnAnnex15")]
-position = Vector2(17408, 0)
-
-[node name="LabReturn23" parent="." instance=ExtResource("LabReturn23")]
-position = Vector2(17408, 576)
-
-[node name="LabReturnAnnex16" parent="." instance=ExtResource("LabReturnAnnex16")]
-position = Vector2(17408, 1152)
-
-[node name="LabReturn24" parent="." instance=ExtResource("LabReturn24")]
-position = Vector2(17408, 1728)
-
-[node name="LabReturnAnnex17" parent="." instance=ExtResource("LabReturnAnnex17")]
-position = Vector2(17408, 2304)
-
-[node name="LabReturn25" parent="." instance=ExtResource("LabReturn25")]
-position = Vector2(18432, 2304)
-
-[node name="LabReturnAnnex18" parent="." instance=ExtResource("LabReturnAnnex18")]
-position = Vector2(18432, 1728)
-
-[node name="LabReturn26" parent="." instance=ExtResource("LabReturn26")]
-position = Vector2(18432, 1152)
-
-[node name="Overview" type="Node2D" parent="."]
+[node name="Overview" type="Node2D" parent="." unique_id=2134766110]
 z_index = 100
 script = ExtResource("overview")
 metadata/_edit_lock_ = true

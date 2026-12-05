@@ -10,10 +10,10 @@
 | FloorDoor / 换层门 | 当前可控角色走进门框，直接进入下一层首房 | 楼层地图的 Next Floor 指向目标总图，门的原点贴地 | 拖到 Surface 或 Inner 的直接子节点，默认对所属侧生效。层内普通房间靠共边往返 |
 | Portal / 显式特殊通道 | 靠近按 X，通过连接表检查后切房 | Caption、Reach；目标、入口、条件、淡入淡出在 Routes | 直接放入 Surface 或 Inner，默认仅该侧使用；特殊连接可读全关标记。普通房间通过共边自动往返 |
 | Record / 样板 | 靠近交互，打开标题与正文，再按一次关闭 | Caption、Body、Pause Reading、Reach | 默认同侧，Rules 可改；文本内容随场景保存 |
-| Lever、Button / 组件 | 拉杆在角色发力帧翻转标记；一次按钮在手指触键时置真，Token 用于拾取印记 | Flag、Level Wide、Reset On Death、Kind、Reach | 可驱动另一侧；Level Wide 可被其他房间读取 |
-| Plate / 样板 | 角色或指定类型箱子占用，写入标记。持续模式离开即释放，一次模式保持，翻转模式每次压下翻转 | Flag、Mode、Accept Player、Item Type、Reset On Death | 两侧对象可经 Usable In 筛选；写入本房实时状态 |
+| Lever、Button / 组件 | 拉杆在角色发力帧翻转标记；一次按钮在手指触键时置真，Token 用于拾取印记 | Flag、Level Wide、Kind、Reach | 可驱动另一侧；Level Wide 可被其他房间读取 |
+| Plate / 样板 | 角色或指定类型箱子占用，写入标记。持续模式离开即释放，一次模式保持，翻转模式每次压下翻转 | Flag、Mode、Accept Player、Item Type | 两侧对象可经 Usable In 筛选；写入本房实时状态 |
 | Door、Bridge、Platform / 样板或组件 | Door、Bridge 根据标记开闭实体；Platform 是固定落脚面 | 使用 `components/`；Channel、Solid When Powered，后者仅限门桥 | Solid In 决定谁碰得到；门桥可读本房或全关标记。将门或桥放在墙面或地面位置即可局部改变地形 |
-| Crate / 样板 | 从侧面持续移动推动，上表面可站立，可保持压板 | Item Type、Push Speed、Reset On Death；Rules 的 Solid In、Usable In | 默认所属世界。可把同一箱体配置为 B 推、A 搭乘，组件测试覆盖。离房后位置保持，R 可复位 |
+| Crate / 样板 | 从侧面持续移动推动，上表面可站立，可保持压板 | Item Type、Push Speed；Rules 的 Solid In、Usable In | 默认所属世界。可把同一箱体配置为 B 推、A 搭乘，组件测试覆盖。离房后位置保持，R 可复位 |
 | 尖刺 / Spikes | 本世界角色碰到刺尖附近的伤害区即在本房重生 | Direction、Travel、Period、Disabled By | 四向画笔可贴地、墙、顶。Travel 非零时沿设定坐标往复。可挂在同侧活塞或电梯上 |
 | 钥匙＋锁 / 样板 | Token 将 Flag 置真；Door 或有条件出口读取它 | 不同钥匙用不同 Flag。多钥匙锁用 Logic 或 Recipe 汇总 | Token 可选 Level Wide；样板通行印记跨两个 Room 生效，不消耗 |
 | 顺序、无序、计数收集 / 组件 | 拾取各有唯一 ID 的 Token。TurnRecipe 与全关标记计算输出，重复操作不重复计数 | Map/Recipes 中配置 Items、Output、Mode、Needed、Wrong Order；Collector 放在房中用 Output 显示进度 | 任一侧可收集，Token 均开 Level Wide。按序模式支持忽略错误或清空本组已有进度；计数模式在清单中任取 N 个 |
@@ -22,11 +22,14 @@
 | 跨世界环境映射 / 组合 | 表侧水位开关或数量收集输出 `filled`，里侧 Spikes 的 Disabled By 读它，危险区域熄灭 | 触发量来自 Recipe；表现先用区域透明度 | 可跨世界、跨房。组件测试用光线输入验证同一熄灭接口；没有流体模拟 |
 | 弹簧、梯子、楼梯 | 普通弹簧接触后弹起。竖井弹簧可设为站稳后按跳跃发射。梯子按住跳跃上行，松开可下降 | Style、Lift Speed、Press To Launch、Ladder Tiles | 梯子的绘制与感应区一起按格延长。跨房梯子在共边两侧各放一段 |
 | 逻辑组合 | 全部满足、任一满足或至少 N 个输入满足时输出 | Inputs、Output、Condition、Minimum Active | 输入可取反。实时压板、光线与保持式侦测器可组合，例如三项里任选两项 |
-| 失效平台 / FadingPlatform | 首次踩到顶面后倒数，离开后继续；消失后等到冷却结束且区域空出再出现 | Contact Delay 默认 0.5 秒、Recovery Delay 默认 2 秒、Size In Tiles | 三种破碎组件都可按格放入任一侧，支持 Rules 和 Reset On Death |
+| 失效平台 / FadingPlatform | 首次踩到顶面后倒数，离开后继续；消失后等到冷却结束且区域空出再出现 | Contact Delay 默认 0.5 秒、Recovery Delay 默认 2 秒、Size In Tiles | 三种破碎组件都可按格放入任一侧，支持 Rules |
 | 易碎地板 / FragileFloor | 首次踩到顶面后默认 0.5 秒碎裂，保持到复位 | Contact Delay、Size In Tiles | 单次拖出的整块一起碎 |
 | 易碎墙壁 / FragileWall | 横向冲刺撞击侧面时立即碎裂，保持到复位 | Size In Tiles | 普通行走碰墙时保持实体 |
-| 单向平台 / 样板 | 上升时能穿过板底，下降时可站在亮色顶线上；落稳恢复冲刺 | 将 `components/OneWayPlatform.tscn` 拖入 Surface 或 Inner，顶线朝上 | 观察廊与终端室的两级竖井踏板均使用这个组件，普通实心平台仍用 Platform |
-| 可复位机关 / 组件 | 死亡按 Reset On Death 复位。Level 中按 R 重置本房的机关和本地标记，保留全关标记 | Crate、Plate、Lever、Token 分别可调 | 当前房间中启用死亡复位的机关会响应任一角色死亡。清除机关标记时会检查本房和全关的同名项，配置时避免同名 |
+| 单向踏沿 / 地形 | 从下方跳穿，落在顶面后刷新冲刺 | 在表侧或里侧 Terrain 选择第二行的单向图块，也可用「TURN 机关 → 单向平台」按格绘制 | 改旧踏沿时选对应的 OneWayTerrain 图层。新画的格子直接进入 Terrain，支持撤销 |
+| 水池／火池 | 进水信号保持时水位上升，水满后火池可安全通过。撤销供水后危险恢复 | Inlet、Fire、Cells、Fill Seconds | 在表、里同一处各画一个池子，连接同一进水拉杆。里侧实例勾选 Fire |
+| 房间复位 | 任一角色死亡还原本房箱子、破碎件、镜向、移动机关、按钮及顺序进度，R 也可重试 | Respawn/A、Respawn/B | 只将驻房角色送回，其他房间取得的进度保留 |
+
+电梯开启 **Shuttle** 会在两端停靠并往返。设置 **Channel** 后，井底发车需要供电，返程始终可以完成。侦测器开启 **Airborne Only** 可把空中经过的角色作为输入，用于第四层的换桥窗口。按序配方的 **Fault Flag** 在错序清空进度时置真，重新按中首项后清除，可连接塌板或闸门。
 
 双侧联调参考关还可检查 Optic 的 Required Flag 和 Goal 的 Required Flag。前者限制旋转，后者限制结算。终端用 Logic 联合检查印记和实时光路。
 

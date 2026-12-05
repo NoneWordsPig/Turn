@@ -4,7 +4,7 @@
 
 [sub_resource type="RectangleShape2D" id="box"]
 resource_local_to_scene = true
-size = Vector2(64, 16)
+size = Vector2(62, 16)
 
 [node name="Elevator" type="StaticBody2D" groups=["movers"]]
 collision_layer = 1

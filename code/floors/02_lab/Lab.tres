@@ -1,8 +1,8 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="TurnLevelMap" format=3 uid="uid://cscm4hvpjtb35"]
 
-[ext_resource type="Script" path="res://scripts/rooms/level_map.gd" id="map"]
-
-[ext_resource type="Script" path="res://scripts/rooms/recipe.gd" id="recipe"]
+[ext_resource type="Script" uid="uid://6c7ox4jau7iy" path="res://scripts/rooms/route.gd" id="2_o48by"]
+[ext_resource type="Script" uid="uid://y8dlhn60pg6b" path="res://scripts/rooms/level_map.gd" id="map"]
+[ext_resource type="Script" uid="uid://b3lgryie0fjph" path="res://scripts/rooms/recipe.gd" id="recipe"]
 
 [sub_resource type="Resource" id="labannex04_ordered"]
 script = ExtResource("recipe")
@@ -14,13 +14,7 @@ wrong_order = 1
 [resource]
 script = ExtResource("map")
 layout = "res://floors/02_lab/Lab.tscn"
+recipes = Array[ExtResource("recipe")]([SubResource("labannex04_ordered")])
 first_room = "res://floors/02_lab/Lab01.tscn"
 next_floor = "res://floors/03_storage/Storage.tscn"
-
-
-
-
-
-
-
-recipes = Array[ExtResource("recipe")]([SubResource("labannex04_ordered")])
+allow_air_turn = false

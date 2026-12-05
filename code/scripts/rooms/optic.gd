@@ -4,7 +4,7 @@ const MechanismArt = preload("res://scripts/rooms/mechanism_art.gd")
 var skin: MechanismArt
 
 
-@export_enum("激光发射器", "反光镜", "分光棱镜", "激光接收器") var kind := 0:
+@export_enum("激光发射器", "反光镜", "分光棱镜", "激光接收器", "邻房入光口（单房预览）") var kind := 0:
 	set(value):
 		kind = value
 		notify_property_list_changed()
@@ -38,7 +38,7 @@ var showing_light := false
 var lines := PackedVector2Array()
 
 func _validate_property(property: Dictionary) -> void:
-	if (property.name in [&"direction", &"beam_range", &"project_to_inner", &"cross_room"] and kind != 0
+	if (property.name in [&"direction", &"beam_range", &"project_to_inner", &"cross_room"] and kind not in [0, 4]
 			or property.name == &"neighbor_feed" and kind != 3
 			or property.name == &"slash" and kind not in [1, 2]
 			or property.name == &"adjustable" and kind not in [1, 2]
@@ -46,7 +46,7 @@ func _validate_property(property: Dictionary) -> void:
 		property.usage &= ~PROPERTY_USAGE_EDITOR
 
 func _ready() -> void:
-	if not Engine.is_editor_hint():
+	if not Engine.is_editor_hint() and kind != 4:
 		skin = MechanismArt.attach(self, ["optic_emitter", "optic_mirror", "optic_prism", "optic_receiver"][kind])
 		if kind == 0:
 			skin.rotation = direction * PI / 2
@@ -87,11 +87,16 @@ func _draw() -> void:
 			if kind == 2:
 				draw_polyline(PackedVector2Array([-corner, Vector2(corner.x, -corner.y), corner]), color, 2)
 		3: draw_rect(Rect2(-7,-7,14,14), color, false, 2)
+		4:
+			var axis := Vector2.RIGHT.rotated(direction * PI / 2)
+			var normal := axis.orthogonal()
+			draw_line(normal * 8, normal * -8, Color.LIGHT_SKY_BLUE, 2)
+			draw_polyline(PackedVector2Array([normal * 5, axis * 7, -normal * 5]), Color.LIGHT_SKY_BLUE, 2)
 	if not lines.is_empty():
 		draw_multiline(lines, Color(0.91,0.85,0.39), 2)
 
 func shine(room) -> void:
-	if kind != 0:
+	if kind != 0 and (kind != 4 or room.host):
 		return
 	lines.clear()
 	var home: int = room.world_of(self)
@@ -122,7 +127,7 @@ func trace(room, side: int, draw_beam: bool) -> void:
 			nearest = start.distance_to(end)
 		var hit
 		for obj in chamber.optics:
-			if obj.kind == 0 or not chamber.accepts(obj, side):
+			if obj.kind in [0, 4] or not chamber.accepts(obj, side):
 				continue
 			var offset: Vector2 = obj.global_position - start
 			var along := offset.dot(ray)

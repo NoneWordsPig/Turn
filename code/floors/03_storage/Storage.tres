@@ -1,26 +1,13 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="TurnLevelMap" format=3 uid="uid://bv34drt88wine"]
 
-[ext_resource type="Script" path="res://scripts/rooms/level_map.gd" id="map"]
-
-[ext_resource type="Script" path="res://scripts/rooms/recipe.gd" id="recipe"]
-
-[sub_resource type="Resource" id="storageannex15_ordered"]
-script = ExtResource("recipe")
-items = PackedStringArray("storageannex15_key1", "storageannex15_key3", "storageannex15_key0", "storageannex15_key2")
-output = &"storageannex15_ordered"
-mode = 2
-wrong_order = 1
+[ext_resource type="Script" uid="uid://6c7ox4jau7iy" path="res://scripts/rooms/route.gd" id="2_y6k1a"]
+[ext_resource type="Script" uid="uid://y8dlhn60pg6b" path="res://scripts/rooms/level_map.gd" id="map"]
+[ext_resource type="Script" uid="uid://b3lgryie0fjph" path="res://scripts/rooms/recipe.gd" id="recipe"]
 
 [resource]
+grid_rooms = true
 script = ExtResource("map")
 layout = "res://floors/03_storage/Storage.tscn"
 first_room = "res://floors/03_storage/Storage01.tscn"
 next_floor = "res://floors/04_lab_return/LabReturn.tscn"
-
-
-
-
-
-
-
-recipes = Array[ExtResource("recipe")]([SubResource("storageannex15_ordered")])
+allow_air_turn = false

@@ -8,11 +8,13 @@ const ITEMS := {
 	"刺（朝上）": "devices/Spikes", "刺（朝右）": "devices/SpikesRight",
 	"刺（朝下）": "devices/SpikesDown", "刺（朝左）": "devices/SpikesLeft",
 	"单向平台": "OneWayPlatform",
+	"水池／火池": "devices/Basin",
 	"活塞": "devices/Piston", "电梯": "devices/Elevator", "侦测器": "devices/Detector",
 	"失效平台": "devices/FadingPlatform", "易碎地板": "devices/FragileFloor", "易碎墙壁": "devices/FragileWall",
 	"固定平台": "Platform", "升降／弹簧": "devices/Lift",
 	"激光发射器": "devices/LaserEmitter", "反光镜": "devices/LaserMirror",
 	"分光棱镜": "devices/BeamSplitter", "激光接收器": "devices/LaserReceiver",
+	"邻房入光口": "devices/BeamInlet",
 	"换层门": "devices/FloorDoor", "记录": "devices/Record", "终点": "devices/Goal",
 }
 const BRUSH_ICONS := preload("res://assets/art/mechanisms/grid/brush_icons.png")
@@ -37,8 +39,9 @@ var feedback := Label.new()
 var overview := ItemList.new()
 var badges := CheckButton.new()
 var numbers := {}
-const RECT_BRUSH := ["Door", "Bridge", "devices/FadingPlatform", "devices/FragileFloor", "devices/FragileWall", "devices/Detector"]
+const RECT_BRUSH := ["Door", "Bridge", "OneWayPlatform", "devices/Basin", "devices/FadingPlatform", "devices/FragileFloor", "devices/FragileWall", "devices/Detector"]
 const CELL := 32
+const RoomGrid = preload("res://scripts/rooms/room_grid.gd")
 var hover_cell := Vector2i.ZERO
 var stroke_start := Vector2i.ZERO
 var hovering := false
@@ -111,6 +114,10 @@ func _enter_tree() -> void:
 	scene_switched(EditorInterface.get_edited_scene_root())
 
 func brush_icon(label: String) -> Texture2D:
+	if label == "邻房入光口":
+		label = "激光发射器"
+	if label == "水池／火池":
+		return EditorInterface.get_editor_theme().get_icon("GPUParticles2D", "EditorIcons")
 	var turns: int = SPIKE_ICON_TURNS.get(label, 0)
 	var cell := ICON_ORDER.find("刺（朝上）" if turns > 0 else label)
 	var region := Rect2i((cell % 5) * 32, floori(cell / 5.0) * 32, 32, 32)
@@ -208,7 +215,15 @@ func canvas_transform_for(world: Node2D) -> Transform2D:
 func brush_cells() -> Rect2i:
 	var relative: String = ITEMS[item.get_item_text(item.selected)]
 	if dragging and relative in RECT_BRUSH:
-		return Rect2i(stroke_start.min(hover_cell), (stroke_start - hover_cell).abs() + Vector2i.ONE)
+		var cells := Rect2i(stroke_start.min(hover_cell), (stroke_start - hover_cell).abs() + Vector2i.ONE)
+		if relative == "Bridge":
+			cells.position.y = stroke_start.y
+			cells.size.y = 1
+		elif relative == "Door":
+			cells.size.y = mini(4, cells.size.y)
+		elif room_root():
+			cells.size.y = mini(cells.size.y, maxi(1, floori(room_root().bounds.size.y / CELL) - 1))
+		return cells
 	return Rect2i(hover_cell, Vector2i.ONE)
 
 func _forward_canvas_draw_over_viewport(overlay: Control) -> void:
@@ -219,6 +234,8 @@ func _forward_canvas_draw_over_viewport(overlay: Control) -> void:
 	var cells := brush_cells()
 	var transform := canvas_transform_for(brush_world())
 	var rect := Rect2(Vector2(cells.position * CELL), Vector2(cells.size * CELL))
+	if ITEMS[item.get_item_text(item.selected)] == "Bridge":
+		rect.size.y = 8
 	var color := Color("#66dbab") if side.get_selected_id() == 1 else Color("#bda1ff")
 	overlay.draw_set_transform_matrix(transform)
 	overlay.draw_rect(rect, Color(color, 0.22))
@@ -228,9 +245,48 @@ func _forward_canvas_draw_over_viewport(overlay: Control) -> void:
 		overlay.draw_string(ThemeDB.fallback_font, transform * rect.position + Vector2(0, -5),
 			"%d × %d" % [cells.size.x, cells.size.y], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
 
+func occupied_by_solid(world: Node2D, cells: Rect2i) -> bool:
+	for node in world.get_children():
+		if node is TileMapLayer:
+			for x in range(cells.position.x, cells.end.x):
+				for y in range(cells.position.y, cells.end.y):
+					var centre := world.to_global((Vector2(x,y) + Vector2(0.5,0.5)) * CELL)
+					if RoomGrid.tile_solid(node, node.local_to_map(node.to_local(centre))):
+						return true
+		elif node is Node2D and RoomGrid.solid_cells(node).intersects(cells):
+			return true
+	return false
+
 func place_device(world: Node2D, cells: Rect2i) -> void:
 	var room := room_root()
 	var relative: String = ITEMS[item.get_item_text(item.selected)]
+	if relative == "OneWayPlatform":
+		if occupied_by_solid(world, cells):
+			feedback.text = "这块已有实体地形或平台。请先擦除占用的格子。"
+			return
+		var terrain := world.get_node("Terrain") as TileMapLayer
+		var source := 0
+		if world.name == &"Surface":
+			if "/01_living/" in room.scene_file_path:
+				source = 1
+			elif "/03_storage/" in room.scene_file_path:
+				source = 2
+		if not terrain.tile_set.has_source(source):
+			source = terrain.tile_set.get_source_id(0)
+		var atlas := terrain.tile_set.get_source(source) as TileSetAtlasSource
+		var tile := Vector2i(0, 1)
+		if not atlas or not atlas.has_tile(tile) or atlas.get_tile_data(tile, 0).get_collision_polygons_count(0)==0 or not atlas.get_tile_data(tile, 0).is_collision_polygon_one_way(0, 0):
+			feedback.text = "请在图块面板选择带单向碰撞的图块。"
+			return
+		var undo := get_undo_redo()
+		undo.create_action("绘制单向地形", UndoRedo.MERGE_DISABLE, room)
+		for x in range(cells.position.x, cells.end.x):
+			for y in range(cells.position.y, cells.end.y):
+				var pos := terrain.local_to_map(terrain.to_local(world.to_global(Vector2(x + 0.5, y + 0.5) * CELL)))
+				undo.add_do_method(terrain, "set_cell", pos, source, tile)
+				undo.add_undo_method(terrain, "set_cell", pos, terrain.get_cell_source_id(pos), terrain.get_cell_atlas_coords(pos), terrain.get_cell_alternative_tile(pos))
+		undo.commit_action()
+		return
 	var base := "res://scenes/" if relative.begins_with("devices/") else "res://components/"
 	var device := (load(base + relative + ".tscn") as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node2D
 	var corner := Vector2(cells.position * CELL)
@@ -238,24 +294,22 @@ func place_device(world: Node2D, cells: Rect2i) -> void:
 		device.set("corner_origin", true)
 		device.set("size_in_tiles", Vector2(cells.size))
 		device.position = corner
+	elif relative == "devices/Basin":
+		device.set("cells", cells.size)
+		device.set("fire", world.name == &"Inner")
+		device.position = corner
 	elif device.is_in_group("movers"):
 		device.position = corner
 	elif device.is_in_group("breakables") or device.is_in_group("detectors"):
 		device.set("size_in_tiles", cells.size)
 		device.position = corner
-	elif device.is_in_group("stations") or device.is_in_group("floor_doors"):
-		device.position = corner + Vector2(16, 32)
-	elif device.is_in_group("hazards"):
-		device.position = corner + Vector2(16, 16) + device.brush_offset()
-	elif device.is_in_group("crates") or device.is_in_group("plates"):
-		var shape_node := device.get_node("CollisionShape2D") as CollisionShape2D
-		var box := shape_node.shape as RectangleShape2D
-		device.position = corner + Vector2(16, CELL - box.size.y * 0.5) - shape_node.position
-	elif relative in ["OneWayPlatform", "Platform"]:
-		# 两种薄平台的站立面都在根节点上方 8 像素。
-		device.position = corner + Vector2(16, 8)
 	else:
-		device.position = corner + Vector2(16, 16)
+		device.position = corner + RoomGrid.anchor(device)
+	var footprint := RoomGrid.solid_cells(device)
+	if footprint.has_area() and occupied_by_solid(world, footprint):
+		device.free()
+		feedback.text = "实体地形或平台已占用这些格子。请移动画笔，或先擦除原有碰撞。"
+		return
 	for existing in world.get_children():
 		if existing.scene_file_path == device.scene_file_path and existing.position.is_equal_approx(device.position):
 			device.free()
@@ -294,6 +348,8 @@ func output_property(device: Node) -> String:
 	return ""
 
 func input_property(device: Node) -> String:
+	if device.get("inlet") != null:
+		return "inlet"
 	if device.is_in_group("receivers") or device.is_in_group("movers"):
 		return "channel"
 	if device.get("inputs") != null:

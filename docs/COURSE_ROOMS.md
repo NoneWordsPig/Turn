@@ -1,55 +1,74 @@
 # 机制路线房间索引
 
-按首次游玩的推荐顺序排列，实际方向见下方连接表。点击房名可查看独立场景；在 Godot 同名文件上按 F6 可单独试玩。
+四层主线各有 20 间，共 80 间。下表按首次游玩的推荐顺序排列，房间之间的方向和侧路见后面的连接表。点击房名可查看独立场景，在 Godot 打开该场景后按 F6 即可单独试玩。要测试两个房间之间的往返，请打开所在楼层的整层场景后按 F6。
 
 | 顺序 | 生活区 | 实验区 | 仓库区 | 异变实验区 |
 | --- | --- | --- | --- | --- |
 | 1 | [LivingStart（手作）](../code/floors/01_living/LivingStart.tscn) | [一道直光](../code/floors/02_lab/Lab01.tscn) | [压板称重](../code/floors/03_storage/Storage01.tscn) | [第一对跷板](../code/floors/04_lab_return/LabReturn01.tscn) |
 | 2 | [Living_1（手作）](../code/floors/01_living/Living_1.tscn) | [折角](../code/floors/02_lab/Lab02.tscn) | [留重过桥](../code/floors/03_storage/Storage02.tscn) | [断桥换手](../code/floors/04_lab_return/LabReturn02.tscn) |
-| 3 | [Living_2（手作）](../code/floors/01_living/Living_2.tscn) | [镜面另一边](../code/floors/02_lab/Lab03.tscn) | [分流称台](../code/floors/03_storage/StorageAnnex01.tscn) | [换手落差](../code/floors/04_lab_return/LabReturnAnnex01.tscn) |
-| 4 | [Living_3（手作）](../code/floors/01_living/Living_3.tscn) | [明暗盲角](../code/floors/02_lab/LabAnnex01.tscn) | [检测区](../code/floors/03_storage/Storage03.tscn) | [折角回声](../code/floors/04_lab_return/LabReturn03.tscn) |
-| 5 | [回廊落差](../code/floors/01_living/Living05.tscn) | [照亮落脚点](../code/floors/02_lab/Lab04.tscn) | [双槽岔路](../code/floors/03_storage/StorageAnnex02.tscn) | [侧室助跑](../code/floors/04_lab_return/LabReturn04.tscn) |
-| 6 | [叉形踏步](../code/floors/01_living/LivingAnnex01.tscn) | [分光台](../code/floors/02_lab/Lab05.tscn) | [看不见的手](../code/floors/03_storage/Storage04.tscn) | [过顶翻面](../code/floors/04_lab_return/LabReturnAnnex02.tscn) |
-| 7 | [透空梯](../code/floors/01_living/Living06.tscn) | [低位校准](../code/floors/02_lab/LabAnnex02.tscn) | [随箱过线](../code/floors/03_storage/Storage05.tscn) | [里侧易碎栈道](../code/floors/04_lab_return/LabReturn05.tscn) |
-| 8 | [回落井](../code/floors/01_living/LivingAnnex02.tscn) | [两条光路](../code/floors/02_lab/Lab06.tscn) | [空箱回送](../code/floors/03_storage/StorageAnnex03.tscn) | [内侧过梁](../code/floors/04_lab_return/LabReturnAnnex03.tscn) |
-| 9 | [会消失的踏板](../code/floors/01_living/Living07.tscn) | [光路遮挡](../code/floors/02_lab/Lab07.tscn) | [第一次升降](../code/floors/03_storage/Storage06.tscn) | [先送后接](../code/floors/04_lab_return/LabReturn06.tscn) |
-| 10 | [折尺台阶](../code/floors/01_living/LivingAnnex03.tscn) | [对射台](../code/floors/02_lab/LabAnnex03.tscn) | [升降装卸](../code/floors/03_storage/StorageAnnex04.tscn) | [旧桥渡车](../code/floors/04_lab_return/LabReturn07.tscn) |
-| 11 | [候拍](../code/floors/01_living/Living08.tscn) | [错层校准](../code/floors/02_lab/Lab08.tscn) | [高架转运](../code/floors/03_storage/Storage07.tscn) | [双层回环](../code/floors/04_lab_return/LabReturnAnnex04.tscn) |
-| 12 | [单向夹层](../code/floors/01_living/LivingAnnex04.tscn) | [撤去踏板](../code/floors/02_lab/Lab09.tscn) | [弹射托盘](../code/floors/03_storage/Storage08.tscn) | [双稳态渡口](../code/floors/04_lab_return/LabReturn08.tscn) |
-| 13 | [第一道裂纹](../code/floors/01_living/Living09.tscn) | [平行光廊](../code/floors/02_lab/LabAnnex04.tscn) | [顶升井](../code/floors/03_storage/StorageAnnex05.tscn) | [断续节拍](../code/floors/04_lab_return/LabReturnAnnex05.tscn) |
-| 14 | [三折裂层](../code/floors/01_living/LivingAnnex05.tscn) | [反向门](../code/floors/02_lab/Lab10.tscn) | [安全行程](../code/floors/03_storage/Storage09.tscn) | [刺间错步](../code/floors/04_lab_return/LabReturn09.tscn) |
-| 15 | [冲破薄墙](../code/floors/01_living/Living10.tscn) | [光井上沿](../code/floors/02_lab/LabAnnex05.tscn) | [低顶输送](../code/floors/03_storage/StorageAnnex06.tscn) | [折返分光](../code/floors/04_lab_return/LabReturn10.tscn) |
-| 16 | [短跑出墙](../code/floors/01_living/LivingAnnex06.tscn) | [上下两站](../code/floors/02_lab/Lab11.tscn) | [短程渡车](../code/floors/03_storage/Storage10.tscn) | [夹隙折返](../code/floors/04_lab_return/LabReturnAnnex06.tscn) |
-| 17 | [窄门练习](../code/floors/01_living/Living11.tscn) | [一束光两扇门](../code/floors/02_lab/Lab12.tscn) | [踏板渡河](../code/floors/03_storage/StorageAnnex07.tscn) | [悬桥空档](../code/floors/04_lab_return/LabReturn11.tscn) |
-| 18 | [初次换手](../code/floors/01_living/Living12.tscn) | [分岔出口](../code/floors/02_lab/LabAnnex06.tscn) | [隔层装箱](../code/floors/03_storage/Storage11.tscn) | [对角接棒](../code/floors/04_lab_return/LabReturnAnnex07.tscn) |
-| 19 | [隔岸搭桥](../code/floors/01_living/Living13.tscn) | [返照](../code/floors/02_lab/Lab13.tscn) | [共享货架](../code/floors/03_storage/StorageAnnex08.tscn) | [错层回环](../code/floors/04_lab_return/LabReturn12.tscn) |
-| 20 | [同位手柄](../code/floors/01_living/LivingAnnex07.tscn) | [落镜台](../code/floors/02_lab/Lab14.tscn) | [卸载再上锁](../code/floors/03_storage/Storage12.tscn) | [岔路回台](../code/floors/04_lab_return/LabReturnAnnex08.tscn) |
-| 21 | [脚下的按钮](../code/floors/01_living/Living14.tscn) | [逆折双镜](../code/floors/02_lab/LabAnnex07.tscn) | [锁步顶杆](../code/floors/03_storage/StorageAnnex09.tscn) | [双侧承重](../code/floors/04_lab_return/LabReturn13.tscn) |
-| 22 | [短桥双锁](../code/floors/01_living/Living15.tscn) | [同频校准](../code/floors/02_lab/Lab15.tscn) | [二次核验](../code/floors/03_storage/Storage13.tscn) | [交错齿轨](../code/floors/04_lab_return/LabReturn14.tscn) |
-| 23 | [桥下回收](../code/floors/01_living/LivingAnnex08.tscn) | [光栅小径](../code/floors/02_lab/Lab16.tscn) | [两人接货](../code/floors/03_storage/StorageAnnex10.tscn) | [盲角渡台](../code/floors/04_lab_return/LabReturnAnnex09.tscn) |
-| 24 | [压板的回声](../code/floors/01_living/Living16.tscn) | [行进光闸](../code/floors/02_lab/LabAnnex08.tscn) | [吊台信号](../code/floors/03_storage/Storage14.tscn) | [破壁取位](../code/floors/04_lab_return/LabReturn15.tscn) |
-| 25 | [两人分工](../code/floors/01_living/Living17.tscn) | [折线转运](../code/floors/02_lab/Lab17.tscn) | [双人货架](../code/floors/03_storage/Storage15.tscn) | [高台俯冲](../code/floors/04_lab_return/LabReturn16.tscn) |
-| 26 | [高低分工](../code/floors/01_living/LivingAnnex09.tscn) | [双室对焦](../code/floors/02_lab/Lab18.tscn) | [三层货架](../code/floors/03_storage/StorageAnnex11.tscn) | [跳闸回环](../code/floors/04_lab_return/LabReturnAnnex10.tscn) |
-| 27 | [跳台余量](../code/floors/01_living/Living18.tscn) | [两侧串光](../code/floors/02_lab/LabAnnex09.tscn) | [带刺推杆](../code/floors/03_storage/Storage16.tscn) | [双槽天井](../code/floors/04_lab_return/LabReturn17.tscn) |
-| 28 | [留脚换手](../code/floors/01_living/LivingAnnex10.tscn) | [交错光井](../code/floors/02_lab/Lab19.tscn) | [交叉运送](../code/floors/03_storage/StorageAnnex12.tscn) | [空中接力](../code/floors/04_lab_return/LabReturnAnnex11.tscn) |
-| 29 | [守望台](../code/floors/01_living/Living19.tscn) | [悬挑透镜](../code/floors/02_lab/LabAnnex10.tscn) | [装配线](../code/floors/03_storage/Storage17.tscn) | [对拍](../code/floors/04_lab_return/LabReturn18.tscn) |
-| 30 | [落差接力](../code/floors/01_living/Living20.tscn) | [束流长廊](../code/floors/02_lab/Lab20.tscn) | [悬挑取货](../code/floors/03_storage/StorageAnnex13.tscn) | [反照重台](../code/floors/04_lab_return/LabReturnAnnex12.tscn) |
-| 31 | [节拍折线](../code/floors/01_living/LivingAnnex11.tscn) | [竖井校准](../code/floors/02_lab/LabAnnex11.tscn) | [移动高台](../code/floors/03_storage/Storage18.tscn) | [分光摆渡](../code/floors/04_lab_return/LabReturn19.tscn) |
-| 32 | [生活区环廊](../code/floors/01_living/Living21.tscn) | [末端分束](../code/floors/02_lab/Lab21.tscn) | [复合吊装](../code/floors/03_storage/Storage19.tscn) | [两道承重点](../code/floors/04_lab_return/LabReturnAnnex13.tscn) |
-| 33 |   |   | [环线搬运](../code/floors/03_storage/StorageAnnex14.tscn) | [两次落脚](../code/floors/04_lab_return/LabReturn20.tscn) |
-| 34 |   |   | [限时货道](../code/floors/03_storage/Storage20.tscn) | [冲刺窗口](../code/floors/04_lab_return/LabReturnAnnex14.tscn) |
-| 35 |   |   | [封仓检验](../code/floors/03_storage/StorageAnnex15.tscn) | [逆向联程](../code/floors/04_lab_return/LabReturn21.tscn) |
-| 36 |   |   | [总装出口](../code/floors/03_storage/Storage21.tscn) | [分束逆流](../code/floors/04_lab_return/LabReturn22.tscn) |
-| 37 |   |   |   | [竖向交换](../code/floors/04_lab_return/LabReturnAnnex15.tscn) |
-| 38 |   |   |   | [长沟双锁](../code/floors/04_lab_return/LabReturn23.tscn) |
-| 39 |   |   |   | [重压回廊](../code/floors/04_lab_return/LabReturnAnnex16.tscn) |
-| 40 |   |   |   | [双侧折叠](../code/floors/04_lab_return/LabReturn24.tscn) |
-| 41 |   |   |   | [长程校验](../code/floors/04_lab_return/LabReturnAnnex17.tscn) |
-| 42 |   |   |   | [末段接线](../code/floors/04_lab_return/LabReturn25.tscn) |
-| 43 |   |   |   | [双侧耐力井](../code/floors/04_lab_return/LabReturnAnnex18.tscn) |
-| 44 |   |   |   | [最后一道沟](../code/floors/04_lab_return/LabReturn26.tscn) |
+| 3 | [Living_2（手作）](../code/floors/01_living/Living_2.tscn) | [照亮落脚点](../code/floors/02_lab/Lab04.tscn) | [高架转运](../code/floors/03_storage/Storage07.tscn) | [折角回声](../code/floors/04_lab_return/LabReturn03.tscn) |
+| 4 | [Living_3（手作）](../code/floors/01_living/Living_3.tscn) | [分光台](../code/floors/02_lab/Lab05.tscn) | [弹射托盘](../code/floors/03_storage/Storage08.tscn) | [先送后接](../code/floors/04_lab_return/LabReturn06.tscn) |
+| 5 | [高台借距](../code/floors/01_living/Living05.tscn) | [分时光闸](../code/floors/02_lab/LabAnnex02.tscn) | [空中换轨](../code/floors/03_storage/StorageAnnex05.tscn) | [旧桥渡车](../code/floors/04_lab_return/LabReturn07.tscn) |
+| 6 | [梁下起身](../code/floors/01_living/LivingAnnex01.tscn) | [对射台](../code/floors/02_lab/LabAnnex03.tscn) | [安全行程](../code/floors/03_storage/Storage09.tscn) | [双层回环](../code/floors/04_lab_return/LabReturnAnnex04.tscn) |
+| 7 | [一脚换气](../code/floors/01_living/Living06.tscn) | [错层校准](../code/floors/02_lab/Lab08.tscn) | [低顶输送](../code/floors/03_storage/StorageAnnex06.tscn) | [断层斜廊](../code/floors/04_lab_return/LabReturn08.tscn) |
+| 8 | [沉井回弹](../code/floors/01_living/LivingAnnex02.tscn) | [撤去踏板](../code/floors/02_lab/Lab09.tscn) | [两段行车](../code/floors/03_storage/Storage10.tscn) | [断续节拍](../code/floors/04_lab_return/LabReturnAnnex05.tscn) |
+| 9 | [踏板的两面](../code/floors/01_living/Living07.tscn) | [平行光廊](../code/floors/02_lab/LabAnnex04.tscn) | [踏板渡河](../code/floors/03_storage/StorageAnnex07.tscn) | [错层回环](../code/floors/04_lab_return/LabReturn12.tscn) |
+| 10 | [借桥还路](../code/floors/01_living/LivingAnnex03.tscn) | [上下两站](../code/floors/02_lab/Lab11.tscn) | [隔层装箱](../code/floors/03_storage/Storage11.tscn) | [岔路回台](../code/floors/04_lab_return/LabReturnAnnex08.tscn) |
+| 11 | [沿窗上行](../code/floors/01_living/Living08.tscn) | [一束光两扇门](../code/floors/02_lab/Lab12.tscn) | [借箱登架](../code/floors/03_storage/StorageAnnex08.tscn) | [回钩配重](../code/floors/04_lab_return/LabReturn13.tscn) |
+| 12 | [单向夹层](../code/floors/01_living/LivingAnnex04.tscn) | [分岔出口](../code/floors/02_lab/LabAnnex06.tscn) | [卸载再上锁](../code/floors/03_storage/Storage12.tscn) | [交错齿轨](../code/floors/04_lab_return/LabReturn14.tscn) |
+| 13 | [第一道裂纹](../code/floors/01_living/Living09.tscn) | [逆折双镜](../code/floors/02_lab/LabAnnex07.tscn) | [锁步顶杆](../code/floors/03_storage/StorageAnnex09.tscn) | [盲角渡台](../code/floors/04_lab_return/LabReturnAnnex09.tscn) |
+| 14 | [三折裂层](../code/floors/01_living/LivingAnnex05.tscn) | [同频校准](../code/floors/02_lab/Lab15.tscn) | [二次核验](../code/floors/03_storage/Storage13.tscn) | [破壁取位](../code/floors/04_lab_return/LabReturn15.tscn) |
+| 15 | [冲破薄墙](../code/floors/01_living/Living10.tscn) | [光栅小径](../code/floors/02_lab/Lab16.tscn) | [两人接货](../code/floors/03_storage/StorageAnnex10.tscn) | [双槽天井](../code/floors/04_lab_return/LabReturn17.tscn) |
+| 16 | [初次换手](../code/floors/01_living/Living12.tscn) | [行进光闸](../code/floors/02_lab/LabAnnex08.tscn) | [卸货后封舱](../code/floors/03_storage/StorageAnnex11.tscn) | [反照重台](../code/floors/04_lab_return/LabReturnAnnex12.tscn) |
+| 17 | [脚下的按钮](../code/floors/01_living/Living14.tscn) | [折线转运](../code/floors/02_lab/Lab17.tscn) | [顶杆的两面](../code/floors/03_storage/Storage16.tscn) | [逆向联程](../code/floors/04_lab_return/LabReturn21.tscn) |
+| 18 | [冷却池](../code/floors/01_living/Living15.tscn) | [双室对焦](../code/floors/02_lab/Lab18.tscn) | [悬挑取货](../code/floors/03_storage/StorageAnnex13.tscn) | [分束逆流](../code/floors/04_lab_return/LabReturn22.tscn) |
+| 19 | [桥下回收](../code/floors/01_living/LivingAnnex08.tscn) | [两侧串光](../code/floors/02_lab/LabAnnex09.tscn) | [移动高台](../code/floors/03_storage/Storage18.tscn) | [末段接线](../code/floors/04_lab_return/LabReturn25.tscn) |
+| 20 | [生活区环廊](../code/floors/01_living/Living21.tscn) | [末端分束](../code/floors/02_lab/Lab21.tscn) | [总装落井](../code/floors/03_storage/Storage21.tscn) | [最后一道沟](../code/floors/04_lab_return/LabReturn26.tscn) |
 
 <!-- route atlas -->
+### 推荐试玩
+
+- **四房光路**沿实验区的 `Lab17 → Lab18 → LabAnnex09 → Lab21` 横穿三个房间边界。在 `Lab18`，A 调两处分光角度，B 经刺道到高架核验按钮。里侧接线图标出了两组接收器各自应当亮起的一端。下一间转动弯头，把来光从下方排放口引向上方棱镜，B 登到另一侧的阀台给 A 的热区放水。最后一间同时读取远端来光和本房的镜阵。单测整条线路时请运行 `02_lab/Lab.tscn`。
+- **中段落井**位于 `LabAnnex08` 房间中央。A 从高处折向左侧按钮，B 沿另一组台阶上到感应器，同时解开井盖。沿中央落口会落到 `Lab17` 的高层踏面，靠边的原客梯仍然可以上下往返。
+- **总装落井**在仓库最后一间。上半段沿用装箱、开电梯和高处验收。下半段的两条刺井各有四排错开的拦板。先看下一排的干净边沿，收住横移，再从边端迈出。B 要在井底开排气按钮，A 才能走进底部换层门。排气后可从井底左侧坐维修升降台回去。
+- **末段接线**在第四层倒数第二间。A 把棱镜对准上方目标，然后从箱子右侧把箱子推到棱镜和直通接收器之间。上端有光、直通末端处于阴影时，里侧火槽才会冷却。B 越过火槽登上验压台，A 的门随之打开。
+
+| 房间 | 首次通关时的关键动作 |
+| --- | --- |
+| 生活区 · 沿窗上行 | 从下方入口向对侧攀升，在一格厚的檐板上横移到天窗口，再跳入上房。回来时可以沿整条斜廊下降。 |
+| 生活区 · 冷却池 | A 在右岸放水，观察表侧水位与里侧火焰。火完全熄灭后 B 才能走过池底，到另一岸开启 A 脚下的出水舱盖。 |
+| 仓库区 · 两段行车 | A 站上货车，B 操纵横移。抵达交接点后 A 按舱钮，给 B 开通第二只手柄。A 换乘升降台，B 将其送入高处验收区。 |
+| 重返实验区 · 岔路回台 | 里侧四根柱子的高度给出表侧按钮顺序。错按会抽走入口脚下的格栅，把人送进回程沟。回到第一只正确按钮恢复格栅，再走上层或下穿检修道。 |
+| 重返实验区 · 断桥换手 | 先让 B 就位。A 从第一踏板起跳，空中侦测区给 B 的拉杆通电。交给 B 换桥，再切回 A 冲刺落上第二踏板，最后跳向右岸。 |
+| 仓库区 · 空中换轨 | A 上车，B 从上层操纵吊车。A 抵达对岸后给 B 放出检修踏板，B 再登高把 A 的第二台吊车升到出口。 |
+| 重返实验区 · 回钩配重 | B 推箱压秤，A 在高台确认。B 跳过箱子，从左侧上攀再折向右上开悬桥，A 踩过易碎踏面进入上房。 |
+
+### 生活区第 5 至 8 间的走法
+
+四间连成一段下行路线，首次通过只需操作 A。
+
+| 房间 | 前往下一间 | 折返时的变化 |
+| --- | --- | --- |
+| 高台借距 | 连上三级实心台，把最后一级当跳台，越过落差去右井。沟中的窄台可以中转。 | 从矮岸先跳上窄台，借它回到高台。左壁的单向踏板通往手作房的高入口。 |
+| 梁下起身 | 从右向左，按住 S 或 ↓ 蹲过低梁。在梁外站起，跳过排水沟。 | 从矮台下沿起跳，越沟后才蹲；提前蹲下会失去起跳机会。 |
+| 一脚换气 | 到沟沿再起跳，在空中向右冲刺。中央只有两格宽，先收住并落地，再从另一侧起跳冲过第二段。 | 从右边重新找起跳点。两次冲刺之间都需要在中央台落稳。 |
+| 沉井回弹 | 从右岸跳过盆底的刺，落到弹簧上。按跳跃上第一块踏沿，再沿井壁跳高，向左越过挡墙。 | 从左侧石阶爬到墙顶，落回盆底，再越刺回到右岸。 |
+
+### 生活区第 9 间 · 踏板的两面
+
+A 登上左侧石阶，站在第一块失效踏板上等它消失。落入检修间后按下按钮，蹲过刚开启的低闸，抵达竖井底。踩住短弹簧起跳，沿井内窄踏沿逐级跳高，向左落上隔墙顶，按下第二个按钮打开右侧井壁。落回井底，从右侧缺口跳上刺沟中的失效踏板；这次要在它消失前起跳冲向高岸。回程也可以借井底弹簧回到隔墙顶，再向左跨过已经复原的检修口。
+
+### 生活区第 10 间 · 借桥还路
+
+中央拉杆同时控制上层伸缩桥和下层第二道闸。通电搭桥，跳上高台按下按钮，解除下层第一道闸的锁。此时通道仍被通电的第二道闸挡住。从高台左端落下，经矮台回到拉杆处断电，第二道闸就会收起。按钮保持解锁，可以走下层通道，越过排水沟抵达右井。折返时沿井底回到矮台即可。
+
+### 分时光闸与仓库房的解法
+
+- **实验区「分时光闸」**。B 登上里侧镜台，把投影光束从下方接收器转到上方，给 A 打开右门。A 进入两道门之间，越过坑口登高。此时 B 才能把光送回下方，让 A 从左门离开。A 经过外侧检测区后，B 的维修出口也会打开。
+- **仓库区「卸货后封舱」**。A 从左台把箱子推到卸货板上，靠右挡墙定位。B 扳杆抽板，箱子落到称重台，里侧检验通道开启。B 登上高台完成检验，再回到拉杆处合板。箱子保持压秤、检验通过、底板合拢三个条件同时成立时，A 才能出仓。落入秤坑可以沿进货台下方返回。
+- **仓库区「借箱登架」**。A 沿表侧货道推箱，直到箱子抵住挡边。B 在下方收货坑中从左侧踏步起跳，踩上同一只箱子，再跃上原本够不到的货架，逐层登高解开出仓闸。箱子在这间房充当落脚点。
+- **仓库区「顶杆的两面」**。A 站在顶杆无刺的顶面，B 登高压住控制板，把 A 送到盖章台。盖章后 A 从右边落回下层，在仍升起的刺头下方穿过去按检修钮，再撤出行程。B 这时才离开压板，通过检修闸到达安全区，给 A 开出口。
+
 ## 实际连接与竖井
 箭头按首次游玩的推荐方向标记。共边可以原路返回。侧廊带有联锁时，从另一端的按钮开通后即可折返。每行列出房间相对于楼层起点的像素坐标。
 
@@ -71,148 +90,84 @@
 | LivingAnnex04 | 5120, 1152 | ↑ Living09 |  |
 | Living09 | 5120, 576 | ↑ LivingAnnex05 |  |
 | LivingAnnex05 | 5120, 0 | → Living10 | ← Living05（回程解锁） |
-| Living10 | 6144, 0 | ↑ LivingAnnex06 |  |
-| LivingAnnex06 | 6144, -576 | ↑ Living11 |  |
-| Living11 | 6144, -1152 | → Living12 |  |
-| Living12 | 7168, -1152 | → Living13 |  |
-| Living13 | 8704, -1152 | ↓ LivingAnnex07 |  |
-| LivingAnnex07 | 8704, -576 | ↓ Living14 |  |
-| Living14 | 8704, 0 | ↓ Living15 | → LivingAnnex09（带刺近路，初访可走） |
+| Living10 | 6144, 0 | → Living12 |  |
+| Living12 | 7168, 0 | → Living14 |  |
+| Living14 | 8704, 0 | ↓ Living15 |  |
 | Living15 | 8704, 576 | ↓ LivingAnnex08 |  |
-| LivingAnnex08 | 8704, 1152 | → Living16 |  |
-| Living16 | 9728, 1152 | ↑ Living17 |  |
-| Living17 | 9728, 576 | ↑ LivingAnnex09 | → LivingAnnex10（回程解锁） |
-| LivingAnnex09 | 9728, 0 | → Living18 | ← Living14（带刺近路，初访可走） |
-| Living18 | 10752, 0 | ↓ LivingAnnex10 |  |
-| LivingAnnex10 | 10752, 576 | ↓ Living19 | ← Living17（回程解锁） |
-| Living19 | 10752, 1152 | → Living20 |  |
-| Living20 | 11776, 1152 | ↑ LivingAnnex11 |  |
-| LivingAnnex11 | 11776, 576 | ↑ Living21 |  |
-| Living21 | 11776, 0 | 换层门 |  |
+| LivingAnnex08 | 8704, 1152 | → Living21 |  |
+| Living21 | 9728, 1152 | 换层门 |  |
 
 ### 实验区
 
 | 房间 | 坐标 | 主线下一间 | 侧廊 |
 |---|---|---|---|
 | Lab01 | 0, 0 | → Lab02 |  |
-| Lab02 | 1024, 0 | → Lab03 |  |
-| Lab03 | 2048, 0 | → LabAnnex01 |  |
-| LabAnnex01 | 3072, 0 | → Lab04 |  |
-| Lab04 | 4096, 0 | → Lab05 |  |
-| Lab05 | 5120, 0 | ↑ LabAnnex02 |  |
-| LabAnnex02 | 5120, -576 | ↑ Lab06 |  |
-| Lab06 | 5120, -1152 | ↑ Lab07 |  |
-| Lab07 | 5120, -1728 | ↑ LabAnnex03 |  |
-| LabAnnex03 | 5120, -2304 | → Lab08 |  |
-| Lab08 | 6144, -2304 | → Lab09 |  |
-| Lab09 | 7680, -2304 | ↓ LabAnnex04 | → LabAnnex07（带刺近路，初访可走） |
-| LabAnnex04 | 7680, -1728 | ↓ Lab10 |  |
-| Lab10 | 7680, -1152 | ↓ LabAnnex05 |  |
-| LabAnnex05 | 7680, -576 | ↓ Lab11 |  |
-| Lab11 | 7680, 0 | → Lab12 |  |
-| Lab12 | 8704, 0 | ↑ LabAnnex06 |  |
-| LabAnnex06 | 8704, -576 | ↑ Lab13 |  |
-| Lab13 | 8704, -1152 | ↑ Lab14 |  |
-| Lab14 | 8704, -1728 | ↑ LabAnnex07 |  |
-| LabAnnex07 | 8704, -2304 | → Lab15 | ← Lab09（带刺近路，初访可走） |
-| Lab15 | 9728, -2304 | → Lab16 |  |
-| Lab16 | 10752, -2304 | ↓ LabAnnex08 |  |
-| LabAnnex08 | 10752, -1728 | ↓ Lab17 |  |
-| Lab17 | 10752, -1152 | → Lab18 |  |
-| Lab18 | 11776, -1152 | → LabAnnex09 |  |
-| LabAnnex09 | 13312, -1152 | ↓ Lab19 | → Lab21（回程解锁） |
-| Lab19 | 13312, -576 | ↓ LabAnnex10 |  |
-| LabAnnex10 | 13312, 0 | → Lab20 |  |
-| Lab20 | 14336, 0 | ↑ LabAnnex11 |  |
-| LabAnnex11 | 14336, -576 | ↑ Lab21 |  |
-| Lab21 | 14336, -1152 | 换层门 | ← LabAnnex09（回程解锁） |
+| Lab02 | 1024, 0 | → Lab04 |  |
+| Lab04 | 2048, 0 | → Lab05 |  |
+| Lab05 | 3072, 0 | ↑ LabAnnex02 |  |
+| LabAnnex02 | 3072, -576 | ↑ LabAnnex03 |  |
+| LabAnnex03 | 3072, -1152 | → Lab08 |  |
+| Lab08 | 4096, -1152 | → Lab09 |  |
+| Lab09 | 5632, -1152 | ↓ LabAnnex04 | → LabAnnex07（带刺近路，初访可走） |
+| LabAnnex04 | 5632, -576 | ↓ Lab11 |  |
+| Lab11 | 5632, 0 | → Lab12 |  |
+| Lab12 | 6656, 0 | ↑ LabAnnex06 |  |
+| LabAnnex06 | 6656, -576 | ↑ LabAnnex07 |  |
+| LabAnnex07 | 6656, -1152 | → Lab15 | ← Lab09（带刺近路，初访可走） |
+| Lab15 | 7680, -1152 | → Lab16 |  |
+| Lab16 | 8704, -1152 | ↓ LabAnnex08 |  |
+| LabAnnex08 | 8704, -576 | ↓ Lab17 |  |
+| Lab17 | 8704, 0 | → Lab18 |  |
+| Lab18 | 9728, 0 | → LabAnnex09 |  |
+| LabAnnex09 | 11264, 0 | → Lab21 |  |
+| Lab21 | 12288, 0 | 换层门 |  |
 
 ### 仓库区
 
 | 房间 | 坐标 | 主线下一间 | 侧廊 |
 |---|---|---|---|
 | Storage01 | 0, 0 | → Storage02 |  |
-| Storage02 | 1024, 0 | ↑ StorageAnnex01 | → Storage07（带刺近路，初访可走） |
-| StorageAnnex01 | 1024, -576 | ↑ Storage03 |  |
-| Storage03 | 1024, -1152 | ↑ StorageAnnex02 |  |
-| StorageAnnex02 | 1024, -1728 | ↑ Storage04 |  |
-| Storage04 | 1024, -2304 | → Storage05 |  |
-| Storage05 | 2048, -2304 | ↓ StorageAnnex03 | → Storage10（回程解锁） |
-| StorageAnnex03 | 2048, -1728 | ↓ Storage06 |  |
-| Storage06 | 2048, -1152 | ↓ StorageAnnex04 |  |
-| StorageAnnex04 | 2048, -576 | ↓ Storage07 |  |
-| Storage07 | 2048, 0 | → Storage08 | ← Storage02（带刺近路，初访可走） |
+| Storage02 | 1024, 0 | → Storage07 |  |
+| Storage07 | 2048, 0 | → Storage08 |  |
 | Storage08 | 3072, 0 | ↑ StorageAnnex05 | → StorageAnnex09（带刺近路，初访可走） |
 | StorageAnnex05 | 3072, -576 | ↑ Storage09 |  |
 | Storage09 | 3072, -1152 | ↑ StorageAnnex06 |  |
 | StorageAnnex06 | 3072, -1728 | ↑ Storage10 |  |
-| Storage10 | 3072, -2304 | → StorageAnnex07 | ← Storage05（回程解锁） |
+| Storage10 | 3072, -2304 | → StorageAnnex07 |  |
 | StorageAnnex07 | 4096, -2304 | ↓ Storage11 |  |
 | Storage11 | 4096, -1728 | ↓ StorageAnnex08 |  |
 | StorageAnnex08 | 4096, -1152 | ↓ Storage12 |  |
 | Storage12 | 4096, -576 | ↓ StorageAnnex09 |  |
 | StorageAnnex09 | 4096, 0 | → Storage13 | ← Storage08（带刺近路，初访可走） |
 | Storage13 | 5120, 0 | ↓ StorageAnnex10 | → Storage18（回程解锁） |
-| StorageAnnex10 | 5120, 576 | ↓ Storage14 |  |
-| Storage14 | 5120, 1152 | ↓ Storage15 |  |
-| Storage15 | 5120, 1728 | ↓ StorageAnnex11 |  |
-| StorageAnnex11 | 5120, 2304 | → Storage16 |  |
-| Storage16 | 6144, 2304 | ↑ StorageAnnex12 |  |
-| StorageAnnex12 | 6144, 1728 | ↑ Storage17 |  |
-| Storage17 | 6144, 1152 | ↑ StorageAnnex13 |  |
+| StorageAnnex10 | 5120, 576 | ↓ StorageAnnex11 |  |
+| StorageAnnex11 | 5120, 1152 | → Storage16 |  |
+| Storage16 | 6144, 1152 | ↑ StorageAnnex13 |  |
 | StorageAnnex13 | 6144, 576 | ↑ Storage18 |  |
-| Storage18 | 6144, 0 | → Storage19 | ← Storage13（回程解锁） |
-| Storage19 | 7168, 0 | ↑ StorageAnnex14 |  |
-| StorageAnnex14 | 7168, -576 | ↑ Storage20 |  |
-| Storage20 | 7168, -1152 | ↑ StorageAnnex15 |  |
-| StorageAnnex15 | 7168, -1728 | ↑ Storage21 |  |
-| Storage21 | 7168, -2304 | 换层门 |  |
+| Storage18 | 6144, 0 | → Storage21 | ← Storage13（回程解锁） |
+| Storage21 | 7168, 0 | 换层门 |  |
 
 ### 异变实验区
 
 | 房间 | 坐标 | 主线下一间 | 侧廊 |
 |---|---|---|---|
-| LabReturn01 | 0, 0 | → LabReturn02 |  |
-| LabReturn02 | 1024, 0 | → LabReturnAnnex01 |  |
-| LabReturnAnnex01 | 2048, 0 | → LabReturn03 |  |
-| LabReturn03 | 3072, 0 | → LabReturn04 |  |
-| LabReturn04 | 4096, 0 | ↓ LabReturnAnnex02 |  |
-| LabReturnAnnex02 | 4096, 576 | ↓ LabReturn05 |  |
-| LabReturn05 | 4096, 1152 | ↓ LabReturnAnnex03 |  |
-| LabReturnAnnex03 | 4096, 1728 | ↓ LabReturn06 |  |
-| LabReturn06 | 4096, 2304 | → LabReturn07 |  |
-| LabReturn07 | 5120, 2304 | → LabReturnAnnex04 |  |
-| LabReturnAnnex04 | 6144, 2304 | ↑ LabReturn08 |  |
-| LabReturn08 | 6144, 1728 | ↑ LabReturnAnnex05 |  |
-| LabReturnAnnex05 | 6144, 1152 | ↑ LabReturn09 | → LabReturnAnnex07（带刺近路，初访可走） |
-| LabReturn09 | 6144, 576 | ↑ LabReturn10 |  |
-| LabReturn10 | 6144, 0 | → LabReturnAnnex06 |  |
-| LabReturnAnnex06 | 7168, 0 | ↓ LabReturn11 |  |
-| LabReturn11 | 7168, 576 | ↓ LabReturnAnnex07 |  |
-| LabReturnAnnex07 | 7168, 1152 | → LabReturn12 | ← LabReturnAnnex05（带刺近路，初访可走） |
-| LabReturn12 | 8192, 1152 | → LabReturnAnnex08 |  |
-| LabReturnAnnex08 | 9728, 1152 | ↑ LabReturn13 |  |
-| LabReturn13 | 9728, 576 | ↑ LabReturn14 |  |
-| LabReturn14 | 9728, 0 | ↑ LabReturnAnnex09 |  |
-| LabReturnAnnex09 | 9728, -576 | ↑ LabReturn15 |  |
-| LabReturn15 | 9728, -1152 | → LabReturn16 |  |
-| LabReturn16 | 10752, -1152 | → LabReturnAnnex10 |  |
-| LabReturnAnnex10 | 11776, -1152 | → LabReturn17 |  |
-| LabReturn17 | 12800, -1152 | → LabReturnAnnex11 |  |
-| LabReturnAnnex11 | 13824, -1152 | ↓ LabReturn18 |  |
-| LabReturn18 | 13824, -576 | ↓ LabReturnAnnex12 |  |
-| LabReturnAnnex12 | 13824, 0 | ↓ LabReturn19 | → LabReturn21（回程解锁） |
-| LabReturn19 | 13824, 576 | ↓ LabReturnAnnex13 |  |
-| LabReturnAnnex13 | 13824, 1152 | → LabReturn20 |  |
-| LabReturn20 | 14848, 1152 | ↑ LabReturnAnnex14 |  |
-| LabReturnAnnex14 | 14848, 576 | ↑ LabReturn21 |  |
-| LabReturn21 | 14848, 0 | → LabReturn22 | ← LabReturnAnnex12（回程解锁） |
-| LabReturn22 | 15872, 0 | → LabReturnAnnex15 |  |
-| LabReturnAnnex15 | 17408, 0 | ↓ LabReturn23 |  |
-| LabReturn23 | 17408, 576 | ↓ LabReturnAnnex16 |  |
-| LabReturnAnnex16 | 17408, 1152 | ↓ LabReturn24 | → LabReturn26（带刺近路，初访可走） |
-| LabReturn24 | 17408, 1728 | ↓ LabReturnAnnex17 |  |
-| LabReturnAnnex17 | 17408, 2304 | → LabReturn25 |  |
-| LabReturn25 | 18432, 2304 | ↑ LabReturnAnnex18 |  |
-| LabReturnAnnex18 | 18432, 1728 | ↑ LabReturn26 |  |
-| LabReturn26 | 18432, 1152 | 终点 | ← LabReturnAnnex16（带刺近路，初访可走） |
+| LabReturn01 | 0, 1152 | → LabReturn02 |  |
+| LabReturn02 | 1024, 1152 | → LabReturn03 |  |
+| LabReturn03 | 2048, 1152 | → LabReturn06 |  |
+| LabReturn06 | 3072, 1152 | → LabReturn07 |  |
+| LabReturn07 | 4096, 1152 | → LabReturnAnnex04 |  |
+| LabReturnAnnex04 | 5120, 1152 | ↑ LabReturn08 |  |
+| LabReturn08 | 5120, 576 | ↑ LabReturnAnnex05 |  |
+| LabReturnAnnex05 | 5120, 0 | → LabReturn12 |  |
+| LabReturn12 | 6144, 0 | → LabReturnAnnex08 |  |
+| LabReturnAnnex08 | 7680, 0 | ↑ LabReturn13 |  |
+| LabReturn13 | 7680, -576 | ↑ LabReturn14 |  |
+| LabReturn14 | 7680, -1152 | ↑ LabReturnAnnex09 |  |
+| LabReturnAnnex09 | 7680, -1728 | ↑ LabReturn15 |  |
+| LabReturn15 | 7680, -2304 | → LabReturn17 |  |
+| LabReturn17 | 8704, -2304 | → LabReturnAnnex12 |  |
+| LabReturnAnnex12 | 9728, -2304 | → LabReturn21 |  |
+| LabReturn21 | 10752, -2304 | → LabReturn22 |  |
+| LabReturn22 | 11776, -2304 | → LabReturn25 |  |
+| LabReturn25 | 13312, -2304 | → LabReturn26 |  |
+| LabReturn26 | 14336, -2304 | 终点 |  |

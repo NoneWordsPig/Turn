@@ -4,8 +4,9 @@ const FACE := preload("res://assets/art/mechanisms/grid/detector.png")
 @export var flag: StringName
 @export var required_flag: StringName
 @export var level_wide := false
-@export var reset_on_death := false
+@export_storage var reset_on_death := false
 @export var accept_crates := true
+@export var airborne_only := false
 @export var show_texture := true:
 	set(value):
 		show_texture = value
@@ -32,6 +33,8 @@ func sample(room) -> void:
 	var inside := false
 	if not required_flag or room.input_on(required_flag):
 		for body in get_overlapping_bodies():
+			if airborne_only and (not body.is_in_group("room_actors") or body.is_on_floor()):
+				continue
 			if room.accepts(self, room.world_of(body)) and (body.is_in_group("room_actors") or (accept_crates and body.is_in_group("crates"))):
 				inside = true
 				break

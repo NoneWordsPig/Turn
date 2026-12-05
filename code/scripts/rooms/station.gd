@@ -9,7 +9,7 @@ var skin: MechanismArt
 @export var required_flag: StringName
 @export var locked_message := "联锁尚未解除"
 @export var level_wide := false
-@export var reset_on_death := false
+@export_storage var reset_on_death := false
 @export var reach := 48.0
 @export_multiline var body := ""
 @export var pause_reading := true
@@ -17,6 +17,8 @@ var skin: MechanismArt
 func _ready() -> void:
 	$Label.text = caption
 	$Label.hide()
+	if kind == 3 and body.strip_edges().is_empty():
+		$Mark.hide()
 	if mark_texture and $Mark is Sprite2D:
 		$Mark.texture = mark_texture
 	if kind == 1:
@@ -25,6 +27,9 @@ func _ready() -> void:
 	elif kind == 5:
 		skin = MechanismArt.attach(self, "button", $Mark.position)
 		$Mark.hide()
+
+func can_use() -> bool:
+	return kind != 3 or not body.strip_edges().is_empty()
 
 func evaluate(room) -> void:
 	if kind in [2, 5]:

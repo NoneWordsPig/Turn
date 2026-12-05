@@ -220,12 +220,55 @@ func write_flag(key: StringName, value: bool, level_wide: bool) -> void:
 	if level_wide:
 		if value and run.map:
 			for recipe in run.map.recipes:
-				if not recipe.allows(flags, key):
+				if recipe.mode != 2 or not recipe.items.has(str(key)):
+					continue
+				var trial := flags.duplicate()
+				var allowed: bool = recipe.allows(trial, key)
+				for item in recipe.items:
+					if flags.has(item) and not trial.has(item):
+						write_room_progress(item, null)
+				if recipe.fault_flag and flags.get(recipe.fault_flag) != trial.get(recipe.fault_flag):
+					write_room_progress(recipe.fault_flag, trial.get(recipe.fault_flag))
+				if not allowed:
 					tell("顺序不符")
 					return
-		flags[key] = value
+		write_room_progress(key, value)
 	else:
 		local[key] = value
+
+# Each room owns its contributions to shared progress. Removing one room's writes
+# reveals the most recent surviving value, including an F6 or inherited initial flag.
+func write_room_progress(key: StringName, value: Variant) -> void:
+	if not run.has("progress_writers"):
+		run.progress_writers = {}
+	var journal: Dictionary = run.progress_writers
+	if not journal.has(key):
+		if flags.get(key) == value:
+			return
+		journal[key] = {0: flags.get(key)}
+	var writers: Dictionary = journal[key]
+	if flags.get(key) == value and writers.has(get_instance_id()) and writers[get_instance_id()] == value:
+		return
+	writers.erase(get_instance_id())
+	writers[get_instance_id()] = value
+	if value == null:
+		flags.erase(key)
+	else:
+		flags[key] = value
+
+func undo_room_progress() -> void:
+	var journal: Dictionary = run.get("progress_writers", {})
+	for key in journal.keys():
+		var writers: Dictionary = journal[key]
+		if not writers.erase(get_instance_id()):
+			continue
+		var value: Variant = writers.values().back()
+		if value == null:
+			flags.erase(key)
+		else:
+			flags[key] = value
+		if writers.size() == 1:
+			journal.erase(key)
 
 func tell(text: String) -> void:
 	notice = Bindings.format_hints(text)
@@ -287,16 +330,19 @@ func complete() -> void:
 	finished = true
 	freeze(true)
 
-func reset_local() -> void:
+func reset_local(marker := "Entries/Start") -> void:
+	undo_room_progress()
 	local.clear()
 	notice_time = 0
 	finished = false
-	freeze(false)
 	$HUD/Reader.hide()
 	for actor in [a,b]:
-		if host.residents[actor] == self:
-			actor.global_position = $Entries/Start.get_node(str(actor.name)).global_position
+		if not host or host.residents[actor] == self:
+			actor.finished = false
+			actor.global_position = get_node(marker).get_node(str(actor.name)).global_position
 			actor.reset_motion()
+			if host:
+				host.previous_positions[actor] = actor.global_position
 	for obj in devices:
 		if obj.has_method("restore"):
 			obj.restore()
@@ -306,27 +352,25 @@ func reset_local() -> void:
 			obj.pressed = false
 		if obj.is_in_group("hazards"):
 			obj.elapsed = 0
+			obj.position = obj.origin
 		if initial_slash.has(obj):
 			obj.slash = initial_slash[obj]
+			obj.lit = false
+			obj.showing_light = false
+			obj.lines.clear()
+	if side == 2 and run.map and not run.map.permits_turn(flags):
+		if host:
+			host.select_side(1)
+		else:
+			set_side(1)
 
 func respawn(actor) -> void:
-	get_node("/root/RespawnFade").play(restore_actor.bind(actor))
+	var resident = host.residents.get(actor,self) if host else self
+	get_node("/root/RespawnFade").play(resident.restore_actor.bind(actor))
 
 func restore_actor(actor) -> void:
 	actor.get_node("Sounds").cue("respawn")
-	actor.global_position = $Respawn.get_node(str(actor.name)).global_position
-	actor.reset_motion()
-	if host:
-		host.previous_positions[actor] = actor.global_position
-	for obj in devices:
-		if obj.get("reset_on_death") == true:
-			if obj.has_method("restore"):
-				obj.restore()
-			elif obj.get("flag") != null:
-				if obj.is_in_group("detectors"):
-					obj.occupied = false
-				local.erase(obj.flag)
-				flags.erase(obj.flag)
+	reset_local("Respawn")
 	if host and host.active == self and actor == player:
 		host.view.frame(self, player)
 	elif solo_view and actor == player:
@@ -335,7 +379,7 @@ func restore_actor(actor) -> void:
 
 func cast_beams() -> void:
 	for optic in optics:
-		if optic.kind == 0:
+		if optic.kind in [0, 4]:
 			optic.shine(self)
 
 func update_devices() -> void:
@@ -387,7 +431,7 @@ func _physics_process(delta: float) -> void:
 		change_room(run.map.layout if run.map.layout else run.map.first_room, &"Start", false)
 		return
 	if Input.is_action_just_pressed("reset"):
-		change_room(scene_file_path, &"Start", false)
+		reset_local()
 		return
 	if finished:
 		status.show()
@@ -402,7 +446,7 @@ func _physics_process(delta: float) -> void:
 			$HUD/Reader.dismiss()
 			freeze(false)
 		return
-	var can_turn: bool = not run.map or run.map.permits_turn(flags)
+	var can_turn: bool = not run.map or run.map.permits_turn(flags, player)
 	if not host and can_turn and Input.is_action_just_pressed("turn"):
 		set_side(3 - side)
 	if Input.is_action_just_pressed("inspect_state"):
