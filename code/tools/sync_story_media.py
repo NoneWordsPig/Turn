@@ -1,6 +1,7 @@
 """Sync the story soundtrack, character cues, chapter plates and memory stills."""
 from pathlib import Path
 from shutil import copyfile
+from sync_cutscene_art import sync as sync_cutscene_art
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "code/assets"
@@ -16,6 +17,7 @@ def copy(source, dest):
     copyfile(source, dest)
 
 if __name__ == "__main__":
+    sync_cutscene_art()
     for plate in (ROOT/"art/story_backgrounds").glob("*.png"):
         copy(plate, ASSETS/"art/story"/plate.name)
     for folder, zone in ZONES.items():

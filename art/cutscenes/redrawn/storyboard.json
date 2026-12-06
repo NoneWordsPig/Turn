@@ -1,0 +1,84 @@
+[
+  {
+    "route": "生活区 → 实验区",
+    "duration_ms": 69500,
+    "scenes": [
+      {"title":"地面实验室 · 同一道折痕","first_shot":0},
+      {"title":"K-14 · 迟到的手","first_shot":3},
+      {"title":"科研站 · 给两边标位置","first_shot":6},
+      {"title":"隔离室 · 谁收到了信号","first_shot":8},
+      {"title":"观察窗 · 放下探针","first_shot":10},
+      {"title":"观察窗 · 留下刻线","first_shot":12}
+    ],
+    "shots": [
+      {"start_ms":0,"art":"living_to_lab/fold.png","caption":"2030 年，北京。研究员正在扫描一个清醒的人。扫描线过了前额，屏幕上多出一道折痕。"},
+      {"start_ms":5500,"art":"living_to_lab/fold_swap.png","caption":"研究员让他想象一件可怕的事。还是那处折痕，弯曲的程度却变了。"},
+      {"start_ms":9500,"art":"living_to_lab/paired.png","caption":"日内瓦和北京都测到了这种变化。再让两人分坐在屏蔽室里，连他们的情绪波动也对上了。"},
+      {"start_ms":14500,"art":"living_to_lab/survey.png","caption":"巡天七号在 K-14 报警。另两艘无人船沿同一路线复测，也测到了异常。"},
+      {"start_ms":19500,"art":"living_to_lab/hand.png","caption":"载人试验舱在那里驻留到第三十六小时以后。指挥长看见水袋飘来，伸手去拿。"},
+      {"start_ms":24000,"art":"living_to_lab/hand_end.png","caption":"手终于动了，水袋已从指尖飘过。他在日志里记下：想抓住它和手伸出去，中间空了一拍。"},
+      {"start_ms":29000,"art":"living_to_lab/station.png","caption":"为了查清那一拍延迟，研究队在 K-14 建了一座站。"},
+      {"start_ms":34000,"art":"living_to_lab/station_fit.png","caption":"他们给三层舱壁钉上三百六十个标定点。这样，同一处位置的两份读数就能放在一起看。"},
+      {"start_ms":39000,"art":"living_to_lab/isolation.png","caption":"电脑让方铭想象灼热的红矮星。隔壁的沈彻收不到指令，普通探头的绿线一直是平的。"},
+      {"start_ms":44500,"art":"living_to_lab/control.png","caption":"苏晴让沈彻换上乙号封装探头。指令重来。零点四秒后，绿线跃起，沈彻抬手擦了擦额头。"},
+      {"start_ms":49500,"art":"living_to_lab/probe.png","caption":"半个月后，老周按下绿钮。电磁铁仍把探针吸在离地两米的地方，里侧的橙点却开始下落。"},
+      {"start_ms":55000,"art":"living_to_lab/ground.png","caption":"橙点落了两米，停住了。老周抬眼看向玻璃后面，金属球还悬在原处。里侧有自己的地面。"},
+      {"start_ms":60000,"art":"living_to_lab/mark.png","caption":"研究员把这层看不见的空间叫作「里侧」。他蹲在窗边，刻下了刚测到的深度。"},
+      {"start_ms":64500,"art":"living_to_lab/gallery.png","caption":"眼前是二层实验区。许衡从生活区来到这扇观察窗前，走廊空着，窗下的刻线还在。"}
+    ]
+  },
+  {
+    "route": "实验区 → 仓库区",
+    "duration_ms": 63500,
+    "scenes": [
+      {"title":"货轨 · 哪辆车会动","first_shot":0},
+      {"title":"茶水间 · 苏晴的疑问","first_shot":3},
+      {"title":"试验前 · 同一道题","first_shot":5},
+      {"title":"试验椅 · 两条线交叉","first_shot":7},
+      {"title":"试验后 · 再答一次","first_shot":10}
+    ],
+    "shots": [
+      {"start_ms":0,"art":"lab_to_warehouse/control_cart.png","caption":"楼下的仓库也装了配对装置。老周让两辆货台并排停好，在轮子前各画了一道线。"},
+      {"start_ms":5500,"art":"lab_to_warehouse/push.png","caption":"沈彻在里侧推了一把。楼下没人碰车，只有挂着配对牌的那辆越了线。"},
+      {"start_ms":10500,"art":"lab_to_warehouse/clamp.png","caption":"老周把车推回原位，用卡钳锁死车轮，再让沈彻推一次。里侧的锚点连一毫米都没动。"},
+      {"start_ms":15500,"art":"lab_to_warehouse/coffee.png","caption":"庆功时，大家都在说那辆车。苏晴捧着杯子问：「货台能被拉回来，出去的人呢？」"},
+      {"start_ms":20000,"art":"lab_to_warehouse/coffee_question.png","caption":"后来，沈彻在一次试验中撞上了舱门。二十七秒后他恢复了应答，却记不起自己走过那几步。"},
+      {"start_ms":25000,"art":"lab_to_warehouse/register.png","caption":"站里常用一道题测两人的反应：舱外供氧管破了，备用氧只够十分钟。等救援，还是进旧舱？"},
+      {"start_ms":30000,"art":"lab_to_warehouse/before.png","caption":"以前每次做这类题，戴眼镜的方铭总要按手册等待支援。沈彻却说：「我先进去看看。」"},
+      {"start_ms":35000,"art":"lab_to_warehouse/sever.png","caption":"半个月后，两人背靠背参加剥离试验。外来的扰动撞上了两台机器的谐振频率。两个人同时垂下头。"},
+      {"start_ms":40000,"art":"lab_to_warehouse/overlap.png","caption":"苏晴冲进测试间，用引导仪强行接驳。离得太近，两道灵在接回肉身的一刻交叉了。"},
+      {"start_ms":44500,"art":"lab_to_warehouse/return.png","caption":"抢救了两分半钟，两人才醒。苏晴核了暗号，又让两人拆解光学镜架。口令和手艺都对。"},
+      {"start_ms":49500,"art":"lab_to_warehouse/after_card.png","caption":"记录员小李又递来一张应急题卡。主供氧管破裂，备用氧只够十分钟。现在怎么选？"},
+      {"start_ms":53500,"art":"lab_to_warehouse/after.png","caption":"这次方铭要先进舱。沈彻却说等支援，还伸手推了推鼻梁。他从来没戴过眼镜。"},
+      {"start_ms":58500,"art":"lab_to_warehouse/identity.png","caption":"当晚，小李在口令和专业操作两栏打了勾。写到「身份确认」，笔尖一直悬着。"}
+    ]
+  },
+  {
+    "route": "仓库区 → 异变实验区",
+    "duration_ms": 66000,
+    "scenes": [
+      {"title":"一层生活区 · 把孩子留下","first_shot":0},
+      {"title":"护理舱 · 断一次电","first_shot":2},
+      {"title":"凌晨三点 · 等齐三层","first_shot":4},
+      {"title":"控制台 · 多出来的一圈","first_shot":6},
+      {"title":"全站 · 来不及的开关","first_shot":9},
+      {"title":"护理舱门前 · 全员断联","first_shot":11}
+    ],
+    "shots": [
+      {"start_ms":0,"art":"warehouse_to_lab_return/block.png","caption":"方舟项目要培育一个能安全出窍的孩子。林致远选了二层标定室旁，苏晴拦住了搬运车。"},
+      {"start_ms":5500,"art":"warehouse_to_lab_return/cable.png","caption":"「那里的线圈会伤到孩子。放一层生活区，宿舍旁的旧护理舱。」老周给那里单接了供电和维生回路。"},
+      {"start_ms":10500,"art":"warehouse_to_lab_return/breaker_test.png","caption":"老周切开公共回路，让苏晴看泵旁的灯。标定网和护理舱已经隔开，那盏绿灯还亮着。"},
+      {"start_ms":15500,"art":"warehouse_to_lab_return/incubator.png","caption":"隔着护理舱的玻璃，苏晴把手贴在孩子的手边。他叫许衡，还在营养液里安静地呼吸。"},
+      {"start_ms":20000,"art":"warehouse_to_lab_return/shift.png","caption":"许衡醒来前，研究队还要把三层的坐标对齐。老周查完最后一处货轨，按下就绪键。"},
+      {"start_ms":25000,"art":"warehouse_to_lab_return/ready_light.png","caption":"二层控制台上，第三盏灯也亮了。负责人林致远把手移到红钮上：「只发一次。」"},
+      {"start_ms":29500,"art":"warehouse_to_lab_return/pulse.png","caption":"凌晨三点，林致远按下红钮。「只做一次回传校准，十秒后结束。」脉冲沿三百六十个标定点传开。"},
+      {"start_ms":33500,"art":"warehouse_to_lab_return/first_pass.png","caption":"第一圈回到起点，值班员等着亮线熄掉。它却又从起点走了出去。"},
+      {"start_ms":38000,"art":"warehouse_to_lab_return/feedback.png","caption":"三层锚点反弹的回波被二层探头接力放大。几秒之内叠了上千次，实验区的灯开始同拍闪动。"},
+      {"start_ms":43000,"art":"warehouse_to_lab_return/latch.png","caption":"先是三层封装货箱的门闩齐齐弹开，货台撞上止挡。紧接着，二层观察窗泛起紫绿色的重影。"},
+      {"start_ms":47500,"art":"warehouse_to_lab_return/hands.png","caption":"沈彻先倒下。三层的老周把手轮又拧了半圈；二层的林致远扑向总电源，指尖离拉杆还差不到十厘米。"},
+      {"start_ms":52500,"art":"warehouse_to_lab_return/door.png","caption":"一层生活区，苏晴刚走到护理舱门前就断了联。身体沿着木墙又走了三步，额头轻轻抵住门框。"},
+      {"start_ms":57000,"art":"warehouse_to_lab_return/other_side.png","caption":"她的手没有抬起来。只隔着一扇门，护理舱里的泵还在运转。"},
+      {"start_ms":61000,"art":"warehouse_to_lab_return/lamp.png","caption":"绿灯一直亮着。全站四十名队员的灵都与肉身断了联系，再没有人应答。"}
+    ]
+  }
+]

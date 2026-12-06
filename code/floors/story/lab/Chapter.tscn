@@ -7,9 +7,7 @@
 [ext_resource type="Script" uid="uid://btjfdsfkbrdqw" path="res://floors/story/chapter.gd" id="level"]
 [ext_resource type="Resource" path="res://floors/story/lab/Map.tres" id="map"]
 [ext_resource type="Script" uid="uid://dn3k0u16ixawm" path="res://floors/story/floor_music.gd" id="music"]
-[ext_resource type="AudioStream" uid="uid://bjxllwp1gvx7m" path="res://assets/audio/bgm/lab/Glass_Horizon.mp3" id="track0"]
-[ext_resource type="AudioStream" uid="uid://dmorc4jcds0wq" path="res://assets/audio/bgm/lab/Observation_Level_Seven.mp3" id="track1"]
-[ext_resource type="AudioStream" uid="uid://bpccrk5voihpj" path="res://assets/audio/bgm/lab/Room_Under_Glass.mp3" id="track2"]
+[ext_resource type="Resource" path="res://floors/story/lab/Score.tres" id="score"]
 
 [node name="LabChapter" type="Node2D" unique_id=1268383682]
 script = ExtResource("level")
@@ -29,4 +27,4 @@ position = Vector2(2048, 0)
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1823621211]
 script = ExtResource("music")
-tracks = Array[AudioStream]([ExtResource("track0"), ExtResource("track1"), ExtResource("track2")])
+score = ExtResource("score")

@@ -1,10 +1,14 @@
 extends AudioStreamPlayer
 
+const FloorScore = preload("res://floors/story/floor_score.gd")
 @export var tracks: Array[AudioStream] = []
+@export var score: FloorScore
 var bag: Array[AudioStream] = []
 var wait_seconds := 0.0
 
 func _ready() -> void:
+	if score:
+		tracks = score.tracks
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	volume_db = -18
 	wait_seconds = randf_range(9, 24)

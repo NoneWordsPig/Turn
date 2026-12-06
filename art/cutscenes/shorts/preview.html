@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单人同行 · 过场审片</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 "Microsoft YaHei",sans-serif;background:#101317;color:#e8ebed}
+body{max-width:1080px;margin:4vh auto;padding:0 18px} h1{font-size:1.2rem;letter-spacing:.06em}
+video{width:100%;background:#000;display:block} nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+button{font:inherit;color:inherit;background:#232a31;border:1px solid #48525c;padding:.4em .8em;border-radius:3px;cursor:pointer}
+button[aria-current=true]{border-color:#8cd8cd;color:#b4f2e4} small{color:#b5c0c6}button:focus-visible{outline:2px solid #b4f2e4}
+</style>
+<h1>单人同行 · 过场审片</h1>
+<nav aria-label="选择短片"></nav>
+<video controls playsinline preload="metadata"></video>
+<footer><button id="next">跳过本段</button><small>连续播放 · E 或手柄 Y 跳段 · 每段前 0.6 秒保护</small></footer>
+<script>
+const films = [["late_hand", "迟到的手"], ["identity", "空着的身份栏"], ["three_am", "03:00:00"]];
+const video = document.querySelector("video");
+const nav = document.querySelector("nav");
+let index = 0;
+const buttons = films.map(([id, title], i) => {
+  const button = document.createElement("button");
+  button.textContent = title;
+  button.onclick = () => loadFilm(i, true);
+  nav.append(button);
+  return button;
+});
+function loadFilm(i, play) {
+  index = i;
+  video.src = "films/" + films[i][0] + ".mp4";
+  buttons.forEach((button, k) => button.setAttribute("aria-current", String(k === i)));
+  if (play) video.play().catch(() => {});
+}
+function skip() {
+  if (video.currentTime < .6 || video.ended) return;
+  if (index + 1 < films.length) loadFilm(index + 1, true);
+  else if (Number.isFinite(video.duration)) {video.pause(); video.currentTime = video.duration;}
+}
+video.onended = () => { if (index + 1 < films.length) loadFilm(index + 1, true); };
+document.querySelector("#next").onclick = skip;
+window.addEventListener("keydown", event => {if (!event.repeat && event.code === "KeyE") skip();});
+let previous = false;
+function poll() {
+  const pads = navigator.getGamepads?.() || [];
+  const down = Array.from(pads).some(p => p?.mapping === "standard" && p.buttons[3]?.pressed);
+  if (down && !previous) skip();
+  previous = down;
+  requestAnimationFrame(poll);
+}
+loadFilm(0, false);
+try { poll(); } catch { /* Some browsers permit only keyboard input on local files. */ }
+</script>
+</html>
