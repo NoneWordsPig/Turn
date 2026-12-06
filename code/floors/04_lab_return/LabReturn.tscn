@@ -1,19 +1,97 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://xd3vqna3inmm"]
 
-[ext_resource type="Script" path="res://scripts/rooms/level_start.gd" id="level"]
-[ext_resource type="Resource" path="res://floors/04_lab_return/LabReturn.tres" id="map"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnStart.tscn" id="start"]
-[ext_resource type="Script" path="res://scripts/rooms/floor_overview.gd" id="overview"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn01.tscn" id="LabReturn01"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn02.tscn" id="LabReturn02"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn03.tscn" id="LabReturn03"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn06.tscn" id="LabReturn06"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn07.tscn" id="LabReturn07"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn08.tscn" id="LabReturn08"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn12.tscn" id="LabReturn12"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn13.tscn" id="LabReturn13"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn14.tscn" id="LabReturn14"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn15.tscn" id="LabReturn15"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn17.tscn" id="LabReturn17"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn21.tscn" id="LabReturn21"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn22.tscn" id="LabReturn22"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn25.tscn" id="LabReturn25"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn26.tscn" id="LabReturn26"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex04.tscn" id="LabReturnAnnex04"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex05.tscn" id="LabReturnAnnex05"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex08.tscn" id="LabReturnAnnex08"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex09.tscn" id="LabReturnAnnex09"]
+[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex12.tscn" id="LabReturnAnnex12"]
+[ext_resource type="Script" uid="uid://dorqu8ostuua" path="res://scripts/rooms/course_floor.gd" id="level"]
+[ext_resource type="Resource" uid="uid://baqnl2bale3os" path="res://floors/04_lab_return/LabReturn.tres" id="map"]
+[ext_resource type="Script" uid="uid://c2kf7ddaod8tf" path="res://scripts/rooms/floor_overview.gd" id="overview"]
 
-[node name="LabReturn" type="Node2D"]
+[node name="LabReturn" type="Node2D" unique_id=269213255]
 script = ExtResource("level")
 map = ExtResource("map")
-room_pan_seconds = 0.20
+floor_number = 4
+room_pan_seconds = 0.2
 room_pause_seconds = 0.24
 
-[node name="LabReturnStart" parent="." instance=ExtResource("start")]
+[node name="LabReturn01" parent="." unique_id=1097481764 instance=ExtResource("LabReturn01")]
+position = Vector2(0, 1152)
 
-[node name="Overview" type="Node2D" parent="."]
+[node name="LabReturn02" parent="." unique_id=1177342431 instance=ExtResource("LabReturn02")]
+position = Vector2(1024, 1152)
+
+[node name="LabReturn03" parent="." unique_id=1089138490 instance=ExtResource("LabReturn03")]
+position = Vector2(2048, 1152)
+
+[node name="LabReturn06" parent="." unique_id=1561235085 instance=ExtResource("LabReturn06")]
+position = Vector2(3072, 1152)
+
+[node name="LabReturn07" parent="." unique_id=1566039251 instance=ExtResource("LabReturn07")]
+position = Vector2(4096, 1152)
+
+[node name="LabReturnAnnex04" parent="." unique_id=143707541 instance=ExtResource("LabReturnAnnex04")]
+position = Vector2(5120, 1152)
+
+[node name="LabReturn08" parent="." unique_id=1882377030 instance=ExtResource("LabReturn08")]
+position = Vector2(5120, 576)
+
+[node name="LabReturnAnnex05" parent="." unique_id=1663594227 instance=ExtResource("LabReturnAnnex05")]
+position = Vector2(5120, 0)
+
+[node name="LabReturn12" parent="." unique_id=1165777489 instance=ExtResource("LabReturn12")]
+position = Vector2(6144, 0)
+
+[node name="LabReturnAnnex08" parent="." unique_id=743450451 instance=ExtResource("LabReturnAnnex08")]
+position = Vector2(7680, 0)
+
+[node name="LabReturn13" parent="." unique_id=124420059 instance=ExtResource("LabReturn13")]
+position = Vector2(7680, -576)
+
+[node name="LabReturn14" parent="." unique_id=1701183240 instance=ExtResource("LabReturn14")]
+position = Vector2(7680, -1152)
+
+[node name="LabReturnAnnex09" parent="." unique_id=1168913292 instance=ExtResource("LabReturnAnnex09")]
+position = Vector2(7680, -1728)
+
+[node name="LabReturn15" parent="." unique_id=1222274778 instance=ExtResource("LabReturn15")]
+position = Vector2(7680, -2304)
+
+[node name="LabReturn17" parent="." unique_id=121534043 instance=ExtResource("LabReturn17")]
+position = Vector2(8704, -2304)
+
+[node name="LabReturnAnnex12" parent="." unique_id=1530162997 instance=ExtResource("LabReturnAnnex12")]
+position = Vector2(9728, -2304)
+
+[node name="LabReturn21" parent="." unique_id=144973557 instance=ExtResource("LabReturn21")]
+position = Vector2(10752, -2304)
+
+[node name="LabReturn22" parent="." unique_id=615368503 instance=ExtResource("LabReturn22")]
+position = Vector2(11776, -2304)
+
+[node name="LabReturn25" parent="." unique_id=1618182155 instance=ExtResource("LabReturn25")]
+position = Vector2(13312, -2304)
+
+[node name="LabReturn26" parent="." unique_id=1574146389 instance=ExtResource("LabReturn26")]
+position = Vector2(14336, -2304)
+
+[node name="Overview" type="Node2D" parent="." unique_id=2134766110]
 z_index = 100
 script = ExtResource("overview")
 metadata/_edit_lock_ = true

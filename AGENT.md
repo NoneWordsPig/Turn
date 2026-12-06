@@ -1,6 +1,6 @@
 # 《单人同行》 Agent 工作导航
 
-先按任务查阅下面的资料，再到对应场景或脚本核对已有行为。正篇关卡由作者在 `code/floors/` 手工设计。AI 辅助编辑工具、组件、验证和作者明确指定的修改。当前可玩主线在 `code/floors/story/`。独立的培养舱／观察廊原型与 RelayCircuit 可供回归。
+从标题新建游戏进入 `code/floors/01_living/Living.tscn`，随后依次进入实验区、仓库区和异变实验区。剧情版场景保存在 `code/floors/story/`。[房间索引](docs/COURSE_ROOMS.md)按游玩顺序列出四层的 80 间房。
 
 ## 按任务查文档
 

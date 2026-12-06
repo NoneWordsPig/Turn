@@ -122,8 +122,8 @@ func write_flag(key: StringName, value: bool, level_wide: bool) -> void:
 				if not host or host.active == self:
 					audio.play("mechanisms/collector/complete")
 
-func reset_local() -> void:
-	super.reset_local()
+func reset_local(marker := "Entries/Start") -> void:
+	super.reset_local(marker)
 	for flag in initial_flags:
 		local[flag] = true
 	states.clear()

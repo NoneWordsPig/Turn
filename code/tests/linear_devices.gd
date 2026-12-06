@@ -26,11 +26,14 @@ func place(parent: Node, kind: String, point: Vector2):
 func run() -> void:
 	var room = preload("res://tests/fixtures/FlatRoom.tscn").instantiate()
 	var world := room.get_node("Surface")
+	# Leave clearance around the press in its retracted (post-death) position.
+	room.get_node("Respawn/A").position = Vector2(55,268)
 	var head = place(world, "Piston", Vector2(96,256))
 	head.channel = &"feed"
 	head.travel_tiles = 3
 	var crate = place(world, "Crate", Vector2(151,270))
 	var spikes = place(world, "Spikes", Vector2(110,247))
+	spikes.direction = 1
 	spikes.mount_path = spikes.get_path_to(head)
 	spikes.disabled_by = &"safe"
 	var deck = place(world, "Elevator", Vector2(480,256))
@@ -88,7 +91,7 @@ func run() -> void:
 	room.write_flag(&"feed",true,false)
 	await ticks(100)
 	room.write_flag(&"safe",false,false)
-	room.a.global_position = spikes.global_position
+	room.a.global_position = spikes.global_position + Vector2(5, 0)
 	await ticks(10)
 	check(paused and root.get_node("RespawnFade").visible, "live spikes hit player at the extended head")
 	await ticks(80)
@@ -118,4 +121,33 @@ func run() -> void:
 		head.travel_tiles = 1
 		await ticks(28)
 		check(head.position.is_equal_approx(head.home + head.AXES[direction] * 32), "one exact tile on axis %d" % direction)
+	check_spike_directions(world)
 	quit(1 if errors else 0)
+
+func check_spike_directions(world: Node) -> void:
+	var probe := CharacterBody2D.new()
+	probe.collision_layer = 0
+	probe.collision_mask = 0
+	var collider := CollisionShape2D.new()
+	collider.name = "CollisionShape2D"
+	var box := RectangleShape2D.new()
+	box.size = Vector2.ONE
+	collider.shape = box
+	probe.add_child(collider)
+	root.add_child(probe)
+	var presets := ["Spikes", "SpikesRight", "SpikesDown", "SpikesLeft"]
+	var axes := [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]
+	for direction in presets.size():
+		var spike = place(world, presets[direction], Vector2(700, 100))
+		var axis: Vector2 = axes[direction]
+		probe.global_position = spike.global_position + axis * 6
+		var hits_tip: bool = spike.touches_actor(probe)
+		probe.global_position = spike.global_position - axis * 5
+		var clears_base: bool = not spike.touches_actor(probe)
+		probe.global_position = spike.global_position + axis * 4 + axis.orthogonal() * 20
+		var clears_edge: bool = not spike.touches_actor(probe)
+		check(hits_tip and clears_base and clears_edge, "%s only hits at the reduced tip area" % presets[direction])
+		check(spike.brush_offset() == -9 * axis and (-spike.skin.transform.y).normalized().is_equal_approx(axis),
+			"%s aligns brush placement and art with its tip" % presets[direction])
+		spike.free()
+	probe.free()

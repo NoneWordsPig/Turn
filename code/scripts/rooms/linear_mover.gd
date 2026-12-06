@@ -18,6 +18,10 @@ const DECK := preload("res://assets/art/mechanisms/grid/elevator.png")
 @export var carriage_art: Texture2D
 @export var brake_art: Texture2D
 var rolling := false
+## 自动往返的客梯在两端各停留两秒，可从任一端搭乘。
+@export var shuttle := false
+var dwell := 2.0
+var shuttle_enabled := true
 var home: Vector2
 var distance := 0.0
 var powered := false
@@ -29,22 +33,36 @@ func _ready() -> void:
 	set_physics_process(not Engine.is_editor_hint())
 
 func evaluate(room) -> void:
-	powered = room.input_on(channel)
+	if shuttle:
+		shuttle_enabled = channel == &"" or room.input_on(channel)
+	else:
+		powered = room.input_on(channel)
 
 func restore() -> void:
 	distance = 0
 	position = home
 	powered = false
 	rolling = false
+	dwell = 2.0
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
 	var goal := float(travel_tiles * 32) if powered else 0.0
+	if shuttle and is_equal_approx(distance, goal):
+		if not powered and not shuttle_enabled:
+			return
+		dwell -= delta
+		if dwell <= 0.0:
+			powered = not powered
+			dwell = 2.0
+		return
 	var step := move_toward(distance, goal, speed * delta) - distance
 	var previous := distance
 	while absf(step) > 0.001:
 		var increment := clampf(step, -4.0, 4.0)
 		if not advance(AXES[direction] * increment):
+			if shuttle:
+				powered = not powered
 			break
 		distance += increment
 		step -= increment

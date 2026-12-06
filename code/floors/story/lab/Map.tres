@@ -3,6 +3,7 @@
 
 [resource]
 script = ExtResource("map")
+respawn_actor_only = true
 layout = "res://floors/story/lab/Chapter.tscn"
 first_room = "res://floors/story/lab/Lab_Gallery.tscn"
 next_floor = "res://floors/story/storage/Chapter.tscn"

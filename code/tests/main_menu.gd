@@ -1,8 +1,8 @@
 extends SceneTree
 
 const TITLE := "res://main_menu/MainMenu.tscn"
-const OPENING := "res://floors/story/living/Chapter.tscn"
-const LAB := "res://floors/story/lab/Chapter.tscn"
+const OPENING := "res://floors/01_living/Living.tscn"
+const LAB := "res://floors/02_lab/Lab.tscn"
 const DOOR := preload("res://scenes/devices/FloorDoor.tscn")
 
 var session
@@ -155,13 +155,14 @@ func _run() -> void:
 	_check(not paused and level.a.dash_time == 0.0, "B resumes gameplay from pause without triggering dash")
 	var room = level.active
 	room.write_flag(&"restart_test_local",true,false)
-	room.write_flag(&"restart_test_floor",true,true)
+	level.rooms[1].write_flag(&"restart_test_floor",true,true)
+	room.write_flag(&"restart_test_here",true,true)
 	await _key(KEY_ESCAPE)
 	await _key(KEY_DOWN)
 	_check(_focused("RestartRoom"), "pause offers restart for this room")
 	await _key(KEY_ENTER)
 	await _frames(5)
-	_check(not paused and level.active == room and not room.flag_on("restart_test_local") and room.flag_on("restart_test_floor"), "restart clears the room and preserves chapter progress")
+	_check(not paused and level.active == room and not room.flag_on("restart_test_local") and room.flag_on("restart_test_floor") and not room.flag_on("restart_test_here"), "restart clears the room and preserves chapter progress")
 	_check(level.a.global_position.distance_to(room.get_node("Entries/Start/A").global_position) < 3 and level.b.global_position.distance_to(room.get_node("Entries/Start/B").global_position) < 3, "restart places both actors at the room entrance")
 
 	var door = DOOR.instantiate()
@@ -169,6 +170,9 @@ func _run() -> void:
 	level.active.get_node("Surface").add_child(door)
 	level.active.floor_doors.append(door)
 	await _frames(12)
+	_check(paused and level.memory.scene_index == 1 and level.memory.film.is_playing(), "a floor door plays the first transition")
+	level.memory.film.stream_position = 1.0
+	await _joy(JOY_BUTTON_Y)
 	_check(current_scene.scene_file_path == LAB and session.read_slot(1).get("level") == LAB, "a FloorDoor follows Next Floor and saves the destination")
 	var last_updated: float = session.read_slot(1).updated
 	await _key(KEY_F4)
@@ -259,7 +263,15 @@ func _run() -> void:
 	for old_path: String in session.PREVIOUS_CHECKPOINTS:
 		old_save.set_value("checkpoint", "level", old_path)
 		old_save.save(directory.path_join("slot_3.cfg"))
-		_check(session.read_slot(3).get("level") == session.PREVIOUS_CHECKPOINTS[old_path], "legacy checkpoint maps to its story chapter")
+		_check(session.read_slot(3).get("level") == session.PREVIOUS_CHECKPOINTS[old_path], "legacy checkpoint maps to its configured floor")
+	var story_lab := "res://floors/story/lab/Chapter.tscn"
+	old_save.set_value("checkpoint", "level", story_lab)
+	old_save.save(directory.path_join("slot_3.cfg"))
+	_check(session.launch(3, false) == OK, "load an existing story slot")
+	await scene_changed
+	_check(current_scene.scene_file_path == story_lab and not paused, "story save resumes in its original chapter")
+	session.return_to_title()
+	await scene_changed
 	for filename in DirAccess.get_files_at(directory):
 		DirAccess.remove_absolute(directory.path_join(filename))
 	DirAccess.remove_absolute(directory)

@@ -8,7 +8,7 @@ var skin: MechanismArt
 @export var accept_player := true
 @export var scale_art: SpriteFrames
 @export var item_type: StringName = &"box"
-@export var reset_on_death := false
+@export_storage var reset_on_death := false
 var pressed := false
 
 func _ready() -> void:

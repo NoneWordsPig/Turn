@@ -3,5 +3,6 @@
 
 [resource]
 script = ExtResource("map")
+respawn_actor_only = true
 layout = "res://floors/story/return_lab/Chapter.tscn"
 first_room = "res://floors/story/return_lab/Lab_Mutated_Return.tscn"

@@ -1,6 +1,6 @@
 extends CharacterBody2D
 @export var item_type: StringName = &"box"
-@export var reset_on_death := true
+@export_storage var reset_on_death := true
 @export_range(30, 300) var push_speed := 135.0
 var origin: Vector2
 const MechanismArt = preload("res://scripts/rooms/mechanism_art.gd")
