@@ -199,8 +199,9 @@ fire = true
 
 [node name="LastRecord" parent="Inner" instance=ExtResource("Record")]
 position = Vector2(336, 192)
-caption = "返程观测记录"
-body = ""
+flag = &"L4_06"
+caption = "小李的台账撕页"
+body = "我写完前两个对勾，笔尖在最后一格上悬了好久，直到墨水掉下来。沈彻过来问要不要换张纸，顺手推了一下鼻梁。他从来没戴过眼镜。这动作我看方铭做过上百回。我把那张纸留了下来。"
 
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]
@@ -224,3 +225,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="L4_07" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(912, 448)
+modulate = Color(1, 0.84, 0.52, 1)
+flag = &"L4_07"
+caption = "登艇终端最终画面"
+body = "标定支路已切断，残余回波归零。气密门两侧已同位，离站记录接受本人签署。出舱复核：已完成。记录人：许衡。"

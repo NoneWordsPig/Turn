@@ -69,17 +69,22 @@ func check_controller() -> void:
 	ceiling.position = Vector2(90, -42)
 	ceiling.add_child(collision)
 	root.add_child(ceiling)
-	var feet: float = actor.body_collision.global_position.y + actor.body_collision.shape.size.y * 0.5
+	var body: CollisionShape2D = actor.get_node("CollisionShape2D")
+	var standing_height: float = body.shape.size.y
+	var feet: float = body.global_position.y + standing_height * 0.5
 	pad(JOY_BUTTON_RIGHT_SHOULDER, true)
 	await ticks(4)
-	var crouched_feet: float = actor.body_collision.global_position.y + actor.body_collision.shape.size.y * 0.5
-	check(actor.crouched and absf(feet - crouched_feet) < 0.2, "RB crouches while keeping feet fixed")
+	var crouched_feet: float = body.global_position.y + body.shape.size.y * 0.5
+	check(body.shape.size.y < standing_height and absf(feet - crouched_feet) < 0.2, "RB crouches while keeping feet fixed")
 	stick(1.0)
-	await ticks(48)
+	for i in 90:
+		await ticks(1)
+		if actor.global_position.x >= 80:
+			break
 	stick(0.0)
 	pad(JOY_BUTTON_RIGHT_SHOULDER, false)
 	await ticks(4)
-	check(actor.global_position.x > 70 and actor.crouched, "release RB under a low ceiling keeps a safe crouch")
+	check(actor.global_position.x > 70 and body.shape.size.y < standing_height, "release RB under a low ceiling keeps a safe crouch")
 	pad(JOY_BUTTON_A, true)
 	pad(JOY_BUTTON_B, true)
 	await ticks(3)
@@ -90,7 +95,7 @@ func check_controller() -> void:
 	await ticks(42)
 	stick(0.0)
 	await ticks(4)
-	check(not actor.crouched and actor.body_collision.shape.size.y == 36, "leaving the low ceiling restores the standing shape")
+	check(body.shape.size.y == standing_height, "leaving the low ceiling restores the standing shape")
 	ceiling.queue_free()
 
 func jump_height(hold_frames: int) -> float:

@@ -29,6 +29,8 @@ var host
 var solo_view
 var initial_slash := {}
 @export var title := "房间"
+## 本房没有交互提示时显示。用 {jump} 等动作名引用玩家的当前绑定。
+@export_multiline var tutorial_hint := ""
 @export_enum("lab", "live", "store") var surface_skin := "lab"
 ## 自定义重生线的本地 Y 坐标，0 随房间下边界自动计算。
 @export var fall_limit := 0.0
@@ -173,6 +175,8 @@ func accepts(obj: Node, which: int) -> bool:
 	return bool(rule(obj, "usable_in", world_of(obj)) & which)
 
 func set_side(which: int) -> void:
+	if side != which:
+		notice_time = 0.0
 	side = which
 	player = a if side == 1 else b
 	a.controlled = side == 1
@@ -270,9 +274,9 @@ func undo_room_progress() -> void:
 		if writers.size() == 1:
 			journal.erase(key)
 
-func tell(text: String) -> void:
-	notice = Bindings.format_hints(text)
-	notice_time = 2
+func tell(text: String, seconds := 2.0) -> void:
+	notice = text
+	notice_time = seconds
 
 func nearest():
 	var best
@@ -490,9 +494,13 @@ func _physics_process(delta: float) -> void:
 		if busy:
 			return
 	notice_time -= delta
-	var hint := Bindings.hint("interact") + " " + Bindings.format_hints(str(target.caption)) if target else ""
+	var hint := tutorial_hint
 	if notice_time > 0:
 		hint = notice
+	elif target:
+		hint = "{interact} " + str(target.caption)
+	if hint.contains("{"):
+		hint = Bindings.format_hints(hint)
 	status.visible = inspecting or not hint.is_empty()
 	status.text = hint
 	if inspecting:

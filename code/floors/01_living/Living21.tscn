@@ -131,8 +131,9 @@ direction = 0
 
 [node name="PipeRecord" parent="Inner" instance=ExtResource("Record")]
 position = Vector2(528, 256)
-caption = "水管夹层记录"
-body = ""
+flag = &"L1_06"
+caption = "失眠者贴纸"
+body = "凌晨四点，风机没坏。我闭上眼就看见自己的铺位，连右脚露在被子外面都看得见，好像我正贴着天花板往下看。值班医生说，初到 K-14的人偶尔也这样。能不能给这盏顶灯安个罩子？"
 
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]
@@ -156,3 +157,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="L1_07" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(880, 448)
+modulate = Color(1, 0.84, 0.52, 1)
+flag = &"L1_07"
+caption = "梯井安全须知"
+body = "先看脚下。肉身站得住的横梁，在里侧可能是空的。灵能越过表侧的墙，仍要踩住自己的落脚点，再给同伴搭路。"

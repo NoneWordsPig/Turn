@@ -152,8 +152,10 @@ channel = &"vented"
 
 [node name="InspectionRecord" parent="Surface" instance=ExtResource("Record")]
 position = Vector2(848, 800)
-caption = "拦网检修记录"
-body = ""
+modulate = Color(1, 0.84, 0.52, 1)
+flag = &"L3_07"
+caption = "应急处置预案"
+body = "若回波持续，乘检修梯返回二层。先从里侧归位失控锚点，再由表侧切断标定支路。保持一层护理舱独立供电。"
 
 [node name="SurfaceServiceHatch" parent="Surface" instance=ExtResource("Bridge")]
 position = Vector2(480, 544)

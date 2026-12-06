@@ -58,8 +58,10 @@ flag = &"overspill"
 
 [node name="BenchRecord" parent="Surface" instance=ExtResource("Record")]
 position = Vector2(720, 160)
-caption = "试验台记录"
-body = ""
+modulate = Color(1, 0.84, 0.52, 1)
+flag = &"L4_05"
+caption = "绝密档案：双人断联复核"
+body = "方铭、沈彻的暗号与镜架拆装均通过。换序三测，方铭每次抢先进舱，沈彻每次按手册待援。两人选择互换，身份栏暂空。"
 
 [node name="BeamStop" parent="Surface" instance=ExtResource("Crate")]
 position = Vector2(880, 270)

@@ -15,6 +15,7 @@
 script = ExtResource("1_iwc4x")
 preview_map = ExtResource("2_crjhs")
 title = "一层 · 生活区 · 起步房"
+tutorial_hint = "裂纹地板踩上后会塌。靠近拉杆，按 {interact} 开门。"
 
 [node name="Surface" type="Node2D" parent="." unique_id=1208326330]
 

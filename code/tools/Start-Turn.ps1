@@ -1,4 +1,4 @@
-param([switch]$Verify, [switch]$Editor)
+param([switch]$Verify, [switch]$Editor, [switch]$SelectRoom)
 $ErrorActionPreference = 'Stop'
 $project = (Get-Item -LiteralPath (Join-Path $PSScriptRoot '..')).FullName
 Set-Location -LiteralPath $project
@@ -28,5 +28,5 @@ if ($Verify) {
     }
     exit 0
 }
-$arguments = if ($Editor) { '--editor --path . res://floors/01_living/Living.tscn' } else { '--path .' }
+$arguments = if ($Editor) { '--editor --path . res://floors/01_living/Living.tscn' } elseif ($SelectRoom) { '--path . -- --select-room' } else { '--path .' }
 Start-Process -FilePath $engine -WorkingDirectory $project -ArgumentList $arguments

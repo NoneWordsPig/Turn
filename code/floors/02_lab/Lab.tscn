@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex07.tscn" id="LabAnnex07"]
 [ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex08.tscn" id="LabAnnex08"]
 [ext_resource type="PackedScene" path="res://floors/02_lab/LabAnnex09.tscn" id="LabAnnex09"]
+[ext_resource type="Script" path="res://floors/story/floor_music.gd" id="music"]
+[ext_resource type="Resource" path="res://floors/story/lab/Score.tres" id="score"]
 
 [node name="Lab" type="Node2D"]
 script = ExtResource("level")
@@ -97,3 +99,7 @@ position = Vector2(12288, 0)
 z_index = 100
 script = ExtResource("overview")
 metadata/_edit_lock_ = true
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+score = ExtResource("score")

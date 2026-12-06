@@ -270,8 +270,9 @@ direction = 0
 
 [node name="UpperRecord" parent="Inner" instance=ExtResource("Record")]
 position = Vector2(720, 160)
-caption = "高处记录"
-body = ""
+flag = &"L2_04"
+caption = "隔离复测记录"
+body = "随机指令只发往甲室。方铭开始想象红矮星，隔壁普通探头始终平直。换装乙号封装探头后，延迟零点四秒录到尖峰。沈彻随即抹了一把额头。查两室温度记录，那一分钟均无变化。"
 
 [node name="InspectMaze" parent="Inner" instance=ExtResource("Button")]
 position = Vector2(688, 160)

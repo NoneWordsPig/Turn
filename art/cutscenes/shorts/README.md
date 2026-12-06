@@ -39,9 +39,9 @@
 | 03/04 · 10–14.5 秒 | 躯壳停在了最后一秒的动作里。 | [差十厘米](frames/04_03.png)。三层老周攥住手轮再拧半圈，身子往下滑。二层林致远扑向总闸，指尖停在拉杆前十厘米。 | 手轮涩响半圈，余下的嗡声骤然断掉。 |
 | 04/04 · 14.5–19 秒 | 唯独一门之隔的独立回路，护住了那个孩子。 | [三步](frames/04_04.png)。一层走廊传来三步。苏晴额头抵住护理舱门框；门后的绿灯保持常亮。 | 三步之后是额头碰上门框的一声轻响。 |
 
-## F5 测试程序
+## 跨层过场预览
 
-导入 `code/project.godot` 后按 **F5**，或在 Windows 双击 `code/Play TURN.cmd`。测试程序从《迟到的手》起播，三段播完后循环。空格暂停或继续，左右方向键逐镜定位并可跨段，E 或标准手柄 Y 在每段前 0.6 秒后跳段，F11 切换全屏，Esc 淡出返回标题。[测试场景](../../../code/floors/story/CutscenePreview.tscn) · [播放器](../../../code/floors/story/cutscene_preview.gd)
+在 Godot 中打开 `res://floors/story/CutscenePreview.tscn` 并按 **F6**。预览程序从《迟到的手》起播，三段播完后循环。空格暂停或继续，左右方向键逐镜定位并可跨段，E 或标准手柄 Y 在每段前 0.6 秒后跳段，F11 切换全屏，Esc 淡出返回标题。[测试场景](../../../code/floors/story/CutscenePreview.tscn) · [播放器](../../../code/floors/story/cutscene_preview.gd)
 
 换片后在仓库根目录运行以下命令。同步工具只复制分镜表和其中引用的三份 OGV 到 `res://assets/narrative/shorts/`。测试关直接播放成片内的字幕与声音。可调用场景的 `seek_to(1, 2)` 定位到第二段第三镜，两个下标均从零开始。
 
@@ -53,7 +53,7 @@ godot --headless --path code --script res://tests/cutscene_preview.gd
 
 ## 正篇楼层调用参考
 
-以下示例用于将来接入正篇楼层出口。复用 F5 已同步的成片与分镜表；若使用下文的可收集文稿示例，另将 `records.json` 复制到同目录，并在导出预设中包含需要直接读取的 JSON 文件。
+以下示例展示楼层出口如何调用短片。正篇与预览使用同一组成片与分镜表；若使用下文的可收集文稿示例，另将 `records.json` 复制到同目录，并在导出预设中包含需要直接读取的 JSON 文件。
 
 在全屏 `Control` 下添加 `VideoStreamPlayer`，命名为 `Film`，设为全矩形并勾选 `Expand`。外层用 `AspectRatioContainer` 保持 16∶9，防止超宽或窄屏拉伸。过场宿主在开始时冻结角色输入、暂时淡出正在播放的关卡音轨；在 `cut_finished` 回调中恢复输入并执行对应楼层切换。自然播完与跳过共用同一出口，避免重复换层。以下是以 `event` 调用一段短片的最小示例。
 

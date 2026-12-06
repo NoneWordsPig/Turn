@@ -292,7 +292,14 @@ func run() -> void:
 	await turn()
 	await use_at(1024+973)
 	check(chapter.scene_index == 4, "both bodies meet and sign at the dock")
+	var ending = chapter.get_node("Memory")
+	check(ending.film.stream == ending.FOREST_LIGHT, "dock ending starts in the sunlit forest")
+	ending.film.stream_position = 1.0
 	await tap("skip_cutscene")
-	await frames(8)
+	await frames(65)
+	check(ending.film.stream == ending.FOREST_CAT, "skip advances to the forest cat")
+	ending.film.stream_position = 1.0
+	await tap("skip_cutscene")
+	await frames(65)
 	check(current_scene.scene_file_path == "res://main_menu/MainMenu.tscn", "ending returns to title")
 	quit(1 if failed else 0)

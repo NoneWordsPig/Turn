@@ -42,12 +42,25 @@ func open_scene(path: String):
 	return current_scene
 
 func first_lessons() -> void:
-	var room = await open_scene("res://floors/01_living/Living12.tscn")
+	var room = await open_scene("res://floors/01_living/LivingStart.tscn")
+	check(room.status.visible and room.status.text.contains(room.Bindings.hint("jump")), "spawn shows the bound jump key")
+	await walk_to(room.a, 179)
+	check(room.status.text.contains(room.Bindings.hint("interact")) and room.status.text.contains("培养舱床头卡"), "nearby record takes priority over movement lessons")
+	room = await open_scene("res://floors/01_living/Living10.tscn")
+	check(room.status.visible and room.status.text.contains(room.Bindings.hint("dash")) and room.status.text.contains("裂隙砖"), "cracked wall shows the bound dash key")
+	room = await open_scene("res://floors/01_living/Living12.tscn")
 	await tap("turn")
 	check(room.side == 1, "living world stays locked before the token")
 	await walk_to(room.a, 181)
 	await tap("interact")
+	var previous_device: bool = room.Bindings.using_pad
+	for pad in [false, true]:
+		room.Bindings.using_pad = pad
+		await ticks(2)
+		check(room.status.visible and room.status.text.contains(room.Bindings.hint("turn")) and room.status.text.contains("里侧"), "token shows handoff for the current input device")
+	room.Bindings.using_pad = previous_device
 	await tap("turn")
+	check(room.status.text.contains(room.Bindings.hint("interact")), "handoff reveals the nearby lever prompt")
 	await tap("interact")
 	await ticks(12)
 	check(room.side == 2 and room.flag_on("paired") and room.flag_on("c2"), "standing handoff opens the first remote gate")
@@ -145,8 +158,15 @@ func floor_exits(from_title := false) -> void:
 		await scene_changed
 		floor_node = current_scene
 		check(paused and floor_node.memory.scene_index == 0, "new slot plays the opening")
-		await ticks(8)
-		await tap("skip_cutscene")
+		check(floor_node.memory.film.stream == floor_node.memory.OPENING, "opening plays the eye animation")
+		var blackout = root.get_node("RespawnFade")
+		var saw_black := false
+		for frame in 360:
+			await ticks(1)
+			saw_black = saw_black or (blackout.visible and blackout.get_node("Black").color.a > 0.99)
+			if not paused and not blackout.visible:
+				break
+		check(saw_black and not blackout.visible, "opening fades through black into the room")
 		check(not paused, "opening releases gameplay")
 	else:
 		floor_node = await open_scene(FLOORS[0])
@@ -173,6 +193,7 @@ func floor_exits(from_title := false) -> void:
 				check(session.read_slot(1).level == FLOORS[i], "checkpoint stays on source floor during the film")
 				floor_node.memory.film.stream_position = 1.0
 				await tap("skip_cutscene")
+				await ticks(65)
 			floor_node = current_scene
 			if floor_node.scene_file_path != FLOORS[i+1]:
 				check(false, "placed exit failed at floor %d" % (i+1))
@@ -183,7 +204,17 @@ func floor_exits(from_title := false) -> void:
 			await tap("interact")
 			if from_title:
 				check(paused and floor_node.memory.scene_index == 4, "final console plays the ending")
-				await tap("skip_cutscene")
+				var memory = floor_node.memory
+				check(memory.film.stream == memory.FOREST_LIGHT, "forest light opens the ending")
+				for frame in 420:
+					await ticks(1)
+					if not is_instance_valid(memory) or memory.film.stream == memory.FOREST_CAT:
+						break
+				check(is_instance_valid(memory) and memory.film.stream == memory.FOREST_CAT, "forest cat follows automatically")
+				for frame in 600:
+					await ticks(1)
+					if current_scene and current_scene.scene_file_path == session.MENU_SCENE:
+						break
 			check(current_scene.scene_file_path == "res://main_menu/MainMenu.tscn", "finish returns to title")
 	if from_title:
 		check(session.read_slot(1).level == FLOORS.back(), "final floor saved")
@@ -271,6 +302,23 @@ func check_floor_terrain(rooms: Array, check_each_world: bool) -> void:
 		check(not paired.has(pair), "%s repeats both worlds of %s" % [room.name, paired.get(pair, "")])
 		paired[pair] = room.name
 
+func read_archives(room, found: Dictionary) -> void:
+	for note in room.devices:
+		if not note.is_in_group("stations") or note.kind != 3 or not str(note.flag).begins_with("L"):
+			continue
+		check(not found.has(note.flag), "unique archive " + str(note.flag))
+		found[note.flag] = true
+		room.set_side(room.world_of(note))
+		room.player.global_position = note.global_position + Vector2.UP * 20
+		room.player.reset_motion()
+		await ticks(24)
+		check(room.player.is_on_floor() and room.nearest() == note, "safe reading position for " + str(note.flag))
+		await tap("interact")
+		var reader = room.get_node("HUD/Reader")
+		check(reader.visible and reader.content == note.caption + "\n\n" + note.body, "read " + str(note.flag))
+		await tap("interact")
+		check(not reader.visible, "close " + str(note.flag))
+
 func run() -> void:
 	var total := 0
 	var single_rooms := PackedStringArray()
@@ -334,6 +382,7 @@ func run() -> void:
 		lab.free()
 		revisit.free()
 	print("Checked ", total, " rooms and five pairs of revisited layouts")
+	var found := {}
 	for path in single_rooms:
 		var single = await open_scene(path)
 		for actor in [single.a, single.b]:
@@ -341,7 +390,13 @@ func run() -> void:
 			actor.reset_motion()
 		await ticks(70)
 		check(single.a.is_on_floor() and single.b.is_on_floor() and not paused, "unsafe solo respawn in " + path)
+		await read_archives(single, found)
 		await fixed_optical_paths(single)
+	var expected := [7, 9, 7, 7]
+	for floor_index in expected.size():
+		for index in expected[floor_index]:
+			check(found.has("L%d_%02d" % [floor_index + 1, index + 1]), "complete archive set")
+	check(found.size() == 30, "30 distinct story archives")
 	print("Checked solo respawns in ", single_rooms.size(), " rooms")
 	await first_lessons()
 	var room = await open_scene("res://floors/04_lab_return/LabReturn02.tscn")

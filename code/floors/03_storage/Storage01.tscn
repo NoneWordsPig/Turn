@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="Crate"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Plate.tscn" id="Plate"]
 [ext_resource type="PackedScene" path="res://components/Door.tscn" id="Door"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="Storage01" type="Node2D"]
 script = ExtResource("room")
@@ -69,3 +70,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="L3_01" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(80, 448)
+modulate = Color(1, 0.84, 0.52, 1)
+flag = &"L3_01"
+caption = "E-07 配对警示牌"
+body = "先解开表侧轨锁，再让里侧锚点带车越线。车到末端缓冲止挡，两边都须停手。普通周转箱不参与这条货轨的联动。"

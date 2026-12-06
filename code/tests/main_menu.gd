@@ -79,8 +79,38 @@ func _focused(name: String) -> bool:
 	var control := root.gui_get_focus_owner()
 	return control != null and control.name == name
 
+func _skip_film() -> void:
+	current_scene.memory.film.stream_position = 1.0
+	await _joy(JOY_BUTTON_Y)
+	await _frames(65)
+
+func _check_room_selection() -> void:
+	await _frames()
+	await _click("SelectRoom")
+	var floors: OptionButton = current_scene.get_node("Rows/Floor")
+	var rooms: OptionButton = current_scene.get_node("Rows/Room")
+	_check(floors.item_count == 4, "four selectable floors")
+	for index in floors.item_count:
+		floors.select(index)
+		floors.item_selected.emit(index)
+		_check(rooms.item_count == 20, "all 20 rooms on floor %d" % (index + 1))
+	floors.select(1)
+	floors.item_selected.emit(1)
+	rooms.select(19)
+	rooms.item_selected.emit(19)
+	await _click("ChooseSlot")
+	await _click("Slot3")
+	await _click("Confirm")
+	await _frames(10)
+	var level = current_scene
+	_check(level.scene_file_path == LAB and level.active.name == &"Lab21", "selected room inside the complete lab floor")
+	_check(level.residents[level.a] == level.active and level.residents[level.b] == level.active, "both actors start in selected room")
+	_check(level.active.flag_on("trunk") and session.read_slot(3).level == LAB, "earlier optical links supply the final room and save uses the normal checkpoint")
+	session.return_to_title()
+	await scene_changed
+
 func _run() -> void:
-	create_timer(8.0).timeout.connect(func():
+	create_timer(16.0).timeout.connect(func():
 		push_error("Menu regression did not complete")
 		quit(1)
 	)
@@ -92,7 +122,7 @@ func _run() -> void:
 		return
 	session.data_directory = directory
 	session.update_settings(session.DEFAULT_SETTINGS)
-	change_scene_to_file(TITLE)
+	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await _frames()
 	_check(current_scene.get_node("Rows/Continue").disabled and _focused("New"), "first run skips disabled Continue")
 	await _stick(JOY_AXIS_LEFT_Y, 1.0)
@@ -144,7 +174,7 @@ func _run() -> void:
 	await _joy(JOY_BUTTON_A)
 	_check(current_scene.scene_file_path == OPENING and session.read_slot(1).get("level") == OPENING, "new game enters the living chapter and writes slot 1")
 
-	await _joy(JOY_BUTTON_Y)
+	await _skip_film()
 	var level = current_scene
 	var start_x: float = level.a.global_position.x
 	await _stick(JOY_AXIS_LEFT_X, 0.9)
@@ -171,8 +201,7 @@ func _run() -> void:
 	level.active.floor_doors.append(door)
 	await _frames(12)
 	_check(paused and level.memory.scene_index == 1 and level.memory.film.is_playing(), "a floor door plays the first transition")
-	level.memory.film.stream_position = 1.0
-	await _joy(JOY_BUTTON_Y)
+	await _skip_film()
 	_check(current_scene.scene_file_path == LAB and session.read_slot(1).get("level") == LAB, "a FloorDoor follows Next Floor and saves the destination")
 	var last_updated: float = session.read_slot(1).updated
 	await _key(KEY_F4)
@@ -217,7 +246,7 @@ func _run() -> void:
 	await _click("New")
 	await _click("Slot3")
 	_check(current_scene.scene_file_path == OPENING and not session.checkpoint_error.is_empty(), "an unwritable checkpoint reports the error and keeps the game playable")
-	await _joy(JOY_BUTTON_Y)
+	await _skip_film()
 	DirAccess.make_dir_absolute(unavailable)
 	await _joy(JOY_BUTTON_START)
 	await _joy(JOY_BUTTON_DPAD_UP)
@@ -272,6 +301,9 @@ func _run() -> void:
 	_check(current_scene.scene_file_path == story_lab and not paused, "story save resumes in its original chapter")
 	session.return_to_title()
 	await scene_changed
+	_check(current_scene.has_node("Rows/SelectRoom") == session.room_selection_enabled, "selection follows the launcher")
+	if session.room_selection_enabled:
+		await _check_room_selection()
 	for filename in DirAccess.get_files_at(directory):
 		DirAccess.remove_absolute(directory.path_join(filename))
 	DirAccess.remove_absolute(directory)

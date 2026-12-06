@@ -5,14 +5,29 @@ var memory
 
 func _ready() -> void:
 	super()
-	if get_node("/root/GameSession").active_slot == 0:
+	var session = get_node("/root/GameSession")
+	if session.active_slot == 0:
 		return
+	if not session.selected_start_room.is_empty():
+		for room in rooms:
+			if room.scene_file_path == session.selected_start_room:
+				for flag in room.solo_start_flags:
+					room.flags[StringName(flag)] = true
+				for mirror_path in room.get_meta("test_entry_mirrors", PackedStringArray()):
+					var mirror = get_node(mirror_path)
+					mirror.slash = not mirror.slash
+				for actor in [a, b]:
+					place_at_entry(actor, room, room.get_node("Entries/Start"))
+				select_side(1)
+				break
+		session.selected_start_room = ""
 	memory = preload("res://floors/story/CourseMemory.tscn").instantiate()
 	add_child(memory)
 	memory.finished.connect(_finish_memory)
 	if floor_number == 1 and get_tree().get_meta("story_opening", false):
 		get_tree().remove_meta("story_opening")
-		_play_memory(0)
+		if active.scene_file_path == map.first_room:
+			_play_memory(0)
 
 func advance_floor() -> void:
 	if memory:

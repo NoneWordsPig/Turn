@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="Lever"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Lift.tscn" id="Lift"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="Storage10" type="Node2D"]
 script = ExtResource("room")
@@ -179,3 +180,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="L3_03" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(208, 448)
+flag = &"L3_03"
+caption = "压扁的烟盒背面"
+body = "三点联调，谁来替我拧最后半圈，我就欠谁一杯。干了三十年总装，我还是信手里的铁。不过哪天真能隔着船壳拨动检修臂，年轻人就少挨几回舱外的冻。小李，二锅头搁你那儿，收工见。"

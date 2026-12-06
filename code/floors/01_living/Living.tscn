@@ -23,6 +23,8 @@
 [ext_resource type="Resource" path="res://floors/01_living/Living.tres" id="map"]
 [ext_resource type="Script" uid="uid://c2kf7ddaod8tf" path="res://scripts/rooms/floor_overview.gd" id="overview"]
 [ext_resource type="PackedScene" uid="uid://btw0jewkvj24x" path="res://floors/01_living/LivingStart.tscn" id="start"]
+[ext_resource type="Script" path="res://floors/story/floor_music.gd" id="music"]
+[ext_resource type="Resource" path="res://floors/story/living/Score.tres" id="score"]
 
 [node name="Living" type="Node2D" unique_id=1077102967]
 script = ExtResource("level")
@@ -93,3 +95,7 @@ position = Vector2(8704, 1152)
 
 [node name="Living21" parent="." unique_id=1997772300 instance=ExtResource("Living21")]
 position = Vector2(9728, 1152)
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+score = ExtResource("score")

@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
 
 [ext_resource type="PackedScene" path="res://scenes/devices/Elevator.tscn" id="Elevator"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="Lab05" type="Node2D"]
 script = ExtResource("room")
@@ -112,3 +113,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="L2_03" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(336, 320)
+flag = &"L2_03"
+caption = "K-14 载人日志残页"
+body = "驻留过了第三十六小时。我知道水袋会从右边来，早就想好了怎么抓。眼看着它经过，我的手还在原地。等手臂伸直，袋口已漂过指尖。回放里只有一次伸手，我却分明等了自己一拍。"

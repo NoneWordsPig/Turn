@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/LaserReceiver.tscn" id="LaserReceiver"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="Lab17" type="Node2D"]
 script = ExtResource("room")
@@ -143,3 +144,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="L2_06" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(464, 448)
+modulate = Color(1, 0.84, 0.52, 1)
+flag = &"L2_06"
+caption = "ANCHOR-04 测试结论"
+body = "从里侧推动配对锚点，表侧滑台越线。将表侧车轮夹死，再推锚点也走不了一毫米。解开卡钳，两边才一起恢复行程。"

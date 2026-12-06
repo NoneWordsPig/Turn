@@ -90,8 +90,9 @@ direction = 0
 
 [node name="ShelfRecord" parent="Surface" instance=ExtResource("Record")]
 position = Vector2(784, 96)
-caption = "上井台记录"
-body = ""
+flag = &"L2_05"
+caption = "深渊垂钓实验单"
+body = "电磁铁把封装探针固定在表侧地板上方两米。通电后，里侧的点向下走了两米，停在同一高度，三次相同。老周在玻璃上给金属球的位置画了圈。从开始到断电，表侧的球一次也没出圈。"
 
 [node name="SurfaceTransferHatch" parent="Surface" instance=ExtResource("Bridge")]
 position = Vector2(480, 448)

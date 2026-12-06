@@ -4,7 +4,7 @@
 
 ## 启动游戏
 
-Windows 双击 `code/Edit TURN.cmd` 打开 `res://floors/01_living/Living.tscn` 手作总图。也可以在 Godot 项目管理器导入 `code/project.godot`。四层机制主线的总图在 `res://floors/01_living` 至 `04_lab_return`，剧情版总图在 `res://floors/story/`，**F5** 打开跨层过场预览，按 **Esc** 可从标题进入正篇。打开单间按 **F6** 试地形，打开楼层总图按 **F6** 试接缝和换层。**F8** 停止。旧剧情原型可打开 `res://scenes/story/quarters/Quarters.tscn` 按 F6。 [过场测试关调用与换图](../art/cutscenes/shorts/README.md)
+Windows 双击 `code/Edit TURN.cmd` 打开 `res://floors/01_living/Living.tscn` 手作总图。也可以在 Godot 项目管理器导入 `code/project.godot`。四层机制主线的总图在 `res://floors/01_living` 至 `04_lab_return`，剧情版总图在 `res://floors/story/`，**F5** 打开标题，选择新游戏进入正篇。打开单间按 **F6** 试地形，打开楼层总图按 **F6** 试接缝和换层。**F8** 停止。旧剧情原型可打开 `res://scenes/story/quarters/Quarters.tscn` 按 F6。 [过场测试关调用与换图](../art/cutscenes/shorts/README.md)
 
 Windows 上也可以双击 `code/Play TURN.cmd` 打开标题界面。启动器在 PATH 中查找 `godot.exe`。首次找不到时，在弹窗中选已解压的 Godot 4.6.3 可执行文件。下次可直接双击启动，想更换引擎时删除本机的 `code/.godot/launcher-path.txt`。
 

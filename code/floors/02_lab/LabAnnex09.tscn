@@ -27,6 +27,7 @@ script = ExtResource("room")
 preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 1024, 576)
 title = "两侧串光"
+metadata/test_entry_mirrors = PackedStringArray("Lab18/Surface/Tap9", "Lab18/Surface/Tap33")
 surface_skin = "lab"
 solo_start_flags = PackedStringArray("tap_upper", "tap_lower")
 

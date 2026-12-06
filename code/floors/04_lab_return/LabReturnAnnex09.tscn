@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Lift.tscn" id="Lift"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="LabReturnAnnex09" type="Node2D"]
 script = ExtResource("room")
@@ -146,3 +147,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="L4_04" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(560, 448)
+flag = &"L4_04"
+caption = "苏晴的未发送语音转写"
+body = "「致远，我跑到一层了。开会时我说过多少次，保留返回回路。现在我连那份方案放在哪儿都想不起来，只想听听孩子的呼吸机还转不转。」随后有十秒脚步声。最后三步间隔一样，末尾是门框上的一声轻响。"

@@ -16,6 +16,7 @@
 script = ExtResource("room")
 preview_map = ExtResource("map")
 title = "梁下起身"
+tutorial_hint = "按住 {crouch} 蹲着穿过低梁，走出梁底后松开站起。"
 surface_skin = "live"
 
 [node name="Surface" type="Node2D" parent="." unique_id=309340542]

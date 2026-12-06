@@ -145,8 +145,9 @@ direction = 0
 
 [node name="UpperRecord" parent="Inner" instance=ExtResource("Record")]
 position = Vector2(784, 192)
-caption = "高处记录"
-body = ""
+flag = &"L3_06"
+caption = "全站联调工单（批注版）"
+body = "三层共三百六十个节点首次并网，预期回传一次，十秒内归零。复算页上有人把首尾两个节点圈在一起：在这个自转角度，舱肋和试装件恰好闭合。阻尼器还在等第一圈，第二圈已经回来了。"
 
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]

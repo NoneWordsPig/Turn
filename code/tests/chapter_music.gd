@@ -4,9 +4,23 @@ func _initialize() -> void:
 	verify.call_deferred()
 
 func verify() -> void:
+	var course := {
+		"living": "res://floors/01_living/Living.tscn",
+		"lab": "res://floors/02_lab/Lab.tscn",
+		"storage": "res://floors/03_storage/Storage.tscn",
+		"return_lab": "res://floors/04_lab_return/LabReturn.tscn",
+	}
+	var story := {}
+	for zone: String in course:
+		story[zone] = "res://floors/story/" + zone + "/Chapter.tscn"
+	await verify_floors(course)
+	await verify_floors(story)
+	quit()
+
+func verify_floors(paths: Dictionary) -> void:
 	var tracks := {}
-	for zone: String in ["living", "lab", "storage", "return_lab"]:
-		change_scene_to_file("res://floors/story/" + zone + "/Chapter.tscn")
+	for zone: String in paths:
+		change_scene_to_file(paths[zone])
 		await scene_changed
 		var music = current_scene.get_node("Music")
 		assert(music.tracks.size() == 3 and not music.playing and music.wait_seconds >= 9)
@@ -42,6 +56,5 @@ func verify() -> void:
 			assert(music.wait_seconds >= 75 and music.wait_seconds <= 180)
 			music._process(1)
 			assert(not music.playing)
-		print("PASS intermittent playlist ", zone)
+		print("PASS intermittent playlist ", paths[zone])
 	assert(tracks.size() == 12)
-	quit()

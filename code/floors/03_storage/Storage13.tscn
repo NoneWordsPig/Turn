@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Plate.tscn" id="Plate"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="Storage13" type="Node2D"]
 script = ExtResource("room")
@@ -136,3 +137,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="L3_05" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(336, 320)
+modulate = Color(1, 0.84, 0.52, 1)
+flag = &"L3_05"
+caption = "共感与精神海浪摘要"
+body = "让两处波动靠近，会逐渐同拍，再近会相斥。留出间距。封闭回路里的同拍回波反复叠加，足以震断全站的灵肉连接。"

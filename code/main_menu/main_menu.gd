@@ -7,12 +7,14 @@ var _pad := false
 var _binding_page := 0
 var _capture := ""
 
-enum Page { HOME, NEW, LOAD, SETTINGS, CONTROLS, BINDINGS, OVERWRITE, RETURN, QUIT }
+enum Page { HOME, NEW, LOAD, SETTINGS, CONTROLS, BINDINGS, OVERWRITE, RETURN, QUIT, SELECT_ROOM }
 
 var in_game := false
 var _page := Page.HOME
 var _home_focus := "Continue"
 var _pending_slot := 0
+var _selected_floor := ""
+var _selected_room := ""
 var _busy := false
 var _controls: Array[Control] = []
 
@@ -118,15 +120,53 @@ func _show_home() -> void:
 		_button("Continue", "继续游戏", _continue, latest == 0)
 		_button("New", "新建游戏", func():
 			_home_focus = "New"
+			_selected_floor = ""
+			_selected_room = ""
 			_show_slots(true)
 		)
 		_button("Load", "载入游戏", func():
 			_home_focus = "Load"
 			_show_slots(false)
 		)
+		if GameSession.room_selection_enabled:
+			_button("SelectRoom", "关卡选择", _show_room_selection)
 		_button("Settings", "设置", _open_settings)
 		_button("Quit", "退出游戏", _confirm_quit)
+		if GameSession.room_selection_enabled:
+			for button in _rows.get_children():
+				button.custom_minimum_size.y = 38
 	_focus(_home_focus)
+
+func _show_room_selection() -> void:
+	_home_focus = "SelectRoom"
+	_begin(Page.SELECT_ROOM, "选择起始关卡")
+	var floors := OptionButton.new()
+	floors.name = "Floor"
+	var rooms := OptionButton.new()
+	rooms.name = "Room"
+	for selector in [floors, rooms]:
+		selector.custom_minimum_size.y = 42
+		_rows.add_child(selector)
+		_controls.append(selector)
+	for path: String in GameSession.COURSE_FLOORS:
+		floors.add_item(GameSession.FLOOR_NAMES[path])
+	var refresh_rooms := func(index: int):
+		_selected_floor = GameSession.COURSE_FLOORS[index]
+		rooms.clear()
+		var choices := GameSession.course_rooms(_selected_floor)
+		for path: String in choices:
+			rooms.add_item("%02d · %s" % [rooms.item_count + 1, choices[path]])
+			rooms.set_item_metadata(rooms.item_count - 1, path)
+			if path == _selected_room:
+				rooms.select(rooms.item_count - 1)
+		_selected_room = rooms.get_item_metadata(rooms.selected)
+	floors.item_selected.connect(refresh_rooms)
+	rooms.item_selected.connect(func(index: int): _selected_room = rooms.get_item_metadata(index))
+	floors.select(maxi(0, GameSession.COURSE_FLOORS.find(_selected_floor)))
+	refresh_rooms.call(floors.selected)
+	_button("ChooseSlot", "选择存档位", _show_slots.bind(true))
+	_button("Back", "返回", _show_home)
+	_focus("Floor")
 
 func _continue() -> void:
 	var slot := GameSession.latest_slot()
@@ -137,7 +177,7 @@ func _continue() -> void:
 	_launch(slot, false)
 
 func _launch(slot: int, new_game: bool) -> void:
-	if GameSession.launch(slot, new_game) == OK:
+	if GameSession.launch(slot, new_game, _selected_floor if new_game else "", _selected_room if new_game else "") == OK:
 		_busy = true
 		return
 	_message.text = "无法开始游戏。请返回并重新选择存档。"
@@ -156,7 +196,7 @@ func _show_slots(new_game: bool, focus_slot := 0) -> void:
 			else:
 				_launch(slot, new_game)
 		, not new_game and info.is_empty(), 48)
-	_button("Back", "返回", _show_home)
+	_button("Back", "返回", _back)
 	_message.text = "每次进入新楼层时自动存档，从楼层首房继续。"
 	_focus("Slot%d" % focus_slot)
 
@@ -327,5 +367,10 @@ func _back() -> void:
 			_show_settings("Controls")
 		Page.OVERWRITE:
 			_show_slots(true, _pending_slot)
+		Page.NEW:
+			if _home_focus == "SelectRoom":
+				_show_room_selection()
+			else:
+				_show_home()
 		_:
 			_show_home()

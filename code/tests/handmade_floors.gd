@@ -32,7 +32,7 @@ func move_for(action: String, frames: int) -> void:
 	await ticks(4)
 
 func run() -> void:
-	check(ProjectSettings.get_setting("application/run/main_scene") == "res://floors/story/CutscenePreview.tscn", "F5 opens the transition preview")
+	check(ProjectSettings.get_setting("application/run/main_scene") == "res://main_menu/MainMenu.tscn", "F5 opens the title menu")
 	for i in FLOORS.size():
 		# Only the real map configuration and arrival scene are under test.
 		# The author can redraw terrain and move the spawns without breaking this route.

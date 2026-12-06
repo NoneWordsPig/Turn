@@ -1,4 +1,4 @@
-"""Sync the three F5 films and their cut sheet into the Godot project."""
+"""Sync the three cross-floor films and their cut sheet into the Godot project."""
 
 import argparse
 import filecmp

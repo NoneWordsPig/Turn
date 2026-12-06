@@ -161,8 +161,9 @@ direction = 0
 
 [node name="UpperRecord" parent="Inner" instance=ExtResource("Record")]
 position = Vector2(656, 160)
-caption = "高处记录"
-body = ""
+flag = &"L4_03"
+caption = "观察员的最后一条手记"
+body = "耳机里有人一遍遍念标定数，我摘掉耳机，还能听见。面板显示广播根本没有打开。隔着观察窗，方铭正朝门板走，我敲了三下玻璃，他连头都没偏。谁在一层？帮我看一眼护理舱的灯。"
 
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]

@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://seok0a8rv5ul" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
 [ext_resource type="TileSet" uid="uid://dsrjseyr2vypx" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="Living05" type="Node2D" unique_id=1186369524]
 script = ExtResource("room")
@@ -131,3 +132,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03, 0.05, 0.07, 0)
+
+[node name="L1_05" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(720, 320)
+flag = &"L1_05"
+caption = "宿舍床头日记"
+body = "轮班第七周，腰又疼了。真想把这副要吃饭要睡觉的身体留在床上，自己去食堂。可是点完菜，谁替我尝第一口？二楼的人总说能把念头放出去。明天见面，我倒想问问他们怎么回来。"

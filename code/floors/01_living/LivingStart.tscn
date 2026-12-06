@@ -6,11 +6,13 @@
 [ext_resource type="PackedScene" uid="uid://dx8l7lx608cw" path="res://components/Player.tscn" id="player"]
 [ext_resource type="Script" uid="uid://seok0a8rv5ul" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="TileSet" uid="uid://dsrjseyr2vypx" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="LivingStart" type="Node2D" unique_id=1868937289]
 script = ExtResource("room")
 preview_map = ExtResource("map")
 title = "一层 · 生活区 · 起步房"
+tutorial_hint = "{left} {right} 左右移动。轻点 {jump} 小跳，按住 {jump} 跳得更高。"
 
 [node name="Surface" type="Node2D" parent="." unique_id=1208326330]
 
@@ -65,3 +67,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03, 0.05, 0.07, 0)
+
+[node name="L1_01" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(208, 448)
+modulate = Color(1, 0.84, 0.52, 1)
+flag = &"L1_01"
+caption = "培养舱床头卡"
+body = "方舟项目，第十日。许衡已成熟，主返回回路保留。等他醒来，让他自己伸手拿一次杯子。出舱复核留给本人签。——苏晴"

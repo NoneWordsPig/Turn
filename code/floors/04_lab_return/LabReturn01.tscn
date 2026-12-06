@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="Lever"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="LabReturn01" type="Node2D"]
 script = ExtResource("room")
@@ -107,3 +108,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="L4_01" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(144, 448)
+modulate = Color(1, 0.84, 0.52, 1)
+flag = &"L4_01"
+caption = "隔离门紧急警示屏"
+body = "隔离已生效，维生与供氧继续。请停用三层标定网。一层方舟护理舱由独立电源维持，排障期间严禁将它接回总线。"

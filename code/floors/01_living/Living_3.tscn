@@ -9,11 +9,13 @@
 [ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="6_p8dy7"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="6_vvga3"]
 [ext_resource type="PackedScene" path="res://components/Door.tscn" id="7_p8dy7"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="LivingStart" type="Node2D" unique_id=1868937289]
 script = ExtResource("1_tepv1")
 preview_map = ExtResource("2_o4a4o")
 title = "一层 · 生活区 · 起步房"
+tutorial_hint = "在尖刺前按住 {jump} 起跳，再按 {dash} 向前冲过刺坑。"
 
 [node name="Surface" type="Node2D" parent="." unique_id=1208326330]
 
@@ -116,3 +118,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03, 0.05, 0.07, 0)
+
+[node name="L1_03" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(464, 128)
+flag = &"L1_03"
+caption = "咖啡杯垫便签"
+body = "盐罐里是咖啡粉，我已经换回来了。昨天下午三点我没来由地发火，把壶盖摔了。后来听对讲录音，同一秒三楼老周也吼了一声。谁路过医务室，替我问问那时候全站是不是缺氧。"

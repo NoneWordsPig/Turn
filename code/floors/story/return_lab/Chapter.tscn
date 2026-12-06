@@ -3,9 +3,7 @@
 [ext_resource type="Resource" path="res://floors/story/return_lab/Map.tres" id="map"]
 [ext_resource type="PackedScene" path="res://floors/story/Memory.tscn" id="film"]
 [ext_resource type="Script" path="res://floors/story/floor_music.gd" id="music"]
-[ext_resource type="AudioStream" path="res://assets/audio/bgm/return_lab/Behind_the_Bulkhead.mp3" id="track0"]
-[ext_resource type="AudioStream" path="res://assets/audio/bgm/return_lab/Observation_Ward_Seven.mp3" id="track1"]
-[ext_resource type="AudioStream" path="res://assets/audio/bgm/return_lab/Section_Four_Lockdown.mp3" id="track2"]
+[ext_resource type="Resource" path="res://floors/story/return_lab/Score.tres" id="score"]
 [ext_resource type="PackedScene" path="res://floors/story/return_lab/Lab_Mutated_Return.tscn" id="Lab_Mutated_Return"]
 [ext_resource type="PackedScene" path="res://floors/story/return_lab/Lab_Finale_Dock.tscn" id="Lab_Finale_Dock"]
 
@@ -25,4 +23,4 @@ position = Vector2(1024,0)
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 script = ExtResource("music")
-tracks = Array[AudioStream]([ExtResource("track0"), ExtResource("track1"), ExtResource("track2")])
+score = ExtResource("score")

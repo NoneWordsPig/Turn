@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/LaserMirror.tscn" id="LaserMirror"]
 [ext_resource type="PackedScene" path="res://scenes/devices/LaserReceiver.tscn" id="LaserReceiver"]
 [ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="Bridge"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="Lab04" type="Node2D"]
 script = ExtResource("room")
@@ -74,3 +75,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[node name="L2_02" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(208, 448)
+flag = &"L2_02"
+caption = "立项简报摘要（2030—2033）"
+body = "二〇三〇年，北京和日内瓦在清醒者前额测得同一处空间褶皱。受试者改想别的事，曲率随之改变。三年后，巡天七号在 K-14 测到百倍耦合读数。两艘无人船复测后，载人驻留才获准。"

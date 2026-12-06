@@ -6,6 +6,10 @@ signal settings_changed
 
 const MENU_SCENE := "res://main_menu/MainMenu.tscn"
 const FIRST_LEVEL := "res://floors/01_living/Living.tscn"
+const COURSE_FLOORS := [
+	FIRST_LEVEL, "res://floors/02_lab/Lab.tscn", "res://floors/03_storage/Storage.tscn",
+	"res://floors/04_lab_return/LabReturn.tscn",
+]
 const FLOOR_NAMES := {
 	FIRST_LEVEL: "一层 · 生活区",
 	"res://floors/02_lab/Lab.tscn": "二层 · 实验区",
@@ -26,6 +30,8 @@ const DEFAULT_SETTINGS := {"volume": 80, "fullscreen": false, "particles": true}
 var settings := DEFAULT_SETTINGS.duplicate()
 var data_directory := "user://"
 var active_slot := 0
+var room_selection_enabled := "--select-room" in OS.get_cmdline_user_args()
+var selected_start_room := ""
 var checkpoint_error := ""
 var _current_checkpoint := ""
 var _confirmed_at := 0.0
@@ -107,15 +113,37 @@ func latest_slot() -> int:
 			latest_time = info.updated
 	return latest
 
-func launch(slot: int, new_game: bool) -> Error:
-	if slot < 1 or slot > SLOT_COUNT or active_slot != 0:
+func course_rooms(floor_path: String) -> Dictionary:
+	var result := {}
+	if floor_path not in COURSE_FLOORS:
+		return result
+	var scene: PackedScene = load(floor_path)
+	var layout := scene.get_state()
+	for i in layout.get_node_count():
+		var room := layout.get_node_instance(i)
+		if room == null or room.resource_path.get_base_dir() != floor_path.get_base_dir():
+			continue
+		var state := room.get_state()
+		for j in state.get_node_property_count(0):
+			if state.get_node_property_name(0, j) == &"title":
+				result[room.resource_path] = state.get_node_property_value(0, j)
+				break
+	return result
+
+func launch(slot: int, new_game: bool, floor_path := "", room_path := "") -> Error:
+	if slot < 1 or slot > SLOT_COUNT or active_slot != 0 or floor_path.is_empty() != room_path.is_empty():
 		return ERR_INVALID_PARAMETER
 	var level: String = FIRST_LEVEL if new_game else read_slot(slot).get("level", "")
+	if not floor_path.is_empty():
+		if not new_game or not room_selection_enabled or not course_rooms(floor_path).has(room_path):
+			return ERR_INVALID_PARAMETER
+		level = floor_path
 	if level.is_empty():
 		return ERR_FILE_CORRUPT
 	var error := get_tree().change_scene_to_file(level)
 	if error == OK:
-		get_tree().set_meta("story_opening", new_game)
+		selected_start_room = room_path
+		get_tree().set_meta("story_opening", new_game and level == FIRST_LEVEL)
 		active_slot = slot
 		_current_checkpoint = ""
 		checkpoint_error = ""

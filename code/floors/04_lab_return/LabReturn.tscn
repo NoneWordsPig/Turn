@@ -23,6 +23,8 @@
 [ext_resource type="Script" uid="uid://dorqu8ostuua" path="res://scripts/rooms/course_floor.gd" id="level"]
 [ext_resource type="Resource" uid="uid://baqnl2bale3os" path="res://floors/04_lab_return/LabReturn.tres" id="map"]
 [ext_resource type="Script" uid="uid://c2kf7ddaod8tf" path="res://scripts/rooms/floor_overview.gd" id="overview"]
+[ext_resource type="Script" path="res://floors/story/floor_music.gd" id="music"]
+[ext_resource type="Resource" path="res://floors/story/return_lab/Score.tres" id="score"]
 
 [node name="LabReturn" type="Node2D" unique_id=269213255]
 script = ExtResource("level")
@@ -95,3 +97,7 @@ position = Vector2(14336, -2304)
 z_index = 100
 script = ExtResource("overview")
 metadata/_edit_lock_ = true
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+score = ExtResource("score")

@@ -188,8 +188,9 @@ body = "西端　上 ○　下 ×　｜　东端　上 ×　下 ○"
 
 [node name="ObservationRecord" parent="Inner" instance=ExtResource("Record")]
 position = Vector2(464, 256)
-caption = "检修夹层记录"
-body = ""
+flag = &"L2_08"
+caption = "苏晴的备忘录"
+body = "许衡的护理舱已经搬到一层，老周当着我的面拔掉了并网线，独立供电通过复测。我在培养方案上划掉了「继续削弱返回连接」。等这个孩子第一次走到另一侧，他得有条认得出来的路回家。"
 
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]

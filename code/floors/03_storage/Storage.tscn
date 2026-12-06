@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://floors/03_storage/StorageAnnex10.tscn" id="StorageAnnex10"]
 [ext_resource type="PackedScene" path="res://floors/03_storage/StorageAnnex11.tscn" id="StorageAnnex11"]
 [ext_resource type="PackedScene" path="res://floors/03_storage/StorageAnnex13.tscn" id="StorageAnnex13"]
+[ext_resource type="Script" path="res://floors/story/floor_music.gd" id="music"]
+[ext_resource type="Resource" path="res://floors/story/storage/Score.tres" id="score"]
 
 [node name="Storage" type="Node2D"]
 script = ExtResource("level")
@@ -97,3 +99,7 @@ position = Vector2(7168, 0)
 z_index = 100
 script = ExtResource("overview")
 metadata/_edit_lock_ = true
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+score = ExtResource("score")

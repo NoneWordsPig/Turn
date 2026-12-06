@@ -29,11 +29,11 @@ func skip() -> void:
 	root.push_input(event, true)
 
 func run() -> void:
-	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	change_scene_to_file("res://floors/story/CutscenePreview.tscn")
 	await scene_changed
 	var preview = current_scene
 	var film := preview.get_node("Frame/Film") as VideoStreamPlayer
-	check(preview.reel_index == 0 and film.is_playing(), "F5 starts the first film")
+	check(preview.reel_index == 0 and film.is_playing(), "preview starts the first film")
 	skip()
 	check(preview.reel_index == 0, "first 0.6 seconds protected")
 	tap(KEY_SPACE)

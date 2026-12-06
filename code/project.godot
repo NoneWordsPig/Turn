@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="单人同行 · I take two"
-run/main_scene="res://floors/story/CutscenePreview.tscn"
+run/main_scene="res://main_menu/MainMenu.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/TURN"
 config/features=PackedStringArray("4.6", "GL Compatibility")
