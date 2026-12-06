@@ -8,7 +8,7 @@
 - `shared/` 存 [观察廊同机位底图](shared/observation_gallery.png) 和 32 × 32 透明部件。第一段回到正常观察廊，第三段复用同图并叠紫绿错位。[卡钳](shared/sprites/hydraulic_clamp.png) · [探针](shared/sprites/measurement_probe.png) · [墨滴](shared/sprites/ink_drop.png) · [绿灯](shared/sprites/green_indicator.png)
 - `<路线>/storyboard/` 中的编号图是分幕、机位和对白位置参考。`preview.gif` 演示走位、焦点切换和停顿。游戏内字幕、站钟、配对编号用界面文字。所有像素材按整数倍率、最近邻放大。
 - 第二段预览直接使用现有[仓库箱体](../items/crate/scene_store/idle_00.png)和[里侧锚点](../items/coupled_anchor/scene_inner/idle_00.png)。游戏内仓库滑台可在箱体皮肤上进一步区分小轮廓和配对牌。
-- 里侧轨道采用玄武岩深黑，紫 `#A66AFF` 与荧光青绿 `#54FFC0` 用于设备标记。两道灵用青蓝和电蓝区分，断联残影沿用灵体的亮蓝。[里侧轨道](lab_to_warehouse/shots/02_inner_track.png) · [两道灵](lab_to_warehouse/shots/06_spirit_overlap.png)
+- 里侧轨道和墙面用中性黑灰，轨道灯用荧光青绿 `#54FFC0`。独立的锚点保留紫色状态灯。两道灵用青蓝和电蓝区分，断联残影沿用灵体的亮蓝。[里侧轨道](lab_to_warehouse/shots/02_inner_track.png) · [两道灵](lab_to_warehouse/shots/06_spirit_overlap.png)
 - 过场建议放在对应跨层出口条件满足后、换房前。剪辑确认可以从下列时间线开始。每拍的编号图与预览时间一致。[美术设计](../basic_design.md#三次跨层过场) · [生成提示词](prompts.md)
 
 ## 1. 生活区 → 实验区

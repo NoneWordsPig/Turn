@@ -163,6 +163,12 @@ func accepts(obj: Node, which: int) -> bool:
 
 func set_side(which: int) -> void:
 	side = which
+	var backdrop := get_node_or_null("Backdrop") as CanvasItem
+	if backdrop:
+		backdrop.modulate.a = 1.0 if side == 1 else ghost_alpha
+	var inner_backdrop := get_node_or_null("InnerBackdrop") as CanvasItem
+	if inner_backdrop:
+		inner_backdrop.visible = side == 2
 	player = a if side == 1 else b
 	a.controlled = side == 1
 	b.controlled = side == 2

@@ -1,0 +1,65 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/background/modules/live.png" id="live"]
+[ext_resource type="Texture2D" path="res://assets/art/background/modules/lab.png" id="lab"]
+[ext_resource type="Texture2D" path="res://assets/art/background/modules/store.png" id="store"]
+[ext_resource type="Texture2D" path="res://assets/art/background/modules/inner.png" id="inner"]
+
+[sub_resource type="TileSetAtlasSource" id="atlas_live"]
+resource_name = "生活区"
+texture = ExtResource("live")
+texture_region_size = Vector2i(96, 96)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="atlas_lab"]
+resource_name = "实验区"
+texture = ExtResource("lab")
+texture_region_size = Vector2i(96, 96)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="atlas_store"]
+resource_name = "仓库区"
+texture = ExtResource("store")
+texture_region_size = Vector2i(96, 96)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="atlas_inner"]
+resource_name = "里世界"
+texture = ExtResource("inner")
+texture_region_size = Vector2i(96, 96)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+
+[resource]
+tile_size = Vector2i(96, 96)
+sources/0 = SubResource("atlas_live")
+sources/1 = SubResource("atlas_lab")
+sources/2 = SubResource("atlas_store")
+sources/3 = SubResource("atlas_inner")
