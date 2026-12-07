@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://ce62f8ard1x2y"]
 
-[ext_resource type="Texture2D" path="res://assets/art/background/dock_horizon.png" id="backdrop"]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
 [ext_resource type="PackedScene" path="res://components/Door.tscn" id="Door"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Goal.tscn" id="Goal"]
 [ext_resource type="TileSet" uid="uid://cfllqrqt2vuaw" path="res://assets/tiles/Inner.tres" id="Inner"]
@@ -8,6 +9,12 @@
 [ext_resource type="PackedScene" uid="uid://dx8l7lx608cw" path="res://components/Player.tscn" id="player"]
 [ext_resource type="Script" uid="uid://seok0a8rv5ul" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="TileSet" uid="uid://dsrjseyr2vypx" path="res://assets/tiles/Surface.tres" id="Surface"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="logic"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Collector.tscn" id="counter"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Portal.tscn" id="hatch"]
+[ext_resource type="Texture2D" path="res://assets/art/background/dock_horizon.png" id="backdrop"]
 
 [node name="Terminal" type="Node2D" unique_id=1871884025]
 script = ExtResource("room")
@@ -36,11 +43,12 @@ position = Vector2(448, 140)
 
 [node name="SealGate" parent="Surface" unique_id=928381541 instance=ExtResource("Door")]
 position = Vector2(160, 96)
-channel = "seal"
+channel = "ready"
 
 [node name="Finish" parent="Surface" unique_id=1926114021 instance=ExtResource("Goal")]
 position = Vector2(64, 158)
-caption = "结束本关"
+caption = "提交联调结果"
+required_flag = &"ready"
 
 [node name="Inner" type="Node2D" parent="." unique_id=997906273]
 visible = false
@@ -54,6 +62,18 @@ tile_set = ExtResource("Inner")
 modulate = Color(0.6, 0.81, 1, 1)
 position = Vector2(496, 140)
 collision_mask = 2
+
+[node name="Interlock" parent="Surface" instance=ExtResource("logic")]
+inputs = PackedStringArray("seal", "calibrated")
+output = &"ready"
+
+[node name="Checklist" parent="Surface" instance=ExtResource("counter")]
+position = Vector2(211, 152)
+output = &"audit"
+
+[node name="ServiceHatch" parent="Inner" instance=ExtResource("hatch")]
+position = Vector2(460, 150)
+caption = "检修回廊 · 返回中庭"
 
 [node name="Entries" type="Node2D" parent="." unique_id=463134913]
 position = Vector2(0, 32)
@@ -82,17 +102,7 @@ offset_left = 18.0
 offset_top = 12.0
 metadata/_edit_use_anchors_ = true
 
-[node name="Reader" type="PanelContainer" parent="HUD" unique_id=627422367]
-visible = false
-offset_left = 190.0
-offset_top = 140.0
-offset_right = 770.0
-offset_bottom = 370.0
-
-[node name="Text" type="Label" parent="HUD/Reader" unique_id=1069433850]
-layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
 
 [node name="Curtain" type="ColorRect" parent="HUD" unique_id=1522202509]
 anchors_preset = 15
@@ -109,23 +119,3 @@ modulate = Color(0.44, 0.50, 0.55, 1)
 collision_enabled = false
 tile_set = ExtResource("Surface")
 tile_map_data = PackedByteArray("AAABAAEAAAADAAIAAAABAAIAAAADAAIAAAABAAMAAAADAAIAAAABAAQAAAADAAIAAAABAAUAAAADAAIAAAACAAEAAAAEAAIAAAADAAEAAAAEAAIAAAAEAAEAAAAEAAIAAAAFAAEAAAAEAAIAAAADAAMAAAACAAIAAAAHAAEAAAADAAIAAAAHAAIAAAADAAIAAAAHAAMAAAADAAIAAAAHAAQAAAADAAIAAAAHAAUAAAADAAIAAAAIAAEAAAAEAAIAAAAJAAEAAAAEAAIAAAAKAAEAAAAEAAIAAAALAAEAAAAEAAIAAAAJAAMAAAACAAIAAAANAAEAAAADAAIAAAANAAIAAAADAAIAAAANAAMAAAADAAIAAAANAAQAAAADAAIAAAANAAUAAAADAAIAAAAOAAEAAAAEAAIAAAAPAAEAAAAEAAIAAAAQAAEAAAAEAAIAAAARAAEAAAAEAAIAAAAPAAMAAAACAAIAAAATAAEAAAADAAIAAAATAAIAAAADAAIAAAATAAMAAAADAAIAAAATAAQAAAADAAIAAAATAAUAAAADAAIAAAAUAAEAAAAEAAIAAAAVAAEAAAAEAAIAAAAWAAEAAAAEAAIAAAAXAAEAAAAEAAIAAAAVAAMAAAACAAIAAAA=")
-
-[node name="Wayfinding0" type="Label" parent="."]
-offset_left = 34.0
-offset_top = 92.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.75, 0.88, 0.88, 1)
-theme_override_constants/outline_size = 3
-theme_override_colors/font_outline_color = Color(0.06, 0.10, 0.14, 1)
-theme_override_font_sizes/font_size = 14
-text = "出口"
-
-[node name="Wayfinding1" type="Label" parent="."]
-offset_left = 288.0
-offset_top = 58.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.75, 0.88, 0.88, 1)
-theme_override_constants/outline_size = 3
-theme_override_colors/font_outline_color = Color(0.06, 0.10, 0.14, 1)
-theme_override_font_sizes/font_size = 14
-text = "↑ 中庭"

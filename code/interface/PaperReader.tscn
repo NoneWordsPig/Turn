@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/interface/archive_paper.png" id="paper"]
+[ext_resource type="FontFile" path="res://assets/fonts/ark-pixel-12px-proportional-zh_hans.ttf" id="font"]
+[ext_resource type="Script" path="res://interface/paper_reader.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/mechanisms/record/open/cue.wav" id="open"]
+
+[node name="Reader" type="ColorRect"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.017, 0.025, 0.034, 0.86)
+z_index = 10
+script = ExtResource("script")
+
+[node name="Paper" type="TextureRect" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -348.0
+offset_top = -220.0
+offset_right = 348.0
+offset_bottom = 220.0
+texture = ExtResource("paper")
+texture_filter = 1
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Stamp" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+offset_left = -297.0
+offset_top = -185.0
+theme_override_fonts/font = ExtResource("font")
+theme_override_colors/font_color = Color(0.39, 0.32, 0.22, 1)
+theme_override_font_sizes/font_size = 16
+text = "档案室   /   技术记录"
+
+[node name="Rule" type="ColorRect" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -297.0
+offset_top = -154.0
+offset_right = 297.0
+offset_bottom = -152.0
+color = Color(0.43, 0.37, 0.28, 0.65)
+mouse_filter = 2
+
+[node name="Text" type="RichTextLabel" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -296.0
+offset_top = -138.0
+offset_right = 296.0
+offset_bottom = 155.0
+theme_override_fonts/normal_font = ExtResource("font")
+theme_override_colors/default_color = Color(0.16, 0.15, 0.13, 1)
+theme_override_font_sizes/normal_font_size = 20
+theme_override_constants/line_separation = 4
+theme_override_constants/paragraph_separation = 4
+mouse_filter = 1
+
+[node name="CloseHint" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+offset_left = -296.0
+offset_top = 171.0
+theme_override_fonts/font = ExtResource("font")
+theme_override_colors/font_color = Color(0.36, 0.29, 0.21, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Page" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+offset_left = 10.0
+offset_top = 171.0
+theme_override_fonts/font = ExtResource("font")
+theme_override_colors/font_color = Color(0.36, 0.29, 0.21, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+volume_db = -12.0
+stream = ExtResource("open")

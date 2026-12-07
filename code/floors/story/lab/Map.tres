@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/rooms/level_map.gd" id="map"]
+
+[resource]
+script = ExtResource("map")
+respawn_actor_only = true
+layout = "res://floors/story/lab/Chapter.tscn"
+first_room = "res://floors/story/lab/Lab_Gallery.tscn"
+next_floor = "res://floors/story/storage/Chapter.tscn"

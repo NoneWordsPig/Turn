@@ -10,6 +10,7 @@ size = Vector2(320, 16)
 collision_mask = 0
 script = ExtResource("1")
 solid_when_powered = true
+artwork = 1
 size_in_tiles = Vector2(10, 0.5)
 
 [node name="Plate" type="Polygon2D" parent="."]

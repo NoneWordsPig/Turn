@@ -1,0 +1,170 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
+[ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
+[ext_resource type="Resource" path="res://floors/story/return_lab/Map.tres" id="map"]
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="PackedScene" path="res://floors/story/ArchiveDesk.tscn" id="note"]
+[ext_resource type="PackedScene" path="res://scenes/story/OldLetter.tscn" id="letter"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="spikes"]
+[ext_resource type="Texture2D" path="res://assets/art/story/return_lab.png" id="bg"]
+
+[ext_resource type="Script" path="res://floors/story/service_panels.gd" id="panels"]
+[ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="bridge"]
+
+[ext_resource type="PackedScene" path="res://floors/story/BulkheadDoor.tscn" id="door"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="and"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="lever"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="rules"]
+
+[ext_resource type="Texture2D" path="res://assets/art/story/architecture/lab_frame.png" id="frame_atlas"]
+
+[node name="Lab_Mutated_Return" type="Node2D"]
+script = ExtResource("room")
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 1024, 576)
+title = "异变观察廊"
+[node name="Backdrop" type="Sprite2D" parent="."]
+z_index = -32
+centered = false
+texture = ExtResource("bg")
+texture_filter = 1
+scale = Vector2(2,2)
+
+[node name="Surface" type="Node2D" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAaAAMAAAAEAAEAAAAbAAMAAAAEAAEAAAAcAAMAAAABAAAAAAAdAAMAAAAEAAEAAAAeAAMAAAAEAAEAAAAfAAMAAAAEAAEAAAAcAAQAAAAEAAAAAAAcAAUAAAAEAAAAAAAcAAYAAAAEAAAAAAAcAAcAAAAEAAAAAAAcAAgAAAAEAAAAAAAcAAkAAAAFAAAAAAAdAAkAAAABAAAAAAAeAAkAAAABAAAAAAAJAAoAAAAAAAEAAAAKAAoAAAABAAEAAAALAAoAAAABAAEAAAAMAAoAAAACAAEAAAAYAAoAAAAAAAEAAAAZAAoAAAABAAEAAAAaAAoAAAACAAEAAAAGAAwAAAAAAAEAAAAHAAwAAAABAAEAAAAIAAwAAAABAAEAAAAJAAwAAAACAAEAAAAWAAwAAAAAAAEAAAAXAAwAAAABAAEAAAAYAAwAAAACAAEAAAAAAA4AAAABAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAADAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAAAAAAAAAMAA4AAAADAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAADAAAAAAAZAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAeAA4AAAADAAAAAAAfAA4AAAACAAAAAAAAAA8AAAAEAAAAAAABAA8AAAAEAAAAAAACAA8AAAAEAAAAAAADAA8AAAAEAAAAAAAEAA8AAAAEAAAAAAAFAA8AAAAEAAAAAAAGAA8AAAAEAAAAAAAHAA8AAAAEAAAAAAAIAA8AAAAEAAAAAAAJAA8AAAAEAAAAAAAKAA8AAAAEAAAAAAALAA8AAAAEAAAAAAAMAA8AAAAEAAAAAAAWAA8AAAAEAAAAAAAXAA8AAAAEAAAAAAAYAA8AAAAEAAAAAAAZAA8AAAAEAAAAAAAaAA8AAAAEAAAAAAAbAA8AAAAEAAAAAAAcAA8AAAAEAAAAAAAdAA8AAAAEAAAAAAAeAA8AAAAEAAAAAAAfAA8AAAAEAAAAAAAAABAAAAAEAAAAAAABABAAAAAEAAAAAAACABAAAAAEAAAAAAADABAAAAAEAAAAAAAEABAAAAAEAAAAAAAFABAAAAAEAAAAAAAGABAAAAAEAAAAAAAHABAAAAAEAAAAAAAIABAAAAAEAAAAAAAJABAAAAAEAAAAAAAKABAAAAAEAAAAAAALABAAAAAEAAAAAAAMABAAAAAEAAAAAAAWABAAAAAEAAAAAAAXABAAAAAEAAAAAAAYABAAAAAEAAAAAAAZABAAAAAEAAAAAAAaABAAAAAEAAAAAAAbABAAAAAEAAAAAAAcABAAAAAEAAAAAAAdABAAAAAEAAAAAAAeABAAAAAEAAAAAAAfABAAAAAEAAAAAAAAABEAAAAEAAAAAAABABEAAAAEAAAAAAACABEAAAAEAAAAAAADABEAAAAEAAAAAAAEABEAAAAEAAAAAAAFABEAAAAEAAAAAAAGABEAAAAEAAAAAAAHABEAAAAEAAAAAAAIABEAAAAEAAAAAAAJABEAAAAEAAAAAAAKABEAAAAEAAAAAAALABEAAAAEAAAAAAAMABEAAAAEAAAAAAAWABEAAAAEAAAAAAAXABEAAAAEAAAAAAAYABEAAAAEAAAAAAAZABEAAAAEAAAAAAAaABEAAAAEAAAAAAAbABEAAAAEAAAAAAAcABEAAAAEAAAAAAAdABEAAAAEAAAAAAAeABEAAAAEAAAAAAAfABEAAAAEAAAAAAAfAAkAAAABAAAAAAAcAAAAAAAEAAAAAAAcAAEAAAAEAAAAAAAcAAIAAAAEAAAAAAAfAAcAAAAEAAAAAAAfAAgAAAAFAAAAAAA=")
+[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(103, 428)
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAaAAMAAAAEAAEAAAAbAAMAAAAEAAEAAAAcAAMAAAABAAAAAAAdAAMAAAAEAAEAAAAeAAMAAAAEAAEAAAAfAAMAAAAEAAEAAAAcAAQAAAAEAAAAAAAcAAUAAAAEAAAAAAAcAAYAAAAEAAAAAAAcAAcAAAAEAAAAAAAMAAgAAAAAAAEAAAANAAgAAAABAAEAAAAOAAgAAAABAAEAAAAPAAgAAAACAAEAAAAcAAgAAAAEAAAAAAAcAAkAAAAFAAAAAAAdAAkAAAABAAAAAAAeAAkAAAABAAAAAAAJAAoAAAAAAAEAAAAKAAoAAAABAAEAAAALAAoAAAABAAEAAAAMAAoAAAACAAEAAAAGAAwAAAAAAAEAAAAHAAwAAAABAAEAAAAIAAwAAAABAAEAAAAJAAwAAAACAAEAAAAAAA4AAAABAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAADAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAAAAAAAAAMAA4AAAADAAAAAAANAA4AAAAAAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAAAAAAAAAAQAA4AAAAAAAAAAAARAA4AAAAAAAAAAAASAA4AAAADAAAAAAATAA4AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAADAAAAAAAZAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAeAA4AAAADAAAAAAAfAA4AAAACAAAAAAAAAA8AAAAEAAAAAAABAA8AAAAEAAAAAAACAA8AAAAEAAAAAAADAA8AAAAEAAAAAAAEAA8AAAAEAAAAAAAFAA8AAAAEAAAAAAAGAA8AAAAEAAAAAAAHAA8AAAAEAAAAAAAIAA8AAAAEAAAAAAAJAA8AAAAEAAAAAAAKAA8AAAAEAAAAAAALAA8AAAAEAAAAAAAMAA8AAAAEAAAAAAANAA8AAAAEAAAAAAAOAA8AAAAEAAAAAAAPAA8AAAAEAAAAAAAQAA8AAAAEAAAAAAARAA8AAAAEAAAAAAASAA8AAAAEAAAAAAATAA8AAAAEAAAAAAAUAA8AAAAEAAAAAAAVAA8AAAAEAAAAAAAWAA8AAAAEAAAAAAAXAA8AAAAEAAAAAAAYAA8AAAAEAAAAAAAZAA8AAAAEAAAAAAAaAA8AAAAEAAAAAAAbAA8AAAAEAAAAAAAcAA8AAAAEAAAAAAAdAA8AAAAEAAAAAAAeAA8AAAAEAAAAAAAfAA8AAAAEAAAAAAAAABAAAAAEAAAAAAABABAAAAAEAAAAAAACABAAAAAEAAAAAAADABAAAAAEAAAAAAAEABAAAAAEAAAAAAAFABAAAAAEAAAAAAAGABAAAAAEAAAAAAAHABAAAAAEAAAAAAAIABAAAAAEAAAAAAAJABAAAAAEAAAAAAAKABAAAAAEAAAAAAALABAAAAAEAAAAAAAMABAAAAAEAAAAAAANABAAAAAEAAAAAAAOABAAAAAEAAAAAAAPABAAAAAEAAAAAAAQABAAAAAEAAAAAAARABAAAAAEAAAAAAASABAAAAAEAAAAAAATABAAAAAEAAAAAAAUABAAAAAEAAAAAAAVABAAAAAEAAAAAAAWABAAAAAEAAAAAAAXABAAAAAEAAAAAAAYABAAAAAEAAAAAAAZABAAAAAEAAAAAAAaABAAAAAEAAAAAAAbABAAAAAEAAAAAAAcABAAAAAEAAAAAAAdABAAAAAEAAAAAAAeABAAAAAEAAAAAAAfABAAAAAEAAAAAAAAABEAAAAEAAAAAAABABEAAAAEAAAAAAACABEAAAAEAAAAAAADABEAAAAEAAAAAAAEABEAAAAEAAAAAAAFABEAAAAEAAAAAAAGABEAAAAEAAAAAAAHABEAAAAEAAAAAAAIABEAAAAEAAAAAAAJABEAAAAEAAAAAAAKABEAAAAEAAAAAAALABEAAAAEAAAAAAAMABEAAAAEAAAAAAANABEAAAAEAAAAAAAOABEAAAAEAAAAAAAPABEAAAAEAAAAAAAQABEAAAAEAAAAAAARABEAAAAEAAAAAAASABEAAAAEAAAAAAATABEAAAAEAAAAAAAUABEAAAAEAAAAAAAVABEAAAAEAAAAAAAWABEAAAAEAAAAAAAXABEAAAAEAAAAAAAYABEAAAAEAAAAAAAZABEAAAAEAAAAAAAaABEAAAAEAAAAAAAbABEAAAAEAAAAAAAcABEAAAAEAAAAAAAdABEAAAAEAAAAAAAeABEAAAAEAAAAAAAfABEAAAAEAAAAAAAfAAkAAAABAAAAAAAcAAAAAAAEAAAAAAAcAAEAAAAEAAAAAAAcAAIAAAAEAAAAAAAfAAcAAAAEAAAAAAAfAAgAAAAFAAAAAAA=")
+[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(160, 428)
+collision_mask = 2
+modulate = Color(0.60,0.81,1,1)
+[node name="Entries" type="Node2D" parent="."]
+[node name="Start" type="Node2D" parent="Entries"]
+[node name="A" type="Marker2D" parent="Entries/Start"]
+position = Vector2(103, 428)
+[node name="B" type="Marker2D" parent="Entries/Start"]
+position = Vector2(160, 428)
+[node name="Respawn" type="Node2D" parent="."]
+[node name="A" type="Marker2D" parent="Respawn"]
+position = Vector2(124, 428)
+[node name="B" type="Marker2D" parent="Respawn"]
+position = Vector2(188, 428)
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 18.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -48.0
+offset_bottom = -18.0
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
+[node name="Curtain" type="ColorRect" parent="HUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.07,0)
+
+[node name="Isolation" parent="Surface" instance=ExtResource("note")]
+position = Vector2(148,445)
+caption = "暂停联调"
+body = "受损栈桥已收回。里侧上层的旁路阻尼器可以平息回波，展开表侧应急桥。\n\n【自动隔离｜预置紧急指令】\n立即停止全站标定！\n保留各舱基础生命支持与应急供氧。一层护理舱（方舟项目）继续维持物理隔离与独立供电回路，严禁并网！"
+flag = &""
+level_wide = true
+
+[node name="Log" parent="Surface" instance=ExtResource("note")]
+position = Vector2(353,317)
+caption = "全站标定日志"
+body = "全站标定日志\n03:00:00：二层发射首次全站标定脉冲。\n03:00:06：回波未衰减，触发二次共振放大。生活区门闩、三层 E-07 同步位移。\n03:00:10：精神海浪超过断联阈值。首名研究员灵肉读数归零，随后公共舱段的人员陆续失去应答。\n03:00:17：自动隔离生效。生活区独立培养舱读数低于断联阈值。船坞气密门锁闭，主控等待人工复核。\n\n观察员的最后一条记录\n屏幕显示没有任何广播，可我清清楚楚听见走廊里有人在念那串标定数字，像隔着很深的水。\n隔着观察窗玻璃，我看见方铭还在朝门外走，我拍玻璃叫他，他连头都没回。\n来不及了……请先停掉联调。一定要把护理舱那条电路留着。"
+flag = &""
+level_wide = true
+
+[node name="Su" parent="Surface" instance=ExtResource("note")]
+position = Vector2(726,381)
+caption = "苏晴的未发送语音转写"
+body = "【语音转写｜未发送】\n“……林致远，你是对的，也是错的。我们总想证明精神可以独立于这副臭皮囊存在，可真当浪打过来的时候，我唯一的念头，竟然只是跑回一楼，亲手确认那个孩子的呼吸机还在转……”\n（剧烈的金属撞击声，随后长达十秒的脚步声，止于一声轻响）"
+flag = &""
+level_wide = true
+
+[node name="Identity" parent="Surface" instance=ExtResource("note")]
+position = Vector2(799,317)
+caption = "身份负荷"
+body = "【绝密档案｜双人完全断联复核】\n受试者：方铭（甲）、沈彻（乙）。\n1. 加密暗号核验：甲准确报出“铁砧十三号，风向西北”；乙准确报出“蓝鲸搁浅，水温四度”。（通过）\n2. 精密镜架拆装：肌肉记忆与专业技能完全保留。（通过）\n3. 陌生危机抉择测试（打乱题序复测三次）：原保守稳重的甲，三次均选择冒险冲入未知气密舱；原急躁冒进的乙，三次均援引安全手册第4章第12条原地待援。\n结论：记忆与手艺留在肉身，行事倾向随灵转移。身份确认栏：暂空。\n附签：如果两个“我”分开了太久、走散了方向，就算装回同一具皮囊，也再也不是原来的那个人了。\n\n小李的台账撕页\n写到这里的时候，钢笔尖悬在「身份确认」那一栏上方足足一分钟，墨水滴下来把纸洇湿了。\n他们俩刚才从我身边走过，还在互相开玩笑，可我浑身发冷。他们自己什么都不知道。或许对一个人来说，最可怕的不是死掉，而是你的身体还活着、还记得所有人的名字，里面的那个“你”却已经换了别人。"
+flag = &"identity"
+level_wide = true
+
+[node name="OldLetter" parent="Surface" instance=ExtResource("letter")]
+position = Vector2(854, 317)
+
+[node name="Echo" parent="Inner" instance=ExtResource("spikes")]
+position = Vector2(505,430)
+disabled_by = &"damped"
+travel = Vector2(160,-12)
+period = 3.8
+
+[node name="AccessPanels" type="Node2D" parent="Surface/Terrain"]
+z_index = 1
+script = ExtResource("panels")
+casing = Color(0.20,0.22,0.28,1)
+
+[node name="AccessPanels" type="Node2D" parent="Inner/Terrain"]
+z_index = 1
+script = ExtResource("panels")
+casing = Color(0.20,0.17,0.30,1)
+
+[node name="EchoDamper" parent="Inner" instance=ExtResource("lever")]
+position = Vector2(445,252)
+flag = &"damped"
+caption = "闭合旁路阻尼器"
+
+[node name="ReturnSpan" parent="Surface" instance=ExtResource("bridge")]
+position = Vector2(560,456)
+size_in_tiles = Vector2(9,0.5)
+channel = &"damped"
+
+[node name="ReviewCircuit" parent="Surface" instance=ExtResource("and")]
+position = Vector2(0,0)
+output = &"review_complete"
+inputs = PackedStringArray("damped","identity")
+
+[node name="IsolationSeal" parent="Surface" instance=ExtResource("door")]
+frame_art = ExtResource("frame_atlas")
+position = Vector2(912,384)
+size_in_tiles = Vector2(1,4)
+channel = &"review_complete"
+
+[node name="Rules" parent="Surface/IsolationSeal" instance=ExtResource("rules")]
+visible_in = 3
+solid_in = 3
+usable_in = 1
+
+[node name="West" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/West" type="Marker2D"]
+position = Vector2(42,428)
+
+[node name="B" parent="Entries/West" type="Marker2D"]
+position = Vector2(66,428)
+
+[node name="East" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/East" type="Marker2D"]
+position = Vector2(979,428)
+
+[node name="B" parent="Entries/East" type="Marker2D"]
+position = Vector2(955,428)

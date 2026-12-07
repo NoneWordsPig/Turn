@@ -1,12 +1,14 @@
 [gd_scene format=4 uid="uid://cwx52a057gqr8"]
 
-[ext_resource type="Texture2D" path="res://assets/art/background/crew_quarters.png" id="backdrop"]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
 [ext_resource type="TileSet" uid="uid://cfllqrqt2vuaw" path="res://assets/tiles/Inner.tres" id="Inner"]
 [ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
 [ext_resource type="PackedScene" uid="uid://dx8l7lx608cw" path="res://components/Player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 [ext_resource type="Script" uid="uid://seok0a8rv5ul" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="TileSet" uid="uid://dsrjseyr2vypx" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="Texture2D" path="res://assets/art/background/crew_quarters.png" id="backdrop"]
 
 [node name="Atrium" type="Node2D" unique_id=61274498]
 script = ExtResource("room")
@@ -35,8 +37,10 @@ position = Vector2(416, 332)
 [node name="Notes" parent="Surface" unique_id=1484651860 instance=ExtResource("Record")]
 position = Vector2(528, 350)
 caption = "双侧观测记录"
-body = "记录 01
-同一道门，里侧只剩轮廓。压下铜色踏板时，另一侧门上的指示会改变。"
+body = "① 右行至配重间。{turn} 切至里侧，将箱子留在踏板上。
+② 换回表侧，穿闸领取通行印记。
+③ 里侧回到踏板左方的棱镜，按 {interact} 将光束送入右接收器。
+④ 表侧沿东井下行，越过地刺，向西抵达结算终端。里侧检修拉杆可以接桥并解除地刺。"
 
 [node name="Inner" type="Node2D" parent="." unique_id=892736479]
 visible = false
@@ -90,17 +94,7 @@ position = Vector2(464, 332)
 offset_left = 18.0
 offset_top = 12.0
 
-[node name="Reader" type="PanelContainer" parent="HUD" unique_id=1688483178]
-visible = false
-offset_left = 190.0
-offset_top = 140.0
-offset_right = 770.0
-offset_bottom = 370.0
-
-[node name="Text" type="Label" parent="HUD/Reader" unique_id=454913751]
-layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
 
 [node name="Curtain" type="ColorRect" parent="HUD" unique_id=234268901]
 visible = false
@@ -116,23 +110,3 @@ modulate = Color(0.44, 0.50, 0.55, 1)
 collision_enabled = false
 tile_set = ExtResource("Surface")
 tile_map_data = PackedByteArray("AAABAAYAAQADAAIAAAABAAcAAQADAAIAAAABAAgAAQADAAIAAAABAAkAAQADAAIAAAABAAoAAQADAAIAAAACAAYAAQAEAAIAAAADAAYAAQAEAAIAAAAEAAYAAQAEAAIAAAAFAAYAAQAEAAIAAAADAAgAAQACAAIAAAAHAAYAAQADAAIAAAAHAAcAAQADAAIAAAAHAAgAAQADAAIAAAAHAAkAAQADAAIAAAAHAAoAAQADAAIAAAAIAAYAAQAEAAIAAAAJAAYAAQAEAAIAAAAKAAYAAQAEAAIAAAALAAYAAQAEAAIAAAAJAAgAAQACAAIAAAANAAYAAQADAAIAAAANAAcAAQADAAIAAAANAAgAAQADAAIAAAANAAkAAQADAAIAAAANAAoAAQADAAIAAAAOAAYAAQAEAAIAAAAPAAYAAQAEAAIAAAAQAAYAAQAEAAIAAAARAAYAAQAEAAIAAAAPAAgAAQACAAIAAAATAAYAAQADAAIAAAATAAcAAQADAAIAAAATAAgAAQADAAIAAAATAAkAAQADAAIAAAATAAoAAQADAAIAAAAUAAYAAQAEAAIAAAAVAAYAAQAEAAIAAAAWAAYAAQAEAAIAAAAXAAYAAQAEAAIAAAAVAAgAAQACAAIAAAA=")
-
-[node name="Wayfinding0" type="Label" parent="."]
-offset_left = 405.0
-offset_top = 256.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.75, 0.88, 0.88, 1)
-theme_override_constants/outline_size = 3
-theme_override_colors/font_outline_color = Color(0.06, 0.10, 0.14, 1)
-theme_override_font_sizes/font_size = 14
-text = "配重间 →"
-
-[node name="Wayfinding1" type="Label" parent="."]
-offset_left = 207.0
-offset_top = 264.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.75, 0.88, 0.88, 1)
-theme_override_constants/outline_size = 3
-theme_override_colors/font_outline_color = Color(0.06, 0.10, 0.14, 1)
-theme_override_font_sizes/font_size = 14
-text = "↓ 终端井 · 需印记"

@@ -1,0 +1,304 @@
+{
+  "fps": 24,
+  "canvas": [
+    2048,
+    1152
+  ],
+  "picture_ratio": 2.35,
+  "skip": {
+    "action": "skip_cutscene",
+    "protection_ms": 600,
+    "keyboard": "E",
+    "gamepad": "Y"
+  },
+  "diegetic": {
+    "ledger": [
+      "加密暗号",
+      "镜架拆装",
+      "身份确认"
+    ],
+    "clock": [
+      "02:59:59",
+      "03:00:00"
+    ],
+    "sign": [
+      "出舱复核：待签",
+      "记录人：",
+      "出舱复核：已完成。记录人：许衡。"
+    ],
+    "end": [
+      "世界上有两个你，其实是同一个你。",
+      "单人同行 · I take two"
+    ]
+  },
+  "reels": [
+    {
+      "id": "late_hand",
+      "title": "迟到的手",
+      "event": "living_to_lab",
+      "trigger": "生活区梯井首次双侧协作通关，下行到二层",
+      "after": "二层观察廊入口交还控制",
+      "lead_ms": 750,
+      "tail_ms": 750,
+      "duration_ms": 15000,
+      "video": "films/late_hand.ogv",
+      "shots": [
+        {
+          "id": "02_01",
+          "name": "下行",
+          "start_ms": 750,
+          "duration_ms": 4500,
+          "art": "frames/02_01.png",
+          "motion": "down",
+          "action": "金属栅格从眼前掠过，轿厢上方的最后一条暖光被冷白色吞没。",
+          "sound": "曳引电机起转。",
+          "cues": [
+            [
+              0,
+              "lift"
+            ]
+          ],
+          "caption": "他们建起这座站，是为了追问那一秒的空白。"
+        },
+        {
+          "id": "02_02",
+          "name": "驻留第三十六小时",
+          "start_ms": 5250,
+          "duration_ms": 4500,
+          "art": "frames/02_02.png",
+          "pose": "frames/02_02a.png",
+          "motion": "reach",
+          "action": "闪回至 2033 年 K-14 载人舱。水袋漂过，紫色手影留在原地，白手套才伸向袋口。",
+          "sound": "只听见服内呼吸和布料的轻擦。",
+          "cues": [
+            [
+              400,
+              "breath"
+            ],
+            [
+              2100,
+              "cloth"
+            ]
+          ],
+          "caption": "想伸手与手伸出去之间，像隔了一根软竹竿。"
+        },
+        {
+          "id": "02_03",
+          "name": "红刻线",
+          "start_ms": 9750,
+          "duration_ms": 4500,
+          "art": "frames/02_03.png",
+          "motion": "in",
+          "action": "回到现在。梯门开向空荡的观察廊。许衡朝窗框看，红刻线从玻璃一直划到金属上。",
+          "sound": "门轨停下，实验区换气声出现。",
+          "cues": [
+            [
+              0,
+              "door"
+            ]
+          ],
+          "caption": "坐标重合，两侧却各自独立。"
+        }
+      ],
+      "script_id": "Cutscene_1_ToLab"
+    },
+    {
+      "id": "identity",
+      "title": "空着的身份栏",
+      "event": "lab_to_warehouse",
+      "trigger": "样本间共享箱和光学标定室完成，货梯下行",
+      "after": "三层仓库货梯口交还控制",
+      "lead_ms": 750,
+      "tail_ms": 750,
+      "duration_ms": 15000,
+      "video": "films/identity.ogv",
+      "shots": [
+        {
+          "id": "03_01",
+          "name": "换层",
+          "start_ms": 750,
+          "duration_ms": 4500,
+          "art": "frames/03_01.png",
+          "motion": "down",
+          "action": "冷白的二层墙板升出视野，黑铁吊梁和暗橙作业灯从货梯下方出现。",
+          "sound": "货梯链条绷紧，轮组沉沉滚过。",
+          "cues": [
+            [
+              0,
+              "lift"
+            ],
+            [
+              2600,
+              "clunk"
+            ]
+          ],
+          "caption": "传力是双向的，可断了线的风筝拉不回来。"
+        },
+        {
+          "id": "03_02",
+          "name": "错接",
+          "start_ms": 5250,
+          "duration_ms": 4500,
+          "art": "frames/03_02.png",
+          "pose": "frames/03_02a.png",
+          "motion": "alarm",
+          "action": "二号测试间的红灯闪动。方铭和沈彻的头同时垂下，紫绿两道虚影在两把椅子之间交叉、重接。",
+          "sound": "压低的警报只响两次，继电器吸合。",
+          "cues": [
+            [
+              1000,
+              "alarm"
+            ],
+            [
+              2250,
+              "alarm"
+            ],
+            [
+              3350,
+              "click"
+            ]
+          ],
+          "caption": "暗号与手艺都在，里面的“他”却换了别人。"
+        },
+        {
+          "id": "03_03",
+          "name": "悬笔",
+          "start_ms": 9750,
+          "duration_ms": 4500,
+          "art": "frames/03_03.png",
+          "motion": "ledger",
+          "action": "回到现在。台账的暗号和手艺两栏各有一个勾。「身份确认」没有签名，墨水在纸上洇开。",
+          "sound": "货梯在远处停下，纸页轻响。",
+          "cues": [
+            [
+              1200,
+              "paper"
+            ]
+          ],
+          "caption": "那天，整座站的身份栏空着。"
+        }
+      ],
+      "script_id": "Cutscene_2_ToWarehouse"
+    },
+    {
+      "id": "three_am",
+      "title": "03:00:00",
+      "event": "warehouse_return",
+      "trigger": "验证 E-07 货轨和共感谐振节点，乘检修梯上行",
+      "after": "异变二层入口交还控制",
+      "lead_ms": 1000,
+      "tail_ms": 1000,
+      "duration_ms": 20000,
+      "video": "films/three_am.ogv",
+      "shots": [
+        {
+          "id": "04_01",
+          "name": "上行",
+          "start_ms": 1000,
+          "duration_ms": 4500,
+          "art": "frames/04_01.png",
+          "motion": "up",
+          "action": "检修梯越过冷白舱壁，门框两侧各错开一道紫绿轮廓。",
+          "sound": "电机由远至近，出现轻微拍频。",
+          "cues": [
+            [
+              0,
+              "lift"
+            ],
+            [
+              2100,
+              "beat"
+            ]
+          ],
+          "caption": "三百六十个节点，把整座站变成了一口共鸣的钟。"
+        },
+        {
+          "id": "04_02",
+          "name": "启动",
+          "start_ms": 5500,
+          "duration_ms": 4500,
+          "art": "frames/04_02.png",
+          "motion": "clock",
+          "action": "闪回。站钟走过整点。林致远按下红键，屏上蓝点依次亮起。第一圈尚未熄灭，第二圈已追上来。",
+          "sound": "按键声后回波折返，间隔缩短。",
+          "cues": [
+            [
+              1100,
+              "button"
+            ],
+            [
+              1400,
+              "ping"
+            ],
+            [
+              2150,
+              "ping"
+            ],
+            [
+              2700,
+              "ping"
+            ],
+            [
+              3100,
+              "ping"
+            ]
+          ],
+          "caption": "脉冲没有衰减——海浪掀翻了所有人的连接。"
+        },
+        {
+          "id": "04_03",
+          "name": "差十厘米",
+          "start_ms": 10000,
+          "duration_ms": 4500,
+          "art": "frames/04_03.png",
+          "pose": "frames/04_03a.png",
+          "motion": "hands",
+          "action": "三层老周攥住手轮再拧半圈，身子往下滑。二层林致远扑向总闸，指尖停在拉杆前十厘米。",
+          "sound": "手轮涩响半圈，余下的嗡声骤然断掉。",
+          "cues": [
+            [
+              400,
+              "wheel"
+            ],
+            [
+              2450,
+              "cloth"
+            ]
+          ],
+          "caption": "躯壳停在了最后一秒的动作里。"
+        },
+        {
+          "id": "04_04",
+          "name": "三步",
+          "start_ms": 14500,
+          "duration_ms": 4500,
+          "art": "frames/04_04.png",
+          "pose": "frames/04_04a.png",
+          "motion": "door",
+          "action": "一层走廊传来三步。苏晴额头抵住护理舱门框；门后的绿灯保持常亮。",
+          "sound": "三步之后是额头碰上门框的一声轻响。",
+          "cues": [
+            [
+              400,
+              "step"
+            ],
+            [
+              1150,
+              "step"
+            ],
+            [
+              1900,
+              "step"
+            ],
+            [
+              2450,
+              "tap"
+            ]
+          ],
+          "caption": "唯独一门之隔的独立回路，护住了那个孩子。"
+        }
+      ],
+      "script_id": "Cutscene_3_ToMutatedLab"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/rooms/level_map.gd" id="map"]
+
+[resource]
+script = ExtResource("map")
+respawn_actor_only = true
+layout = "res://floors/story/living/Chapter.tscn"
+first_room = "res://floors/story/living/Living_Pod.tscn"
+next_floor = "res://floors/story/lab/Chapter.tscn"
+world_switch = 2
+unlock_flag = &"awakened"

@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/audio-binging/audio_room.gd" id="room"]
+[ext_resource type="Resource" path="res://tests/audio-binging/AudioLab.tres" id="map"]
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Lift.tscn" id="Lift"]
+[ext_resource type="PackedScene" path="res://components/OneWayPlatform.tscn" id="Platform"]
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="PlayerScene"]
+[ext_resource type="Script" path="res://tests/audio-binging/audio_lift.gd" id="lift"]
+[ext_resource type="Script" path="res://tests/audio-binging/audio_player.gd" id="player"]
+
+[node name="MotionLab" type="Node2D"]
+script = ExtResource("room")
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 768, 384)
+title = "01 · 动作试验场"
+fall_limit = 380.0
+surface_skin = "scene_live"
+window_centers = PackedFloat32Array(304, 576)
+beam_centers = PackedFloat32Array(72, 438, 704)
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -10
+polygon = PackedVector2Array(0, 0, 768, 0, 768, 384, 0, 384)
+color = Color(0.2157, 0.1882, 0.2235, 1)
+
+[node name="Directions" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 78.0
+offset_right = 744.0
+theme_override_colors/font_color = Color(0.86, 0.91, 0.95, 1)
+theme_override_font_sizes/font_size = 16
+text = "沿地面跑动试听脚步，按住 RB 对比蹲走。Z 起跳，C 冲刺。低墙可撞，弹簧会弹起，梯子和绳索内按住 Z。向右前往开关间，肉身先过界。"
+horizontal_alignment = 1
+autowrap_mode = 3
+[node name="Surface" type="Node2D" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+modulate = Color(1, 0.82, 0.6, 1)
+tile_map_data = PackedByteArray("AAAAAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAABAAkAAAAAAAAAAAABAAoAAAAAAAAAAAABAAsAAAAAAAAAAAACAAkAAAAAAAAAAAACAAoAAAAAAAAAAAACAAsAAAAAAAAAAAADAAkAAAAAAAAAAAADAAoAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAkAAAAAAAAAAAAEAAoAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAgAAAAAAAAAAAAFAAkAAAAAAAAAAAAFAAoAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAkAAAAAAAAAAAAGAAoAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAkAAAAAAAAAAAAHAAoAAAAAAAAAAAAHAAsAAAAAAAAAAAAIAAkAAAAAAAAAAAAIAAoAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAkAAAAAAAAAAAAJAAoAAAAAAAAAAAAJAAsAAAAAAAAAAAAKAAkAAAAAAAAAAAAKAAoAAAAAAAAAAAAKAAsAAAAAAAAAAAALAAkAAAAAAAAAAAALAAoAAAAAAAAAAAALAAsAAAAAAAAAAAAMAAkAAAAAAAAAAAAMAAoAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAkAAAAAAAAAAAANAAoAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAkAAAAAAAAAAAAOAAoAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAkAAAAAAAAAAAAPAAoAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAkAAAAAAAAAAAAQAAoAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAkAAAAAAAAAAAARAAoAAAAAAAAAAAARAAsAAAAAAAAAAAASAAkAAAAAAAAAAAASAAoAAAAAAAAAAAASAAsAAAAAAAAAAAATAAkAAAAAAAAAAAATAAoAAAAAAAAAAAATAAsAAAAAAAAAAAAUAAkAAAAAAAAAAAAUAAoAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAkAAAAAAAAAAAAVAAoAAAAAAAAAAAAVAAsAAAAAAAAAAAAWAAkAAAAAAAAAAAAWAAoAAAAAAAAAAAAWAAsAAAAAAAAAAAAXAAkAAAAAAAAAAAAXAAoAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
+[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("PlayerScene")]
+position = Vector2(85, 270)
+script = ExtResource("player")
+
+
+[node name="Spring" parent="Surface" instance=ExtResource("Lift")]
+position = Vector2(270, 280)
+script = ExtResource("lift")
+lift_speed = 520.0
+
+
+[node name="TrainingPlatform" parent="Surface" instance=ExtResource("Platform")]
+position = Vector2(338, 227)
+
+
+[node name="Ladder" parent="Surface" instance=ExtResource("Lift")]
+position = Vector2(483, 224)
+script = ExtResource("lift")
+style = 1
+zone_height = 124.0
+
+
+[node name="Rope" parent="Surface" instance=ExtResource("Lift")]
+position = Vector2(611, 220)
+script = ExtResource("lift")
+style = 1
+rope = true
+zone_height = 132.0
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+modulate = Color(0.6, 0.78, 1, 1)
+tile_map_data = PackedByteArray("AAAAAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAABAAkAAAAAAAAAAAABAAoAAAAAAAAAAAABAAsAAAAAAAAAAAACAAkAAAAAAAAAAAACAAoAAAAAAAAAAAACAAsAAAAAAAAAAAADAAkAAAAAAAAAAAADAAoAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAkAAAAAAAAAAAAEAAoAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAgAAAAAAAAAAAAFAAkAAAAAAAAAAAAFAAoAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAkAAAAAAAAAAAAGAAoAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAkAAAAAAAAAAAAHAAoAAAAAAAAAAAAHAAsAAAAAAAAAAAAIAAkAAAAAAAAAAAAIAAoAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAkAAAAAAAAAAAAJAAoAAAAAAAAAAAAJAAsAAAAAAAAAAAAKAAkAAAAAAAAAAAAKAAoAAAAAAAAAAAAKAAsAAAAAAAAAAAALAAkAAAAAAAAAAAALAAoAAAAAAAAAAAALAAsAAAAAAAAAAAAMAAkAAAAAAAAAAAAMAAoAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAkAAAAAAAAAAAANAAoAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAkAAAAAAAAAAAAOAAoAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAkAAAAAAAAAAAAPAAoAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAkAAAAAAAAAAAAQAAoAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAkAAAAAAAAAAAARAAoAAAAAAAAAAAARAAsAAAAAAAAAAAASAAkAAAAAAAAAAAASAAoAAAAAAAAAAAASAAsAAAAAAAAAAAATAAkAAAAAAAAAAAATAAoAAAAAAAAAAAATAAsAAAAAAAAAAAAUAAkAAAAAAAAAAAAUAAoAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAkAAAAAAAAAAAAVAAoAAAAAAAAAAAAVAAsAAAAAAAAAAAAWAAkAAAAAAAAAAAAWAAoAAAAAAAAAAAAWAAsAAAAAAAAAAAAXAAkAAAAAAAAAAAAXAAoAAAAAAAAAAAAXAAsAAAAAAAAAAAA=")
+[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("PlayerScene")]
+position = Vector2(85, 270)
+script = ExtResource("player")
+collision_mask = 2
+modulate = Color(0.60,0.81,1,1)
+[node name="Entries" type="Node2D" parent="."]
+[node name="Start" type="Node2D" parent="Entries"]
+[node name="A" type="Marker2D" parent="Entries/Start"]
+position = Vector2(85, 270)
+[node name="B" type="Marker2D" parent="Entries/Start"]
+position = Vector2(85, 270)
+[node name="Respawn" type="Node2D" parent="."]
+[node name="A" type="Marker2D" parent="Respawn"]
+position = Vector2(85, 270)
+[node name="B" type="Marker2D" parent="Respawn"]
+position = Vector2(85, 270)
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 18.0
+offset_top = 12.0
+[node name="Reader" type="PanelContainer" parent="HUD"]
+visible = false
+offset_left = 190.0
+offset_top = 140.0
+offset_right = 770.0
+offset_bottom = 370.0
+[node name="Text" type="Label" parent="HUD/Reader"]
+autowrap_mode = 3
+horizontal_alignment = 1
+[node name="Curtain" type="ColorRect" parent="HUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.07,0)

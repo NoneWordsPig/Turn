@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/audio-binging/audio_level.gd" id="level"]
+[ext_resource type="Script" path="res://tests/audio-binging/audio_bank.gd" id="audio"]
+[ext_resource type="Resource" path="res://tests/audio-binging/AudioLab.tres" id="map"]
+[ext_resource type="PackedScene" path="res://tests/audio-binging/rooms/MotionLab.tscn" id="MotionLab"]
+[ext_resource type="PackedScene" path="res://tests/audio-binging/rooms/SwitchBay.tscn" id="SwitchBay"]
+[ext_resource type="PackedScene" path="res://tests/audio-binging/rooms/CargoBay.tscn" id="CargoBay"]
+[ext_resource type="PackedScene" path="res://tests/audio-binging/rooms/AccessBay.tscn" id="AccessBay"]
+[ext_resource type="PackedScene" path="res://tests/audio-binging/rooms/OpticsBay.tscn" id="OpticsBay"]
+[ext_resource type="PackedScene" path="res://tests/audio-binging/rooms/PowerBay.tscn" id="PowerBay"]
+[ext_resource type="PackedScene" path="res://tests/audio-binging/rooms/StructureBay.tscn" id="StructureBay"]
+[ext_resource type="PackedScene" path="res://tests/audio-binging/rooms/ResonanceBay.tscn" id="ResonanceBay"]
+
+[node name="AudioLab" type="Node2D"]
+script = ExtResource("level")
+map = ExtResource("map")
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("audio")
+
+[node name="MotionLab" parent="." instance=ExtResource("MotionLab")]
+position = Vector2(0, 0)
+
+[node name="SwitchBay" parent="." instance=ExtResource("SwitchBay")]
+position = Vector2(768, 0)
+
+[node name="CargoBay" parent="." instance=ExtResource("CargoBay")]
+position = Vector2(1536, 0)
+
+[node name="AccessBay" parent="." instance=ExtResource("AccessBay")]
+position = Vector2(1664, 512)
+
+[node name="OpticsBay" parent="." instance=ExtResource("OpticsBay")]
+position = Vector2(768, 512)
+
+[node name="PowerBay" parent="." instance=ExtResource("PowerBay")]
+position = Vector2(0, 512)
+
+[node name="StructureBay" parent="." instance=ExtResource("StructureBay")]
+position = Vector2(0, 1024)
+
+[node name="ResonanceBay" parent="." instance=ExtResource("ResonanceBay")]
+position = Vector2(768, 1024)

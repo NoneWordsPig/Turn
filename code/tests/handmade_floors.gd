@@ -32,7 +32,7 @@ func move_for(action: String, frames: int) -> void:
 	await ticks(4)
 
 func run() -> void:
-	check(ProjectSettings.get_setting("application/run/main_scene") == FLOORS[0], "F5 opens the hand-built campaign")
+	check(ProjectSettings.get_setting("application/run/main_scene") == "res://main_menu/MainMenu.tscn", "F5 opens the title menu")
 	for i in FLOORS.size():
 		# Only the real map configuration and arrival scene are under test.
 		# The author can redraw terrain and move the spawns without breaking this route.
@@ -55,11 +55,11 @@ func run() -> void:
 		var door = DOOR.instantiate()
 		door.position = Vector2(240, 288)
 		door_room.get_node("Surface").add_child(door)
-		if i == 1:
+		if i == 0:
 			var unlock = preload("res://scenes/devices/Token.tscn").instantiate()
 			unlock.flag = level.map.unlock_flag
 			unlock.level_wide = true
-			unlock.position = Vector2(115, 268)
+			unlock.position = Vector2(185, 268)
 			start.get_node("Surface").add_child(unlock)
 		root.add_child(level)
 		current_scene = level
@@ -72,8 +72,9 @@ func run() -> void:
 			await move_for("inspect_state", 2)
 			check(start.status.text.is_empty(), "closing inspect clears the status")
 		await move_for("turn", 2)
-		check(level.side == (1 if i < 2 else 2), "initial control policy in " + str(level.name))
-		if i == 1:
+		check(level.side == (1 if i == 0 else 2), "initial control policy in " + str(level.name))
+		if i == 0:
+			await move_for("right", 18)
 			await move_for("interact", 2)
 			await move_for("turn", 2)
 			check(level.side == 2, "an author-placed observation token unlocks the other side")

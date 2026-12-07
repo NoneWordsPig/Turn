@@ -1,0 +1,162 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
+[ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
+[ext_resource type="Resource" path="res://floors/03_storage/Storage.tres" id="map"]
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="Bridge"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="Crate"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="Lever"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Piston.tscn" id="Piston"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Plate.tscn" id="Plate"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Elevator.tscn" id="Elevator"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Lift.tscn" id="Lift"]
+
+[node name="Storage09" type="Node2D"]
+script = ExtResource("room")
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 1024, 576)
+title = "安全行程"
+surface_skin = "store"
+[node name="Surface" type="Node2D" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAAAAAAAgAAAAAAAAAAAAEAAgAAAAAAAAAAAAIAAgAAAAAAAAAAAAMAAgAAAAAAAAAAAAQAAgAAAAAAAAAAAAUAAgAAAAAAAAAAAAYAAgAAAAAAAAAAAAcAAgAAAAAAAAAAAAgAAgAAAAAAAAAAAAkAAgAAAAAAAAAAAAoAAgAAAAAAAAAAAAsAAgAAAAAAAAAAAAwAAgAAAAAAAAAAAA0AAgAAAAAAAAAAAA4AAgAAAAAAAAAAAA8AAgAAAAAAAAAAABAAAgAAAAAAAAAAABEAAgAAAAAAAAABAAAAAgAAAAAAAAACAAAAAgAAAAAAAAADAAAAAgAAAAAAAAAEAAAAAgAAAAAAAAAEAA4AAgAAAAAAAAAEAA8AAgAAAAAAAAAEABAAAgAAAAAAAAAEABEAAgAAAAAAAAAFAAAAAgAAAAAAAAAFAA4AAgAAAAAAAAAFABEAAgAAAAAAAAAGAAAAAgAAAAAAAAAGAA0AAgAAAAAAAAAGABEAAgAAAAAAAAAHAAAAAgAAAAAAAAAHAA0AAgAAAAAAAAAHABEAAgAAAAAAAAAIAAAAAgAAAAAAAAAIAA0AAgAAAAAAAAAIABEAAgAAAAAAAAAJAAAAAgAAAAAAAAAJAAwAAgAAAAAAAAAJABEAAgAAAAAAAAAKAAAAAgAAAAAAAAAKAAwAAgAAAAAAAAAKABEAAgAAAAAAAAALAAAAAgAAAAAAAAALAAwAAgAAAAAAAAALABEAAgAAAAAAAAAMAAAAAgAAAAAAAAAMAAwAAgAAAAAAAAAMAA0AAgAAAAAAAAAMABEAAgAAAAAAAAANAAAAAgAAAAAAAAANAA4AAgAAAAAAAAANABEAAgAAAAAAAAAOAAAAAgAAAAAAAAAOAA4AAgAAAAAAAAAOABEAAgAAAAAAAAAPAAAAAgAAAAAAAAAPAA4AAgAAAAAAAAAPABEAAgAAAAAAAAAQAAAAAgAAAAAAAAAQAA0AAgAAAAAAAAAQABEAAgAAAAAAAAARAAAAAgAAAAAAAAARAA0AAgAAAAAAAAARAA4AAgAAAAAAAAARAA8AAgAAAAAAAAARABAAAgAAAAAAAAARABEAAgAAAAAAAAASAAAAAgAAAAAAAAASABEAAgAAAAAAAAATAAAAAgAAAAAAAAATABEAAgAAAAAAAAAUAAAAAgAAAAAAAAAUABEAAgAAAAAAAAAVAAAAAgAAAAAAAAAVABEAAgAAAAAAAAAWAAAAAgAAAAAAAAAWABEAAgAAAAAAAAAXAAAAAgAAAAAAAAAXABEAAgAAAAAAAAAYAAAAAgAAAAAAAAAYAA4AAgAAAAAAAAAYAA8AAgAAAAAAAAAYABAAAgAAAAAAAAAYABEAAgAAAAAAAAAZAAAAAgAAAAAAAAAZAA4AAgAAAAAAAAAZABEAAgAAAAAAAAAaAAAAAgAAAAAAAAAaAA4AAgAAAAAAAAAaABEAAgAAAAAAAAAbAAAAAgAAAAAAAAAbAA4AAgAAAAAAAAAbAA8AAgAAAAAAAAAbABAAAgAAAAAAAAAbABEAAgAAAAAAAAAcAA4AAgAAAAAAAAAcAA8AAgAAAAAAAAAcABAAAgAAAAAAAAAcABEAAgAAAAAAAAAdAA4AAgAAAAAAAAAdAA8AAgAAAAAAAAAdABAAAgAAAAAAAAAdABEAAgAAAAAAAAAeAA4AAgAAAAAAAAAeAA8AAgAAAAAAAAAeABAAAgAAAAAAAAAeABEAAgAAAAAAAAAfAAAAAgAAAAAAAAAfAAEAAgAAAAAAAAAfAAIAAgAAAAAAAAAfAAMAAgAAAAAAAAAfAAQAAgAAAAAAAAAfAAUAAgAAAAAAAAAfAAYAAgAAAAAAAAAfAAcAAgAAAAAAAAAfAAgAAgAAAAAAAAAfAAkAAgAAAAAAAAAfAAoAAgAAAAAAAAAfAAsAAgAAAAAAAAAfAAwAAgAAAAAAAAAfAA0AAgAAAAAAAAAfAA4AAgAAAAAAAAAfAA8AAgAAAAAAAAAfABAAAgAAAAAAAAAfABEAAgAAAAAAAAA=")
+
+
+[node name="SurfaceLipRope" parent="Surface" instance=ExtResource("Lift")]
+position = Vector2(80, 432)
+style = 1
+ladder_tiles = 5
+lift_speed = 840
+
+[node name="OneWayTerrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAABAA4AAgAAAAEAAAABABAAAgAAAAEAAAA=")
+
+[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(176, 428)
+
+[node name="Crate1" parent="Surface" instance=ExtResource("Crate")]
+position = Vector2(336, 366)
+
+[node name="Piston2" parent="Surface" instance=ExtResource("Piston")]
+position = Vector2(288, 352)
+channel = &"send"
+travel_tiles = 6
+
+[node name="Plate3" parent="Surface" instance=ExtResource("Plate")]
+position = Vector2(496, 438)
+flag = &"load"
+accept_player = false
+
+[node name="Logic6" parent="Surface" instance=ExtResource("Logic")]
+position = Vector2(768, 96)
+inputs = PackedStringArray("load", "send")
+output = &"release"
+condition = 0
+
+[node name="Bridge7" parent="Surface" instance=ExtResource("Bridge")]
+position = Vector2(576, 384)
+channel = &"release"
+corner_origin = true
+size_in_tiles = Vector2(6, 1)
+
+[node name="Spikes9" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(304, 345)
+mount_path = NodePath("../Piston2")
+
+[node name="Spikes16" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(592, 537)
+
+[node name="Spikes17" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(624, 537)
+
+[node name="Spikes18" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(656, 537)
+
+[node name="Spikes19" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(688, 537)
+
+[node name="Spikes20" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(720, 537)
+
+[node name="Spikes21" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(752, 537)
+
+[node name="ShuttleLift12" parent="Surface" instance=ExtResource("Elevator")]
+position = Vector2(928, 416)
+direction = 3
+travel_tiles = 17
+speed = 176
+shuttle = true
+channel = &"release"
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAAABEAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAA4AAAAAAAAAAAAEAA8AAAAAAAAAAAAEABAAAAAAAAAAAAAEABEAAAAAAAAAAAAFAAAAAAAAAAAAAAAFAA4AAAAAAAAAAAAFABEAAAAAAAAAAAAGAAAAAAAAAAAAAAAGAA8AAAAAAAAAAAAGABEAAAAAAAAAAAAHAAAAAAAAAAAAAAAHAA8AAAAAAAAAAAAHABEAAAAAAAAAAAAIAAAAAAAAAAAAAAAIAA8AAAAAAAAAAAAIABEAAAAAAAAAAAAJAAAAAAAAAAAAAAAJABAAAAAAAAAAAAAJABEAAAAAAAAAAAAKAAAAAAAAAAAAAAAKABAAAAAAAAAAAAAKABEAAAAAAAAAAAALAAAAAAAAAAAAAAALABAAAAAAAAAAAAALABEAAAAAAAAAAAAMAAAAAAAAAAAAAAAMABEAAAAAAAAAAAANAAAAAAAAAAAAAAANABEAAAAAAAAAAAAOAAAAAAAAAAAAAAAOAA4AAAAAAAAAAAAOAA8AAAAAAAAAAAAOABAAAAAAAAAAAAAOABEAAAAAAAAAAAAPAAAAAAAAAAAAAAAPAA4AAAAAAAAAAAAPABEAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAA4AAAAAAAAAAAAQABEAAAAAAAAAAAARAAAAAAAAAAAAAAARAAwAAAAAAAAAAAARAA0AAAAAAAAAAAARABEAAAAAAAAAAAASAAAAAAAAAAAAAAASAAwAAAAAAAAAAAASABEAAAAAAAAAAAATAAAAAAAAAAAAAAATAAoAAAAAAAAAAAATAAsAAAAAAAAAAAATABEAAAAAAAAAAAAUAAAAAAAAAAAAAAAUAAoAAAAAAAAAAAAUABEAAAAAAAAAAAAVAAAAAAAAAAAAAAAVAAoAAAAAAAAAAAAVABEAAAAAAAAAAAAWAAAAAAAAAAAAAAAWAAgAAAAAAAAAAAAWAAkAAAAAAAAAAAAWABEAAAAAAAAAAAAXAAAAAAAAAAAAAAAXAAgAAAAAAAAAAAAXAAkAAAAAAAAAAAAXABEAAAAAAAAAAAAYAAAAAAAAAAAAAAAYAAoAAAAAAAAAAAAYABEAAAAAAAAAAAAZAAAAAAAAAAAAAAAZAAoAAAAAAAAAAAAZAAsAAAAAAAAAAAAZAAwAAAAAAAAAAAAZAA0AAAAAAAAAAAAZABEAAAAAAAAAAAAaAAAAAAAAAAAAAAAaAA4AAAAAAAAAAAAaABEAAAAAAAAAAAAbAAAAAAAAAAAAAAAbAA4AAAAAAAAAAAAbAA8AAAAAAAAAAAAbABAAAAAAAAAAAAAbABEAAAAAAAAAAAAcAA4AAAAAAAAAAAAcAA8AAAAAAAAAAAAcABAAAAAAAAAAAAAcABEAAAAAAAAAAAAdAA4AAAAAAAAAAAAdAA8AAAAAAAAAAAAdABAAAAAAAAAAAAAdABEAAAAAAAAAAAAeAA4AAAAAAAAAAAAeAA8AAAAAAAAAAAAeABAAAAAAAAAAAAAeABEAAAAAAAAAAAAfAAAAAAAAAAAAAAAfAAEAAAAAAAAAAAAfAAIAAAAAAAAAAAAfAAMAAAAAAAAAAAAfAAQAAAAAAAAAAAAfAAUAAAAAAAAAAAAfAAYAAAAAAAAAAAAfAAcAAAAAAAAAAAAfAAgAAAAAAAAAAAAfAAkAAAAAAAAAAAAfAAoAAAAAAAAAAAAfAAsAAAAAAAAAAAAfAAwAAAAAAAAAAAAfAA0AAAAAAAAAAAAfAA4AAAAAAAAAAAAfAA8AAAAAAAAAAAAfABAAAAAAAAAAAAAfABEAAAAAAAAAAAA=")
+
+
+[node name="InnerLipRope" parent="Inner" instance=ExtResource("Lift")]
+position = Vector2(80, 432)
+style = 1
+ladder_tiles = 5
+lift_speed = 840
+
+[node name="OneWayTerrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAABAA4AAAAAAAEAAAABABAAAAAAAAEAAAAaAAwAAAAAAAEAAAAbAAwAAAAAAAEAAAA=")
+
+[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(176, 428)
+collision_mask = 2
+modulate = Color(0.60,0.81,1,1)
+[node name="Lever5" parent="Inner" instance=ExtResource("Lever")]
+position = Vector2(752, 256)
+flag = &"send"
+level_wide = false
+
+[node name="Spikes22" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(400, 537)
+
+[node name="Spikes23" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(432, 537)
+
+[node name="ShuttleLift15" parent="Inner" instance=ExtResource("Elevator")]
+position = Vector2(928, 416)
+direction = 3
+travel_tiles = 17
+speed = 176
+shuttle = true
+channel = &"release"
+
+[node name="Entries" type="Node2D" parent="."]
+[node name="Start" type="Node2D" parent="Entries"]
+[node name="A" type="Marker2D" parent="Entries/Start"]
+position = Vector2(176, 428)
+[node name="B" type="Marker2D" parent="Entries/Start"]
+position = Vector2(176, 428)
+[node name="Respawn" type="Node2D" parent="."]
+[node name="A" type="Marker2D" parent="Respawn"]
+position = Vector2(176, 428)
+[node name="B" type="Marker2D" parent="Respawn"]
+position = Vector2(176, 428)
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 18.0
+offset_top = 12.0
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
+[node name="Curtain" type="ColorRect" parent="HUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.07,0)

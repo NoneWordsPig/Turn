@@ -1,6 +1,19 @@
-# TURN 音效库
+# 《单人同行》 音乐与音效
 
 `music/sfx/` 保存角色动作和机关的源 WAV。当前定稿取自 `test` 上的 `918dc3b`（`audio-test-over1`），包含 **71 个可播放事件、126 条原创 WAV**，单条最长 **333 毫秒**。素材规格为 **44.1 kHz、16 位、单声道 PCM**。
+
+## 楼层 BGM
+
+正篇使用 `music/bgm/` 中四组共十二首 MP3。每层初到时先保留 9–24 秒环境留白，一首自然结束后随机安静 75–180 秒再播下一首。同层三首打乱顺序，听完一轮才重新抽取，两轮交界也避免连播同曲。
+
+| 剧情阶段 | 源目录 | 曲目 |
+| --- | --- | --- |
+| 生活区 | [生活区](bgm/生活区/) | The Hull Groans、The Room After Midnight、The Unfinished Lullaby |
+| 初访实验区 | [实验区1](bgm/实验区1/) | Glass Horizon、Observation Level Seven、Room Under Glass |
+| 仓库区 | [仓库区](bgm/仓库区/) | Cold Iron Corridor、Locked in the Iron Hall、Ten Miles Under |
+| 重返二层 | [实验区2](bgm/实验区2/) | Behind the Bulkhead、Observation Ward Seven、Section Four Lockdown |
+
+同层换房或切换表里时共用一个播放器。暂停菜单和跨层分镜冻结音乐与倒计时，新楼层启用自己的曲库。BGM 在主音量基础上以 −18 dB 播放，给脚步与机关反馈留出空间。曲单设置在各层 `Chapter.tscn` 的 Music 节点。运行副本与回放方法见[音频接入指南](for_agent.md)。
 
 ## 查找和选择素材
 

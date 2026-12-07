@@ -17,6 +17,7 @@ func tap(action: String) -> void:
 
 func set_key(keycode: Key, pressed: bool) -> void:
 	var event := InputEventKey.new()
+	event.keycode = keycode
 	event.physical_keycode = keycode
 	event.pressed = pressed
 	Input.parse_input_event(event)
@@ -46,7 +47,14 @@ func run() -> void:
 	var body = quarters.get_node("Body")
 	await walk(body, 157)
 	await tap("interact")
-	check(quarters.get_node("HUD/Reader").visible and body.finished, "report opens at the workbench")
+	var paper: Control = quarters.get_node("HUD/Reader")
+	check(paper.visible and body.finished and paper.size == root.get_visible_rect().size, "report dims the complete viewport")
+	var scroll: VScrollBar = paper.get_node("Text").get_v_scroll_bar()
+	set_key(KEY_DOWN, true)
+	await ticks(2)
+	set_key(KEY_DOWN, false)
+	await ticks(2)
+	check(scroll.value > 0 and paper.get_node("CloseHint").visible, "long report scrolls with the close hint always visible")
 	await tap("interact")
 	set_key(KEY_W, true)
 	await ticks(6)
@@ -105,8 +113,17 @@ func run() -> void:
 	check(soul.crouching and soul.is_on_floor() and soul.charged, "release under the ceiling keeps head clear and prevents jump and dash")
 	await tap("turn")
 	check(body.controlled and body.position.distance_to(body_start) < 1, "body stayed at the observation window")
+	# The observation gallery has a two-tier service staircase before the gate.
+	await walk(body, 274)
+	Input.action_press("jump")
+	await walk(body, 392)
+	Input.action_release("jump")
+	await ticks(24)
+	Input.action_press("jump")
+	await walk(body, 498)
+	Input.action_release("jump")
 	await walk(body, 800)
-	check(body.position.x < 736 and not lab.completed, "surface gate remains physically closed")
+	check(body.position.x > 708 and body.position.x < 736 and not lab.completed, "surface gate remains physically closed")
 	await tap("turn")
 	await walk(soul, 548)
 	check(not soul.crouching and soul.collider.shape.size.y == 40, "headroom restores standing posture")

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="record"]
+[node name="ArchiveDesk" instance=ExtResource("record")]
+
+[node name="Mark" parent="." index="0"]
+position = Vector2(0,-41)
+
+[node name="Counter" type="Polygon2D" parent="."]
+show_behind_parent = true
+polygon = PackedVector2Array(-31,-27,31,-27,31,-20,-31,-20)
+color = Color(0.34,0.38,0.38,1)
+
+[node name="Edge" type="Polygon2D" parent="Counter"]
+polygon = PackedVector2Array(-31,-27,31,-27,31,-25,-31,-25)
+color = Color(0.61,0.66,0.61,1)
+
+[node name="Drawer" type="Polygon2D" parent="Counter"]
+polygon = PackedVector2Array(-26,-20,8,-20,8,-9,-26,-9)
+color = Color(0.20,0.25,0.26,1)
+
+[node name="Handle" type="Polygon2D" parent="Counter"]
+polygon = PackedVector2Array(-14,-18,-5,-18,-5,-16,-14,-16)
+color = Color(0.63,0.58,0.42,1)
+
+[node name="LeftLeg" type="Polygon2D" parent="Counter"]
+polygon = PackedVector2Array(-26,-10,-21,-10,-21,3,-26,3)
+color = Color(0.24,0.29,0.29,1)
+
+[node name="RightLeg" type="Polygon2D" parent="Counter"]
+polygon = PackedVector2Array(21,-20,26,-20,26,3,21,3)
+color = Color(0.24,0.29,0.29,1)

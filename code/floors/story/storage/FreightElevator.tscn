@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Elevator.tscn" id="elevator"]
+
+[sub_resource type="RectangleShape2D" id="deck"]
+size = Vector2(64, 16)
+
+[node name="FreightElevator" instance=ExtResource("elevator")]
+
+[node name="CollisionShape2D" parent="." index="0"]
+shape = SubResource("deck")

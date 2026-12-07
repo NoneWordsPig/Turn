@@ -1,0 +1,216 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
+[ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
+[ext_resource type="Resource" path="res://floors/02_lab/Lab.tres" id="map"]
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="PackedScene" path="res://scenes/devices/LaserEmitter.tscn" id="LaserEmitter"]
+[ext_resource type="PackedScene" path="res://scenes/devices/LaserMirror.tscn" id="LaserMirror"]
+[ext_resource type="PackedScene" path="res://scenes/devices/LaserReceiver.tscn" id="LaserReceiver"]
+[ext_resource type="PackedScene" path="res://components/Door.tscn" id="Door"]
+[ext_resource type="PackedScene" path="res://scenes/devices/BeamSplitter.tscn" id="BeamSplitter"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/BeamInlet.tscn" id="BeamInlet"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Button.tscn" id="Button"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
+
+[node name="Lab18" type="Node2D"]
+script = ExtResource("room")
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 1536, 576)
+title = "双室对焦"
+surface_skin = "lab"
+[node name="Surface" type="Node2D" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAAAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAAABEAAAAAAAAAAAABAA4AAAAAAAAAAAABAA8AAAAAAAAAAAABABAAAAAAAAAAAAABABEAAAAAAAAAAAACAAAAAAAAAAAAAAACAA4AAAAAAAAAAAACAA8AAAAAAAAAAAACABAAAAAAAAAAAAACABEAAAAAAAAAAAADAAAAAAAAAAAAAAADAA4AAAAAAAAAAAADAA8AAAAAAAAAAAADABAAAAAAAAAAAAADABEAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAA4AAAAAAAAAAAAEAA8AAAAAAAAAAAAEABAAAAAAAAAAAAAEABEAAAAAAAAAAAAFAAAAAAAAAAAAAAAFAA4AAAAAAAAAAAAFABEAAAAAAAAAAAAGAAAAAAAAAAAAAAAGAAEAAAAAAAAAAAAGAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAGAA4AAAAAAAAAAAAGABEAAAAAAAAAAAAHAAAAAAAAAAAAAAAHAA4AAAAAAAAAAAAHABEAAAAAAAAAAAAIAAAAAAAAAAAAAAAIAA4AAAAAAAAAAAAIABEAAAAAAAAAAAAJAAAAAAAAAAAAAAAJAA4AAAAAAAAAAAAJABEAAAAAAAAAAAAKAAAAAAAAAAAAAAAKAA4AAAAAAAAAAAAKABEAAAAAAAAAAAALAAAAAAAAAAAAAAALAA4AAAAAAAAAAAALABEAAAAAAAAAAAAMAAAAAAAAAAAAAAAMAA4AAAAAAAAAAAAMABEAAAAAAAAAAAANAAAAAAAAAAAAAAANAA4AAAAAAAAAAAANABEAAAAAAAAAAAAOAAAAAAAAAAAAAAAOAA4AAAAAAAAAAAAOABEAAAAAAAAAAAAPAAAAAAAAAAAAAAAPAAEAAAAAAAAAAAAPAAIAAAAAAAAAAAAPAAMAAAAAAAAAAAAPAAQAAAAAAAAAAAAPAA4AAAAAAAAAAAAPABEAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAA4AAAAAAAAAAAAQABEAAAAAAAAAAAARAA4AAAAAAAAAAAARABEAAAAAAAAAAAASAA4AAAAAAAAAAAASABEAAAAAAAAAAAATAAAAAAAAAAAAAAATAAEAAAAAAAAAAAATAAIAAAAAAAAAAAATAAMAAAAAAAAAAAATAAQAAAAAAAAAAAATAAgAAAAAAAAAAAATAAkAAAAAAAAAAAATAA4AAAAAAAAAAAATABEAAAAAAAAAAAAUAAAAAAAAAAAAAAAUAA4AAAAAAAAAAAAUABEAAAAAAAAAAAAVAAAAAAAAAAAAAAAVAA4AAAAAAAAAAAAVABEAAAAAAAAAAAAWAAAAAAAAAAAAAAAWAA4AAAAAAAAAAAAWABEAAAAAAAAAAAAXAAAAAAAAAAAAAAAXAAwAAAAAAAAAAAAXAA0AAAAAAAAAAAAXABEAAAAAAAAAAAAYAAAAAAAAAAAAAAAYAAwAAAAAAAAAAAAYABEAAAAAAAAAAAAZAAAAAAAAAAAAAAAZAAoAAAAAAAAAAAAZAAsAAAAAAAAAAAAZABEAAAAAAAAAAAAaAAAAAAAAAAAAAAAaAAoAAAAAAAAAAAAaAAsAAAAAAAAAAAAaAAwAAAAAAAAAAAAaAA0AAAAAAAAAAAAaABEAAAAAAAAAAAAbAAAAAAAAAAAAAAAbAA4AAAAAAAAAAAAbABEAAAAAAAAAAAAcAAAAAAAAAAAAAAAcAA4AAAAAAAAAAAAcAA8AAAAAAAAAAAAcABAAAAAAAAAAAAAcABEAAAAAAAAAAAAdAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAfAA4AAAAAAAAAAAAfAA8AAAAAAAAAAAAfABAAAAAAAAAAAAAfABEAAAAAAAAAAAAgAAAAAAAAAAAAAAAgAA4AAAAAAAAAAAAgABEAAAAAAAAAAAAhAAAAAAAAAAAAAAAhAA4AAAAAAAAAAAAhABEAAAAAAAAAAAAiAAAAAAAAAAAAAAAiAAwAAAAAAAAAAAAiAA0AAAAAAAAAAAAiABEAAAAAAAAAAAAjAAAAAAAAAAAAAAAjAAwAAAAAAAAAAAAjABEAAAAAAAAAAAAkAAAAAAAAAAAAAAAkAAoAAAAAAAAAAAAkAAsAAAAAAAAAAAAkABEAAAAAAAAAAAAlAAAAAAAAAAAAAAAlAAoAAAAAAAAAAAAlAAsAAAAAAAAAAAAlAAwAAAAAAAAAAAAlAA0AAAAAAAAAAAAlABEAAAAAAAAAAAAmAAAAAAAAAAAAAAAmAA4AAAAAAAAAAAAmABEAAAAAAAAAAAAnAAAAAAAAAAAAAAAnAA4AAAAAAAAAAAAnABEAAAAAAAAAAAAoAAAAAAAAAAAAAAAoAA4AAAAAAAAAAAAoABEAAAAAAAAAAAApAAAAAAAAAAAAAAApAAgAAAAAAAAAAAApAAkAAAAAAAAAAAApAA4AAAAAAAAAAAApABEAAAAAAAAAAAAqAAAAAAAAAAAAAAAqAA4AAAAAAAAAAAAqABEAAAAAAAAAAAArAAAAAAAAAAAAAAArAA4AAAAAAAAAAAArAA8AAAAAAAAAAAArABAAAAAAAAAAAAArABEAAAAAAAAAAAAsAAAAAAAAAAAAAAAsAA4AAAAAAAAAAAAsAA8AAAAAAAAAAAAsABAAAAAAAAAAAAAsABEAAAAAAAAAAAAtAAAAAAAAAAAAAAAtAA4AAAAAAAAAAAAtAA8AAAAAAAAAAAAtABAAAAAAAAAAAAAtABEAAAAAAAAAAAAuAA4AAAAAAAAAAAAuAA8AAAAAAAAAAAAuABAAAAAAAAAAAAAuABEAAAAAAAAAAAAvAA4AAAAAAAAAAAAvAA8AAAAAAAAAAAAvABAAAAAAAAAAAAAvABEAAAAAAAAAAAA=")
+[node name="OneWayTerrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAEAAwAAAAAAAEAAAAFAAwAAAAAAAEAAAAGAAwAAAAAAAEAAAAHAAoAAAAAAAEAAAAIAAoAAAAAAAEAAAAJAAcAAAAAAAEAAAAKAAcAAAAAAAEAAAALAAcAAAAAAAEAAAALAAgAAAAAAAEAAAAMAAgAAAAAAAEAAAANAAgAAAAAAAEAAAAdAAwAAAAAAAEAAAAeAAoAAAAAAAEAAAAeAAwAAAAAAAEAAAAfAAoAAAAAAAEAAAAfAAwAAAAAAAEAAAAgAAcAAAAAAAEAAAAhAAcAAAAAAAEAAAAiAAcAAAAAAAEAAAAiAAgAAAAAAAEAAAAjAAgAAAAAAAEAAAA=")
+
+[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(48, 428)
+
+[node name="Door4" parent="Surface" instance=ExtResource("Door")]
+position = Vector2(608, 320)
+channel = &"tap_upper"
+corner_origin = true
+size_in_tiles = Vector2(1, 4)
+
+[node name="Logic9" parent="Surface" instance=ExtResource("Logic")]
+position = Vector2(1280, 352)
+inputs = PackedStringArray("tap_upper", "tap_lower", "!hot_upper", "!hot_lower", "relay_check")
+output = &"c2out"
+
+[node name="Door10" parent="Surface" instance=ExtResource("Door")]
+position = Vector2(1312, 320)
+channel = &"c2out"
+corner_origin = true
+size_in_tiles = Vector2(1, 4)
+
+[node name="WestPort" parent="Surface" instance=ExtResource("BeamInlet")]
+position = Vector2(16, 176)
+project_to_inner = false
+beam_range = 1900
+
+[node name="Tap9" parent="Surface" instance=ExtResource("BeamSplitter")]
+position = Vector2(304, 176)
+slash = false
+
+[node name="Target9" parent="Surface" instance=ExtResource("LaserReceiver")]
+position = Vector2(304, 80)
+flag = &"tap_upper"
+level_wide = true
+
+[node name="Trip9" parent="Surface" instance=ExtResource("LaserReceiver")]
+position = Vector2(304, 208)
+flag = &"hot_lower"
+level_wide = true
+
+[node name="Tap33" parent="Surface" instance=ExtResource("BeamSplitter")]
+position = Vector2(1072, 176)
+slash = true
+
+[node name="Target33" parent="Surface" instance=ExtResource("LaserReceiver")]
+position = Vector2(1072, 208)
+flag = &"tap_lower"
+level_wide = true
+
+[node name="Trip33" parent="Surface" instance=ExtResource("LaserReceiver")]
+position = Vector2(1072, 80)
+flag = &"hot_upper"
+level_wide = true
+
+[node name="SurfaceTip7_13_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(240, 441)
+direction = 0
+
+[node name="SurfaceTip11_13_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(368, 441)
+direction = 0
+
+[node name="SurfaceTip14_13_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(464, 441)
+direction = 0
+
+[node name="SurfaceTip21_13_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(688, 441)
+direction = 0
+
+[node name="SurfaceTip39_13_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(1264, 441)
+direction = 0
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAAAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAAABEAAAAAAAAAAAABAA4AAAAAAAAAAAABAA8AAAAAAAAAAAABABAAAAAAAAAAAAABABEAAAAAAAAAAAACAAAAAAAAAAAAAAACAA4AAAAAAAAAAAACAA8AAAAAAAAAAAACABAAAAAAAAAAAAACABEAAAAAAAAAAAADAAAAAAAAAAAAAAADAA4AAAAAAAAAAAADAA8AAAAAAAAAAAADABAAAAAAAAAAAAADABEAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAA4AAAAAAAAAAAAEAA8AAAAAAAAAAAAEABAAAAAAAAAAAAAEABEAAAAAAAAAAAAFAAAAAAAAAAAAAAAFAA4AAAAAAAAAAAAFABEAAAAAAAAAAAAGAAAAAAAAAAAAAAAGAAEAAAAAAAAAAAAGAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAGAA4AAAAAAAAAAAAGABEAAAAAAAAAAAAHAAAAAAAAAAAAAAAHAA4AAAAAAAAAAAAHABEAAAAAAAAAAAAIAAAAAAAAAAAAAAAIAA4AAAAAAAAAAAAIABEAAAAAAAAAAAAJAAAAAAAAAAAAAAAJAA4AAAAAAAAAAAAJABEAAAAAAAAAAAAKAAAAAAAAAAAAAAAKAA4AAAAAAAAAAAAKABEAAAAAAAAAAAALAAAAAAAAAAAAAAALAA4AAAAAAAAAAAALABEAAAAAAAAAAAAMAAAAAAAAAAAAAAAMAA4AAAAAAAAAAAAMABEAAAAAAAAAAAANAAAAAAAAAAAAAAANAA4AAAAAAAAAAAANABEAAAAAAAAAAAAOAAAAAAAAAAAAAAAOAA4AAAAAAAAAAAAOABEAAAAAAAAAAAAPAAAAAAAAAAAAAAAPAAEAAAAAAAAAAAAPAAIAAAAAAAAAAAAPAAMAAAAAAAAAAAAPAAQAAAAAAAAAAAAPAA4AAAAAAAAAAAAPABEAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAA4AAAAAAAAAAAAQABEAAAAAAAAAAAARAA4AAAAAAAAAAAARABEAAAAAAAAAAAASAA4AAAAAAAAAAAASABEAAAAAAAAAAAATAAAAAAAAAAAAAAATAAEAAAAAAAAAAAATAAIAAAAAAAAAAAATAAMAAAAAAAAAAAATAAQAAAAAAAAAAAATAA4AAAAAAAAAAAATABEAAAAAAAAAAAAUAAAAAAAAAAAAAAAUAA4AAAAAAAAAAAAUABEAAAAAAAAAAAAVAAAAAAAAAAAAAAAVAA4AAAAAAAAAAAAVABEAAAAAAAAAAAAWAAAAAAAAAAAAAAAWAA4AAAAAAAAAAAAWABEAAAAAAAAAAAAXAAAAAAAAAAAAAAAXAA4AAAAAAAAAAAAXABEAAAAAAAAAAAAYAAAAAAAAAAAAAAAYAA4AAAAAAAAAAAAYABEAAAAAAAAAAAAZAAAAAAAAAAAAAAAZAA4AAAAAAAAAAAAZABEAAAAAAAAAAAAaAAAAAAAAAAAAAAAaAA4AAAAAAAAAAAAaABEAAAAAAAAAAAAbAAAAAAAAAAAAAAAbAA4AAAAAAAAAAAAbABEAAAAAAAAAAAAcAAAAAAAAAAAAAAAcAA4AAAAAAAAAAAAcABEAAAAAAAAAAAAdAAAAAAAAAAAAAAAdAA4AAAAAAAAAAAAdABEAAAAAAAAAAAAeAAAAAAAAAAAAAAAeAA4AAAAAAAAAAAAeABEAAAAAAAAAAAAfAAAAAAAAAAAAAAAfAA4AAAAAAAAAAAAfABEAAAAAAAAAAAAgAAAAAAAAAAAAAAAgAA4AAAAAAAAAAAAgABEAAAAAAAAAAAAhAAAAAAAAAAAAAAAhAA4AAAAAAAAAAAAhABEAAAAAAAAAAAAiAAAAAAAAAAAAAAAiAA4AAAAAAAAAAAAiABEAAAAAAAAAAAAjAAAAAAAAAAAAAAAjAA4AAAAAAAAAAAAjABEAAAAAAAAAAAAkAAAAAAAAAAAAAAAkAA4AAAAAAAAAAAAkABEAAAAAAAAAAAAlAAAAAAAAAAAAAAAlAA4AAAAAAAAAAAAlABEAAAAAAAAAAAAmAAAAAAAAAAAAAAAmAA4AAAAAAAAAAAAmABEAAAAAAAAAAAAnAAAAAAAAAAAAAAAnAA4AAAAAAAAAAAAnABEAAAAAAAAAAAAoAAAAAAAAAAAAAAAoAA4AAAAAAAAAAAAoABEAAAAAAAAAAAApAAAAAAAAAAAAAAApAA4AAAAAAAAAAAApABEAAAAAAAAAAAAqAAAAAAAAAAAAAAAqAA4AAAAAAAAAAAAqABEAAAAAAAAAAAArAAAAAAAAAAAAAAArAA4AAAAAAAAAAAArAA8AAAAAAAAAAAArABAAAAAAAAAAAAArABEAAAAAAAAAAAAsAAAAAAAAAAAAAAAsAA4AAAAAAAAAAAAsAA8AAAAAAAAAAAAsABAAAAAAAAAAAAAsABEAAAAAAAAAAAAtAAAAAAAAAAAAAAAtAA4AAAAAAAAAAAAtAA8AAAAAAAAAAAAtABAAAAAAAAAAAAAtABEAAAAAAAAAAAAuAA4AAAAAAAAAAAAuAA8AAAAAAAAAAAAuABAAAAAAAAAAAAAuABEAAAAAAAAAAAAvAA4AAAAAAAAAAAAvAA8AAAAAAAAAAAAvABAAAAAAAAAAAAAvABEAAAAAAAAAAAA=")
+[node name="OneWayTerrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAFAAwAAAAAAAEAAAAGAAwAAAAAAAEAAAAHAAwAAAAAAAEAAAAJAAoAAAAAAAEAAAAKAAoAAAAAAAEAAAAMAAgAAAAAAAEAAAANAAgAAAAAAAEAAAAOAAgAAAAAAAEAAAAPAAYAAAAAAAEAAAAQAAYAAAAAAAEAAAARAAYAAAAAAAEAAAASAAgAAAAAAAEAAAATAAgAAAAAAAEAAAAVAAoAAAAAAAEAAAAWAAoAAAAAAAEAAAAXAAoAAAAAAAEAAAAZAAgAAAAAAAEAAAAaAAgAAAAAAAEAAAAbAAgAAAAAAAEAAAAdAAYAAAAAAAEAAAAeAAYAAAAAAAEAAAAfAAYAAAAAAAEAAAAgAAQAAAAAAAEAAAAhAAQAAAAAAAEAAAAiAAQAAAAAAAEAAAAjAAQAAAAAAAEAAAA=")
+
+[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(48, 428)
+collision_mask = 2
+modulate = Color(0.60,0.81,1,1)
+[node name="InnerTip7_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(240, 441)
+direction = 0
+
+[node name="InnerTip8_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(272, 441)
+direction = 0
+
+[node name="InnerTip11_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(368, 441)
+direction = 0
+
+[node name="InnerTip12_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(400, 441)
+direction = 0
+
+[node name="InnerTip19_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(624, 441)
+direction = 0
+
+[node name="InnerTip20_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(656, 441)
+direction = 0
+
+[node name="InnerTip21_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(688, 441)
+direction = 0
+
+[node name="InnerTip26_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(848, 441)
+direction = 0
+
+[node name="InnerTip27_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(880, 441)
+direction = 0
+
+[node name="InnerTip28_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(912, 441)
+direction = 0
+
+[node name="InnerTip34_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(1104, 441)
+direction = 0
+
+[node name="InnerTip35_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(1136, 441)
+direction = 0
+
+[node name="InnerTip36_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(1168, 441)
+direction = 0
+
+[node name="InnerTip37_13_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(1200, 441)
+direction = 0
+
+[node name="ProveTrunk" parent="Inner" instance=ExtResource("Button")]
+position = Vector2(1072, 128)
+flag = &"relay_check"
+
+[node name="PatchDiagram" parent="Inner" instance=ExtResource("Record")]
+position = Vector2(1136, 128)
+caption = "两路分光接线"
+body = "西端　上 ○　下 ×　｜　东端　上 ×　下 ○"
+
+[node name="ObservationRecord" parent="Inner" instance=ExtResource("Record")]
+position = Vector2(464, 256)
+flag = &"L2_08"
+caption = "苏晴的备忘录"
+body = "许衡的护理舱已经搬到一层，老周当着我的面拔掉了并网线，独立供电通过复测。我在培养方案上划掉了「继续削弱返回连接」。等这个孩子第一次走到另一侧，他得有条认得出来的路回家。"
+
+[node name="Entries" type="Node2D" parent="."]
+[node name="Start" type="Node2D" parent="Entries"]
+[node name="A" type="Marker2D" parent="Entries/Start"]
+position = Vector2(48, 428)
+[node name="B" type="Marker2D" parent="Entries/Start"]
+position = Vector2(48, 428)
+[node name="Respawn" type="Node2D" parent="."]
+[node name="A" type="Marker2D" parent="Respawn"]
+position = Vector2(48, 428)
+[node name="B" type="Marker2D" parent="Respawn"]
+position = Vector2(48, 428)
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 18.0
+offset_top = 12.0
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
+[node name="Curtain" type="ColorRect" parent="HUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.07,0)

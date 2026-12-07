@@ -1,19 +1,101 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://yfh0y0yrogm6"]
 
-[ext_resource type="Script" path="res://scripts/rooms/level_start.gd" id="level"]
+[ext_resource type="PackedScene" uid="uid://cfu4i4u2iud60" path="res://floors/01_living/Living_1.tscn" id="5_4lfi4"]
+[ext_resource type="PackedScene" uid="uid://ca4vqyh6cu1mo" path="res://floors/01_living/Living_2.tscn" id="6_ggvdf"]
+[ext_resource type="PackedScene" uid="uid://c3yvn5cvw2pdk" path="res://floors/01_living/Living_3.tscn" id="7_8rqc2"]
+[ext_resource type="Script" uid="uid://dorqu8ostuua" path="res://scripts/rooms/course_floor.gd" id="level"]
+[ext_resource type="PackedScene" uid="uid://bl6ik4uk667cq" path="res://floors/01_living/Living05.tscn" id="Living05"]
+[ext_resource type="PackedScene" uid="uid://d2nj4jkiusdmu" path="res://floors/01_living/Living06.tscn" id="Living06"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living07.tscn" id="Living07"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living08.tscn" id="Living08"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living09.tscn" id="Living09"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living10.tscn" id="Living10"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living12.tscn" id="Living12"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living14.tscn" id="Living14"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living15.tscn" id="Living15"]
+[ext_resource type="PackedScene" path="res://floors/01_living/Living21.tscn" id="Living21"]
+[ext_resource type="PackedScene" uid="uid://dxuf1fwhusyif" path="res://floors/01_living/LivingAnnex01.tscn" id="LivingAnnex01"]
+[ext_resource type="PackedScene" uid="uid://brf2slovddnew" path="res://floors/01_living/LivingAnnex02.tscn" id="LivingAnnex02"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex03.tscn" id="LivingAnnex03"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex04.tscn" id="LivingAnnex04"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex05.tscn" id="LivingAnnex05"]
+[ext_resource type="PackedScene" path="res://floors/01_living/LivingAnnex08.tscn" id="LivingAnnex08"]
 [ext_resource type="Resource" path="res://floors/01_living/Living.tres" id="map"]
-[ext_resource type="PackedScene" path="res://floors/01_living/LivingStart.tscn" id="start"]
-[ext_resource type="Script" path="res://scripts/rooms/floor_overview.gd" id="overview"]
+[ext_resource type="Script" uid="uid://c2kf7ddaod8tf" path="res://scripts/rooms/floor_overview.gd" id="overview"]
+[ext_resource type="PackedScene" uid="uid://btw0jewkvj24x" path="res://floors/01_living/LivingStart.tscn" id="start"]
+[ext_resource type="Script" path="res://floors/story/floor_music.gd" id="music"]
+[ext_resource type="Resource" path="res://floors/story/living/Score.tres" id="score"]
 
-[node name="Living" type="Node2D"]
+[node name="Living" type="Node2D" unique_id=1077102967]
 script = ExtResource("level")
 map = ExtResource("map")
-room_pan_seconds = 0.20
+room_pan_seconds = 0.2
 room_pause_seconds = 0.24
 
-[node name="LivingStart" parent="." instance=ExtResource("start")]
+[node name="LivingStart" parent="." unique_id=671615261 instance=ExtResource("start")]
 
-[node name="Overview" type="Node2D" parent="."]
+[node name="Overview" type="Node2D" parent="." unique_id=282065388]
 z_index = 100
 script = ExtResource("overview")
 metadata/_edit_lock_ = true
+
+[node name="Living1" parent="." unique_id=1868937289 instance=ExtResource("5_4lfi4")]
+position = Vector2(1024, 0)
+
+[node name="Living2" parent="." unique_id=1199226255 instance=ExtResource("6_ggvdf")]
+position = Vector2(2048, 0)
+
+[node name="LivingStart2" parent="." unique_id=1754902739 instance=ExtResource("7_8rqc2")]
+position = Vector2(3072, 0)
+
+[node name="Living05" parent="." unique_id=1606410831 instance=ExtResource("Living05")]
+position = Vector2(4096, 0)
+
+[node name="LivingAnnex01" parent="." unique_id=1787169678 instance=ExtResource("LivingAnnex01")]
+position = Vector2(4096, 576)
+
+[node name="Living06" parent="." unique_id=1379376978 instance=ExtResource("Living06")]
+position = Vector2(4096, 1152)
+
+[node name="LivingAnnex02" parent="." unique_id=1131938491 instance=ExtResource("LivingAnnex02")]
+position = Vector2(4096, 1728)
+
+[node name="Living07" parent="." unique_id=31939993 instance=ExtResource("Living07")]
+position = Vector2(4096, 2304)
+
+[node name="LivingAnnex03" parent="." unique_id=82067011 instance=ExtResource("LivingAnnex03")]
+position = Vector2(5120, 2304)
+
+[node name="Living08" parent="." unique_id=982580793 instance=ExtResource("Living08")]
+position = Vector2(5120, 1728)
+
+[node name="LivingAnnex04" parent="." unique_id=1484572247 instance=ExtResource("LivingAnnex04")]
+position = Vector2(5120, 1152)
+
+[node name="Living09" parent="." unique_id=258778179 instance=ExtResource("Living09")]
+position = Vector2(5120, 576)
+
+[node name="LivingAnnex05" parent="." unique_id=2057835591 instance=ExtResource("LivingAnnex05")]
+position = Vector2(5120, 0)
+
+[node name="Living10" parent="." unique_id=1788412413 instance=ExtResource("Living10")]
+position = Vector2(6144, 0)
+
+[node name="Living12" parent="." unique_id=1872339554 instance=ExtResource("Living12")]
+position = Vector2(7168, 0)
+
+[node name="Living14" parent="." unique_id=2056671623 instance=ExtResource("Living14")]
+position = Vector2(8704, 0)
+
+[node name="Living15" parent="." unique_id=528346744 instance=ExtResource("Living15")]
+position = Vector2(8704, 576)
+
+[node name="LivingAnnex08" parent="." unique_id=833670921 instance=ExtResource("LivingAnnex08")]
+position = Vector2(8704, 1152)
+
+[node name="Living21" parent="." unique_id=1997772300 instance=ExtResource("Living21")]
+position = Vector2(9728, 1152)
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+score = ExtResource("score")

@@ -1,0 +1,96 @@
+extends CanvasLayer
+
+signal finished(index: int)
+
+const Bindings = preload("res://main_menu/bindings.gd")
+const BOARD = preload("res://assets/narrative/shorts/storyboard.json")
+const OPENING = preload("res://assets/narrative/opening_eyes.ogv")
+const FOREST_LIGHT = preload("res://assets/narrative/forest_light.ogv")
+const FOREST_CAT = preload("res://assets/narrative/forest_cat.ogv")
+const SEQUENCES := [
+	[["memories/03_k14_survey", "巡天七号经过 K-14 时，耦合仪突然报警。"], ["memories/07_suspended_probe", "表侧的探针悬在半空，里侧的探针却已经触底。"]],
+	[["memories/03_hydraulic_clamp", "老周锁死货轨。在另一侧，沈彻再也推不动锚点。"], ["memories/08_blank_identity", "暗号和手艺都对。危机来时，两人却作出了对方的选择。身份栏空着。"]],
+	[["memories/05_network_return", "03:00:06。三百六十个节点把同一束回波送回标定台。"], ["memories/12_independent_lamp", "一层护理舱的绿灯仍亮着。门外，全站四十名队员已完全断联。"]]
+]
+
+var scene_index := -1
+var still := 0
+var remaining := 0.0
+var changing_clip := false
+@onready var film: VideoStreamPlayer = $Film
+
+func _ready() -> void:
+	film.finished.connect(_leave_film)
+
+func play(index: int, shot_index := 0) -> void:
+	scene_index = index
+	still = shot_index
+	show()
+	$Skip.text = Bindings.hint("skip_cutscene") + " 跳过"
+	if index == 0:
+		play_film(OPENING)
+	elif index == 4:
+		play_film(FOREST_LIGHT)
+	else:
+		play_transition(index)
+
+func play_transition(_index: int) -> void:
+	$Image.show()
+	$Caption.show()
+	show_still()
+
+func play_film(stream: VideoStream) -> void:
+	$Image.hide()
+	$Caption.hide()
+	film.stream = stream
+	film.show()
+	film.play()
+	film.modulate.a = 0.0
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(film, "modulate:a", 1.0, 0.4)
+
+func _leave_film() -> void:
+	if changing_clip:
+		return
+	changing_clip = true
+	get_node("/root/RespawnFade").play(_at_black)
+
+func _at_black() -> void:
+	changing_clip = false
+	if scene_index == 4 and film.stream == FOREST_LIGHT:
+		play_film(FOREST_CAT)
+	else:
+		finish()
+
+func show_still() -> void:
+	var shot: Array = SEQUENCES[scene_index - 1][still]
+	$Image.texture = load("res://assets/art/story/%s.png" % shot[0])
+	$Caption.text = shot[1]
+	remaining = 4.8
+
+func _process(delta: float) -> void:
+	if scene_index < 0:
+		return
+	if film.visible:
+		if (Input.is_action_just_pressed("skip_cutscene")
+				and film.stream_position * 1000 >= float(BOARD.data.skip.protection_ms)):
+			_leave_film()
+		return
+	remaining -= delta
+	if Input.is_action_just_pressed("skip_cutscene"):
+		finish()
+	elif remaining <= 0.0:
+		if still + 1 < SEQUENCES[scene_index - 1].size():
+			still += 1
+			show_still()
+		else:
+			finish()
+
+func finish() -> void:
+	var index := scene_index
+	scene_index = -1
+	if film.visible:
+		film.stop()
+		film.hide()
+		film.stream = null
+	hide()
+	finished.emit(index)

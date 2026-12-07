@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+[ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
+[ext_resource type="Resource" path="res://floors/story/storage/Map.tres" id="map"]
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="Texture2D" path="res://assets/art/story/storage.png" id="bg"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Portal.tscn" id="Portal"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="Crate"]
+[ext_resource type="PackedScene" path="res://scenes/devices/LaserEmitter.tscn" id="LaserEmitter"]
+[ext_resource type="PackedScene" path="res://scenes/devices/BeamSplitter.tscn" id="BeamSplitter"]
+[ext_resource type="PackedScene" path="res://scenes/devices/LaserReceiver.tscn" id="LaserReceiver"]
+[ext_resource type="PackedScene" path="res://components/OneWayPlatform.tscn" id="OneWayPlatform"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Button.tscn" id="Button"]
+[ext_resource type="PackedScene" path="res://floors/story/storage/RackHardware.tscn" id="Platform"]
+
+[ext_resource type="StyleBox" path="res://floors/story/storage/Placard.tres" id="placard"]
+
+[node name="Skylight" type="Node2D"]
+script = ExtResource("room")
+surface_skin = "store"
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 1024, 576)
+title = "检修 05 · 留一束光"
+[node name="Backdrop" type="Sprite2D" parent="."]
+self_modulate = Color(0.78, 0.78, 0.78, 1)
+z_index = -32
+centered = false
+texture = ExtResource("bg")
+texture_filter = 1
+scale = Vector2(2,2)
+
+[node name="Surface" type="Node2D" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAAAAAAAgABAAAAAAABAAAAAgAAAAAAAAACAAAAAgAAAAAAAAADAAAAAgAAAAAAAAAEAAAAAgAAAAAAAAAFAAAAAgAAAAAAAAAGAAAAAgAAAAAAAAAHAAAAAgAAAAAAAAAIAAAAAgAAAAAAAAAJAAAAAgAAAAAAAAAKAAAAAgAAAAAAAAALAAAAAgAAAAAAAAAMAAAAAgAAAAAAAAANAAAAAgAAAAAAAAAOAAAAAgAAAAAAAAAPAAAAAgAAAAAAAAAQAAAAAgAAAAAAAAARAAAAAgAAAAAAAAASAAAAAgAAAAAAAAATAAAAAgAAAAAAAAAUAAAAAgAAAAAAAAAVAAAAAgAAAAAAAAAWAAAAAgAAAAAAAAAXAAAAAgAAAAAAAAAYAAAAAgAAAAAAAAAZAAAAAgAAAAAAAAAaAAAAAgAAAAAAAAAbAAAAAgAAAAAAAAAcAAAAAgAAAAAAAAAdAAAAAgAAAAAAAAAeAAAAAgAAAAAAAAAfAAAAAgACAAAAAAAAAA4AAgABAAAAAAABAA4AAgAAAAAAAAACAA4AAgAAAAAAAAADAA4AAgAAAAAAAAAEAA4AAgAAAAAAAAAFAA4AAgAAAAAAAAAGAA4AAgAAAAAAAAAHAA4AAgAAAAAAAAAIAA4AAgAAAAAAAAAJAA4AAgAAAAAAAAAKAA4AAgAAAAAAAAALAA4AAgAAAAAAAAAMAA4AAgAAAAAAAAANAA4AAgAAAAAAAAAOAA4AAgAAAAAAAAAPAA4AAgAAAAAAAAAQAA4AAgAAAAAAAAARAA4AAgAAAAAAAAASAA4AAgAAAAAAAAATAA4AAgAAAAAAAAAUAA4AAgAAAAAAAAAVAA4AAgAAAAAAAAAWAA4AAgAAAAAAAAAXAA4AAgAAAAAAAAAYAA4AAgAAAAAAAAAZAA4AAgAAAAAAAAAaAA4AAgAAAAAAAAAbAA4AAgAAAAAAAAAcAA4AAgAAAAAAAAAdAA4AAgAAAAAAAAAeAA4AAgAAAAAAAAAfAA4AAgACAAAAAAAAAA8AAgAEAAAAAAABAA8AAgAEAAAAAAACAA8AAgAEAAAAAAADAA8AAgAEAAAAAAAEAA8AAgAEAAAAAAAFAA8AAgAEAAAAAAAGAA8AAgAEAAAAAAAHAA8AAgAEAAAAAAAIAA8AAgAEAAAAAAAJAA8AAgAEAAAAAAAKAA8AAgAEAAAAAAALAA8AAgAEAAAAAAAMAA8AAgAEAAAAAAANAA8AAgAEAAAAAAAOAA8AAgAEAAAAAAAPAA8AAgAEAAAAAAAQAA8AAgAEAAAAAAARAA8AAgAEAAAAAAASAA8AAgAEAAAAAAATAA8AAgAEAAAAAAAUAA8AAgAEAAAAAAAVAA8AAgAEAAAAAAAWAA8AAgAEAAAAAAAXAA8AAgAEAAAAAAAYAA8AAgAEAAAAAAAZAA8AAgAEAAAAAAAaAA8AAgAEAAAAAAAbAA8AAgAEAAAAAAAcAA8AAgAEAAAAAAAdAA8AAgAEAAAAAAAeAA8AAgAEAAAAAAAfAA8AAgAEAAAAAAAAABAAAgAEAAAAAAABABAAAgAEAAAAAAACABAAAgAEAAAAAAADABAAAgAEAAAAAAAEABAAAgAEAAAAAAAFABAAAgAEAAAAAAAGABAAAgAEAAAAAAAHABAAAgAEAAAAAAAIABAAAgAEAAAAAAAJABAAAgAEAAAAAAAKABAAAgAEAAAAAAALABAAAgAEAAAAAAAMABAAAgAEAAAAAAANABAAAgAEAAAAAAAOABAAAgAEAAAAAAAPABAAAgAEAAAAAAAQABAAAgAEAAAAAAARABAAAgAEAAAAAAASABAAAgAEAAAAAAATABAAAgAEAAAAAAAUABAAAgAEAAAAAAAVABAAAgAEAAAAAAAWABAAAgAEAAAAAAAXABAAAgAEAAAAAAAYABAAAgAEAAAAAAAZABAAAgAEAAAAAAAaABAAAgAEAAAAAAAbABAAAgAEAAAAAAAcABAAAgAEAAAAAAAdABAAAgAEAAAAAAAeABAAAgAEAAAAAAAfABAAAgAEAAAAAAAAABEAAgAEAAAAAAABABEAAgAEAAAAAAACABEAAgAEAAAAAAADABEAAgAEAAAAAAAEABEAAgAEAAAAAAAFABEAAgAEAAAAAAAGABEAAgAEAAAAAAAHABEAAgAEAAAAAAAIABEAAgAEAAAAAAAJABEAAgAEAAAAAAAKABEAAgAEAAAAAAALABEAAgAEAAAAAAAMABEAAgAEAAAAAAANABEAAgAEAAAAAAAOABEAAgAEAAAAAAAPABEAAgAEAAAAAAAQABEAAgAEAAAAAAARABEAAgAEAAAAAAASABEAAgAEAAAAAAATABEAAgAEAAAAAAAUABEAAgAEAAAAAAAVABEAAgAEAAAAAAAWABEAAgAEAAAAAAAXABEAAgAEAAAAAAAYABEAAgAEAAAAAAAZABEAAgAEAAAAAAAaABEAAgAEAAAAAAAbABEAAgAEAAAAAAAcABEAAgAEAAAAAAAdABEAAgAEAAAAAAAeABEAAgAEAAAAAAAfABEAAgAEAAAAAAA=")
+[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(96, 428)
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAAAAAAAAABAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAfAAAAAAACAAAAAAANAAgAAAABAAAAAAAOAAgAAAAAAAAAAAAPAAgAAAAAAAAAAAAQAAgAAAAAAAAAAAARAAgAAAAAAAAAAAASAAgAAAAAAAAAAAATAAgAAAAAAAAAAAAUAAgAAAAAAAAAAAAVAAgAAAAAAAAAAAAWAAgAAAACAAAAAAAJAAoAAAABAAAAAAAKAAoAAAAAAAAAAAALAAoAAAAAAAAAAAAMAAoAAAACAAAAAAAFAAwAAAABAAAAAAAGAAwAAAAAAAAAAAAHAAwAAAAAAAAAAAAIAAwAAAACAAAAAAAAAA4AAAABAAAAAAABAA4AAAAAAAAAAAACAA4AAAAAAAAAAAADAA4AAAAAAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAAAAAAAAAAHAA4AAAAAAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAAAAAAAAAMAA4AAAAAAAAAAAANAA4AAAAAAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAAAAAAAAAAQAA4AAAAAAAAAAAARAA4AAAAAAAAAAAASAA4AAAAAAAAAAAATAA4AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAAAAAAAAAAZAA4AAAAAAAAAAAAaAA4AAAAAAAAAAAAbAA4AAAAAAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAAAAAAAAAAeAA4AAAAAAAAAAAAfAA4AAAACAAAAAAAAAA8AAAAEAAAAAAABAA8AAAAEAAAAAAACAA8AAAAEAAAAAAADAA8AAAAEAAAAAAAEAA8AAAAEAAAAAAAFAA8AAAAEAAAAAAAGAA8AAAAEAAAAAAAHAA8AAAAEAAAAAAAIAA8AAAAEAAAAAAAJAA8AAAAEAAAAAAAKAA8AAAAEAAAAAAALAA8AAAAEAAAAAAAMAA8AAAAEAAAAAAANAA8AAAAEAAAAAAAOAA8AAAAEAAAAAAAPAA8AAAAEAAAAAAAQAA8AAAAEAAAAAAARAA8AAAAEAAAAAAASAA8AAAAEAAAAAAATAA8AAAAEAAAAAAAUAA8AAAAEAAAAAAAVAA8AAAAEAAAAAAAWAA8AAAAEAAAAAAAXAA8AAAAEAAAAAAAYAA8AAAAEAAAAAAAZAA8AAAAEAAAAAAAaAA8AAAAEAAAAAAAbAA8AAAAEAAAAAAAcAA8AAAAEAAAAAAAdAA8AAAAEAAAAAAAeAA8AAAAEAAAAAAAfAA8AAAAEAAAAAAAAABAAAAAEAAAAAAABABAAAAAEAAAAAAACABAAAAAEAAAAAAADABAAAAAEAAAAAAAEABAAAAAEAAAAAAAFABAAAAAEAAAAAAAGABAAAAAEAAAAAAAHABAAAAAEAAAAAAAIABAAAAAEAAAAAAAJABAAAAAEAAAAAAAKABAAAAAEAAAAAAALABAAAAAEAAAAAAAMABAAAAAEAAAAAAANABAAAAAEAAAAAAAOABAAAAAEAAAAAAAPABAAAAAEAAAAAAAQABAAAAAEAAAAAAARABAAAAAEAAAAAAASABAAAAAEAAAAAAATABAAAAAEAAAAAAAUABAAAAAEAAAAAAAVABAAAAAEAAAAAAAWABAAAAAEAAAAAAAXABAAAAAEAAAAAAAYABAAAAAEAAAAAAAZABAAAAAEAAAAAAAaABAAAAAEAAAAAAAbABAAAAAEAAAAAAAcABAAAAAEAAAAAAAdABAAAAAEAAAAAAAeABAAAAAEAAAAAAAfABAAAAAEAAAAAAAAABEAAAAEAAAAAAABABEAAAAEAAAAAAACABEAAAAEAAAAAAADABEAAAAEAAAAAAAEABEAAAAEAAAAAAAFABEAAAAEAAAAAAAGABEAAAAEAAAAAAAHABEAAAAEAAAAAAAIABEAAAAEAAAAAAAJABEAAAAEAAAAAAAKABEAAAAEAAAAAAALABEAAAAEAAAAAAAMABEAAAAEAAAAAAANABEAAAAEAAAAAAAOABEAAAAEAAAAAAAPABEAAAAEAAAAAAAQABEAAAAEAAAAAAARABEAAAAEAAAAAAASABEAAAAEAAAAAAATABEAAAAEAAAAAAAUABEAAAAEAAAAAAAVABEAAAAEAAAAAAAWABEAAAAEAAAAAAAXABEAAAAEAAAAAAAYABEAAAAEAAAAAAAZABEAAAAEAAAAAAAaABEAAAAEAAAAAAAbABEAAAAEAAAAAAAcABEAAAAEAAAAAAAdABEAAAAEAAAAAAAeABEAAAAEAAAAAAAfABEAAAAEAAAAAAA=")
+[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(128, 428)
+collision_mask = 2
+modulate = Color(0.60,0.81,1,1)
+[node name="Entries" type="Node2D" parent="."]
+[node name="Start" type="Node2D" parent="Entries"]
+[node name="A" type="Marker2D" parent="Entries/Start"]
+position = Vector2(96, 428)
+[node name="B" type="Marker2D" parent="Entries/Start"]
+position = Vector2(128, 428)
+[node name="Respawn" type="Node2D" parent="."]
+[node name="A" type="Marker2D" parent="Respawn"]
+position = Vector2(104, 428)
+[node name="B" type="Marker2D" parent="Respawn"]
+position = Vector2(136, 428)
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 18.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -48.0
+offset_bottom = -18.0
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
+[node name="Curtain" type="ColorRect" parent="HUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.07,0)
+
+[node name="DeskReturn" parent="Surface" instance=ExtResource("Portal")]
+position = Vector2(105, 430)
+caption = "返回双泊位"
+required_flag = ""
+locked_message = ""
+
+[node name="BeamShield" parent="Surface" instance=ExtResource("Crate")]
+position = Vector2(180, 428)
+
+[node name="Source" parent="Surface" instance=ExtResource("LaserEmitter")]
+position = Vector2(256, 427)
+
+[node name="Prism" parent="Surface" instance=ExtResource("BeamSplitter")]
+position = Vector2(512, 427)
+
+[node name="SkyEye" parent="Surface" instance=ExtResource("LaserReceiver")]
+position = Vector2(512, 120)
+flag = "sky"
+
+[node name="CurtainEye" parent="Surface" instance=ExtResource("LaserReceiver")]
+position = Vector2(866, 427)
+flag = "shutter_lit"
+
+[node name="ReturnGallery" parent="Surface" instance=ExtResource("OneWayPlatform")]
+position = Vector2(758, 348)
+scale = Vector2(2, 1)
+
+[node name="Exposure" parent="Inner" instance=ExtResource("Logic")]
+position = Vector2(0, 0)
+output = "sample"
+inputs = PackedStringArray("sky", "!shutter_lit")
+condition = 0
+
+[node name="OpticsSeal" parent="Inner" instance=ExtResource("Button")]
+position = Vector2(547, 245)
+flag = "wh_optic_ok"
+caption = "盖上库复核章"
+required_flag = "sample"
+locked_message = "验收图：天窗亮、卷帘暗。"
+level_wide = true
+
+[node name="Pattern" parent="Inner/Terrain" type="Label"]
+offset_left = 456
+offset_top = 189
+mouse_filter = 2
+theme_override_styles/normal = ExtResource("placard")
+theme_override_colors/font_color = Color(0.92,0.86,0.72,1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 15
+text = "天窗 ●     卷帘 ○"
+
+[node name="Sky" parent="Surface/Terrain" type="Label"]
+offset_left = 530
+offset_top = 87
+mouse_filter = 2
+theme_override_styles/normal = ExtResource("placard")
+theme_override_colors/font_color = Color(0.92,0.86,0.72,1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 15
+text = "天窗"
+
+[node name="Shutter" parent="Surface/Terrain" type="Label"]
+offset_left = 820
+offset_top = 365
+mouse_filter = 2
+theme_override_styles/normal = ExtResource("placard")
+theme_override_colors/font_color = Color(0.92,0.86,0.72,1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 15
+text = "卷帘"
+
+[node name="WestBuffer" parent="Surface" instance=ExtResource("Platform")]
+position = Vector2(58, 410)
+scale = Vector2(0.22, 1)
+
+[node name="EastBuffer" parent="Surface" instance=ExtResource("Platform")]
+position = Vector2(929, 410)
+scale = Vector2(0.22, 1)
+
+[node name="West" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/West" type="Marker2D"]
+position = Vector2(48, 428)
+
+[node name="B" parent="Entries/West" type="Marker2D"]
+position = Vector2(64, 428)
+
+[node name="East" parent="Entries" type="Node2D"]
+
+
+[node name="A" parent="Entries/East" type="Marker2D"]
+position = Vector2(976, 428)
+
+[node name="B" parent="Entries/East" type="Marker2D"]
+position = Vector2(960, 428)

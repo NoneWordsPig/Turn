@@ -1,17 +1,10 @@
 [gd_resource type="TileSet" format=3 uid="uid://cfllqrqt2vuaw"]
 
-[sub_resource type="Gradient" id="InnerStoneGradient"]
-offsets = PackedFloat32Array(0, 0.09, 0.1, 0.95, 1)
-colors = PackedColorArray(0.45, 0.45, 0.45, 1, 0.45, 0.45, 0.45, 1, 0.22, 0.22, 0.22, 1, 0.15, 0.15, 0.15, 1, 0.08, 0.08, 0.08, 1)
+[ext_resource type="Texture2D" uid="uid://4qia8pd78rsx" path="res://assets/art/inner.png" id="inner"]
 
-[sub_resource type="GradientTexture2D" id="InnerStoneTexture"]
-gradient = SubResource("InnerStoneGradient")
-width = 32
-height = 32
-fill_to = Vector2(0, 1)
-
-[sub_resource type="TileSetAtlasSource" id="Atlas"]
-texture = SubResource("InnerStoneTexture")
+[sub_resource type="TileSetAtlasSource" id="atlas_inner"]
+resource_name = "里侧"
+texture = ExtResource("inner")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)

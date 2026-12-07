@@ -1,12 +1,13 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/rooms/station.gd" id="s"]
+[ext_resource type="Texture2D" path="res://assets/art/reference/console.png" id="art"]
 [node name="Device" type="Node2D" groups=["stations"]]
 script = ExtResource("s")
 kind = 4
 caption = "终点"
-[node name="Mark" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-18,0,-18,-52,18,-52,18,-31,-12,-31,-12,0)
-color = Color(0.41,0.94,0.69, 1)
+[node name="Mark" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("art")
 [node name="Label" type="Label" parent="."]
 offset_left = -20.0
 offset_top = -80.0

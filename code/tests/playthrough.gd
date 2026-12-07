@@ -54,6 +54,7 @@ func run() -> void:
 	check(b.is_on_floor() and b.position.y < start_b.y - 20, "inactive B lands on inner platform")
 	await tap("turn")
 	await tap("interact")
+	await ticks(8)
 	check(level.channels.get(&"A", false), "B operates inner switch")
 	await tap("reset")
 	await ticks(15)
@@ -86,4 +87,10 @@ func run() -> void:
 			break
 	Input.action_release("right")
 	check(current_scene.a.finished and current_scene.b.finished, "final exit completes level for both")
+	var previous_id := current_scene.get_instance_id()
+	current_scene.a.position.y = current_scene.fall_limit + 50
+	await ticks(10)
+	check(current_scene.get_instance_id() == previous_id and paused, "fall keeps the old scene during fade to black")
+	await ticks(54)
+	check(current_scene.get_instance_id() != previous_id and not paused and not root.get_node("RespawnFade").visible, "reloaded level is playable after the reveal")
 	quit(1 if failed else 0)

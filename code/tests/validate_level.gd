@@ -1,6 +1,43 @@
 extends SceneTree
 ## --script res://tests/validate_level.gd -- res://resources/MyLevel.tres
 var problems := PackedStringArray()
+const RoomGrid = preload("res://scripts/rooms/room_grid.gd")
+
+func validate_grid(room: Node2D, path: String) -> void:
+	for world in [room.get_node("Surface"), room.get_node("Inner")]:
+		var occupied := {}
+		for node in world.get_children():
+			if not node is Node2D:
+				continue
+			var label := "%s/%s/%s" % [path,world.name,node.name]
+			if node is TileMapLayer:
+				if node.transform != Transform2D.IDENTITY:
+					problems.append(label + " 地形层需要使用房间原点及原始比例")
+				for cell in node.get_used_cells():
+					if RoomGrid.tile_solid(node,cell):
+						claim_cell(occupied,cell,label)
+				continue
+			if not RoomGrid.aligned(node.position - RoomGrid.anchor(node)):
+				problems.append(label + " 摆放点偏离格子")
+			var footprint := RoomGrid.solid_cells(node)
+			if footprint.size.y * RoomGrid.CELL >= room.bounds.size.y:
+				problems.append(label + " 机关占满房间高度")
+			if node.get("ladder_tiles") != null and node.style == 1 and node.ladder_tiles * RoomGrid.CELL >= room.bounds.size.y:
+				problems.append(label + " 梯子占满房间高度")
+			if node.get("size_in_tiles") != null and Vector2(node.size_in_tiles) != Vector2(node.size_in_tiles).round():
+				problems.append(label + " 机关尺寸需要整格")
+			for x in range(footprint.position.x, footprint.end.x):
+				for y in range(footprint.position.y, footprint.end.y):
+					claim_cell(occupied,Vector2i(x,y),label)
+	for group in [room.get_node("Respawn")] + room.get_node("Entries").get_children():
+		for marker in group.get_children():
+			if marker is Marker2D and not RoomGrid.aligned(room.to_local(marker.global_position) - RoomGrid.anchor(marker)):
+				problems.append("%s/%s/%s 出生点偏离格子" % [path,group.name,marker.name])
+
+func claim_cell(occupied: Dictionary, cell: Vector2i, label: String) -> void:
+	if occupied.has(cell):
+		problems.append("%s 与 %s 在 %s 重叠" % [label,occupied[cell],cell])
+	occupied[cell] = label
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -44,7 +81,7 @@ func inspect_room(path: String) -> Dictionary:
 			ids[obj.name] = true
 			if obj.is_in_group("stations") and obj.kind == 0:
 				info.exits.append(str(obj.name))
-			if (obj.is_in_group("stations") and obj.kind in [1,2]) or obj.is_in_group("plates") or (obj.is_in_group("optics") and obj.kind == 3):
+			if (obj.is_in_group("stations") and (obj.kind in [1,2,5] or (obj.kind == 3 and obj.flag))) or obj.is_in_group("plates") or obj.is_in_group("detectors") or (obj.is_in_group("optics") and obj.kind == 3):
 				if not obj.flag:
 					problems.append("%s/%s 缺少输出标记" % [path,obj.name])
 				if obj.get("level_wide") == true:
@@ -54,8 +91,17 @@ func inspect_room(path: String) -> Dictionary:
 			if obj.get("inputs") != null:
 				info.writes.append(str(obj.output))
 				info.reads.append_array(Array(obj.inputs))
-			if obj.is_in_group("receivers"):
-				info.reads.append(str(obj.channel))
+			if obj.is_in_group("receivers") or obj.is_in_group("movers"):
+				if obj.channel or obj.get("shuttle") != true:
+					info.reads.append(str(obj.channel))
+			if obj.get("inlet") != null:
+				info.reads.append(str(obj.inlet))
+			if obj.get("required_flag"):
+				info.reads.append(str(obj.required_flag))
+			if obj.is_in_group("hazards") and not obj.mount_path.is_empty():
+				var head = obj.get_node_or_null(obj.mount_path)
+				if not head or not head.is_in_group("movers") or head.get_parent() != obj.get_parent():
+					problems.append("%s/%s 地刺挂载目标无效" % [path, obj.name])
 			if obj.get("disabled_by"):
 				info.reads.append(str(obj.disabled_by))
 	room.free()
@@ -75,6 +121,8 @@ func validate(map) -> void:
 			if not room.has_method("set_side"):
 				continue
 			var path: String = room.scene_file_path
+			if map.grid_rooms:
+				validate_grid(room,path)
 			if rectangles.has(path):
 				problems.append("重复房间路径：" + path)
 			rooms[path] = {}
@@ -123,6 +171,8 @@ func validate(map) -> void:
 		if not recipe.output or recipe.target() <= 0 or recipe.target() > recipe.items.size():
 			problems.append("收集数量或输出无效")
 		levels.append(str(recipe.output))
+		if recipe.fault_flag:
+			levels.append(str(recipe.fault_flag))
 	for key in edges:
 		var r = edges[key]
 		if not rooms[r.source_room].exits.has(str(r.exit_id)):
@@ -149,5 +199,6 @@ func validate(map) -> void:
 			if not edges.has("%s/%s" % [path,id]):
 				problems.append("出口未连接：%s/%s" % [path,id])
 		for key in rooms[path].reads:
-			if not levels.has(key) and not rooms[path].writes.has(key):
+			var source := str(key).trim_prefix("!")
+			if not levels.has(source) and not rooms[path].writes.has(source):
 				problems.append("%s 标记没有可用输入：%s" % [path,key])

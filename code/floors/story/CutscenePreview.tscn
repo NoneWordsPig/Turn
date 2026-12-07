@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://floors/story/cutscene_preview.gd" id="preview"]
+
+[node name="CutscenePreview" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("preview")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.024, 0.045, 0.065, 1)
+mouse_filter = 2
+
+[node name="Frame" type="AspectRatioContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 32.0
+offset_bottom = -32.0
+ratio = 1.7777778
+mouse_filter = 2
+
+[node name="Film" type="VideoStreamPlayer" parent="Frame"]
+layout_mode = 2
+expand = true
+mouse_filter = 2
+
+[node name="Header" type="Label" parent="."]
+anchor_right = 1.0
+offset_left = 22.0
+offset_bottom = 32.0
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.68, 0.84, 0.88, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="Position" type="Label" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -32.0
+offset_left = 22.0
+theme_override_font_sizes/font_size = 16
+vertical_alignment = 1
+
+[node name="Controls" type="Label" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -32.0
+offset_right = -22.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 2
+vertical_alignment = 1

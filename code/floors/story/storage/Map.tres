@@ -1,0 +1,80 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/rooms/level_map.gd" id="map"]
+[ext_resource type="Script" path="res://scripts/rooms/recipe.gd" id="recipe"]
+
+[ext_resource type="Script" path="res://scripts/rooms/route.gd" id="route"]
+
+[sub_resource type="Resource" id="nodes"]
+script = ExtResource("recipe")
+items = PackedStringArray("node_one","node_two","node_three")
+mode = 2
+output = &"resonant"
+
+[sub_resource type="Resource" id="samples"]
+script = ExtResource("recipe")
+items = PackedStringArray("wh_hang_tag", "wh_bin_tag", "wh_rack_tag")
+mode = 1
+needed = 2
+output = &"wh_sampled"
+
+[sub_resource type="Resource" id="Warehouse_Resonance_InspectionLift"]
+script = ExtResource("route")
+source_room = "res://floors/story/storage/Warehouse_Resonance.tscn"
+exit_id = &"InspectionLift"
+target_room = "res://floors/story/storage/WeighIn.tscn"
+entry = &"Start"
+required_flag = &"report_e07"
+
+[sub_resource type="Resource" id="WeighIn_BackToHall"]
+script = ExtResource("route")
+source_room = "res://floors/story/storage/WeighIn.tscn"
+exit_id = &"BackToHall"
+target_room = "res://floors/story/storage/Warehouse_Resonance.tscn"
+entry = &"InspectionHall"
+
+[sub_resource type="Resource" id="Berths_UpperLift"]
+script = ExtResource("route")
+source_room = "res://floors/story/storage/Berths.tscn"
+exit_id = &"UpperLift"
+target_room = "res://floors/story/storage/Skylight.tscn"
+entry = &"Start"
+required_flag = &"desk_open"
+
+[sub_resource type="Resource" id="Berths_LowerLift"]
+script = ExtResource("route")
+source_room = "res://floors/story/storage/Berths.tscn"
+exit_id = &"LowerLift"
+target_room = "res://floors/story/storage/HollowRack.tscn"
+entry = &"Start"
+required_flag = &"desk_open"
+
+[sub_resource type="Resource" id="Skylight_DeskReturn"]
+script = ExtResource("route")
+source_room = "res://floors/story/storage/Skylight.tscn"
+exit_id = &"DeskReturn"
+target_room = "res://floors/story/storage/Berths.tscn"
+entry = &"Desk"
+
+[sub_resource type="Resource" id="HollowRack_DeskReturn"]
+script = ExtResource("route")
+source_room = "res://floors/story/storage/HollowRack.tscn"
+exit_id = &"DeskReturn"
+target_room = "res://floors/story/storage/Berths.tscn"
+entry = &"Desk"
+
+[sub_resource type="Resource" id="WeighOut_HallReturn"]
+script = ExtResource("route")
+source_room = "res://floors/story/storage/WeighOut.tscn"
+exit_id = &"HallReturn"
+target_room = "res://floors/story/storage/Warehouse_Resonance.tscn"
+entry = &"InspectionHall"
+required_flag = &"wh_line_clear"
+
+[resource]
+script = ExtResource("map")
+respawn_actor_only = true
+layout = "res://floors/story/storage/Chapter.tscn"
+first_room = "res://floors/story/storage/Warehouse_Track.tscn"
+next_floor = "res://floors/story/return_lab/Chapter.tscn"
+recipes = Array[ExtResource("recipe")]([SubResource("nodes"), SubResource("samples")])
+routes = Array[ExtResource("route")]([SubResource("Warehouse_Resonance_InspectionLift"), SubResource("WeighIn_BackToHall"), SubResource("Berths_UpperLift"), SubResource("Berths_LowerLift"), SubResource("Skylight_DeskReturn"), SubResource("HollowRack_DeskReturn"), SubResource("WeighOut_HallReturn")])

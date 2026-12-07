@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://floors/story/floor_score.gd" id="score"]
+[ext_resource type="AudioStream" path="res://assets/audio/bgm/storage/Cold_Iron_Corridor.mp3" id="track0"]
+[ext_resource type="AudioStream" path="res://assets/audio/bgm/storage/Locked_in_the_Iron_Hall.mp3" id="track1"]
+[ext_resource type="AudioStream" path="res://assets/audio/bgm/storage/Ten_Miles_Under.mp3" id="track2"]
+
+[resource]
+script = ExtResource("score")
+tracks = Array[AudioStream]([ExtResource("track0"), ExtResource("track1"), ExtResource("track2")])

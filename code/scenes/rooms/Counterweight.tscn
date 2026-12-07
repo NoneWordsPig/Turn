@@ -1,6 +1,6 @@
 [gd_scene format=3]
-[ext_resource type="TileSet" path="res://assets/art/background/modules/StationBackgrounds.tres" id="background_tiles"]
-[ext_resource type="Texture2D" path="res://assets/art/background/vacant_freight_bay.png" id="backdrop"]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
 [ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="Resource" path="res://resources/RelayCircuit.tres" id="map"]
 [ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
@@ -10,6 +10,10 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Plate.tscn" id="Plate"]
 [ext_resource type="PackedScene" path="res://components/Door.tscn" id="Door"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Token.tscn" id="Token"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Optic.tscn" id="optic"]
+[ext_resource type="TileSet" path="res://assets/art/background/modules/StationBackgrounds.tres" id="background_tiles"]
+[ext_resource type="Texture2D" path="res://assets/art/background/vacant_freight_bay.png" id="backdrop"]
+
 [node name="Counterweight" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
@@ -78,6 +82,23 @@ position = Vector2(192, 334)
 position = Vector2(288, 343)
 flag = "weight"
 accept_player = false
+[node name="Emitter" parent="Inner" instance=ExtResource("optic")]
+position = Vector2(208, 268)
+direction = 1
+beam_range = 144.0
+
+[node name="Prism" parent="Inner" instance=ExtResource("optic")]
+position = Vector2(208, 308)
+kind = 2
+required_flag = &"seal"
+caption = "调转校准棱镜"
+
+[node name="Detector" parent="Inner" instance=ExtResource("optic")]
+position = Vector2(304, 308)
+kind = 3
+flag = &"calibrated"
+level_wide = true
+
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]
 [node name="A" type="Marker2D" parent="Entries/Start"]
@@ -93,15 +114,8 @@ position = Vector2(144, 332)
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 18.0
 offset_top = 12.0
-[node name="Reader" type="PanelContainer" parent="HUD"]
-visible = false
-offset_left = 190.0
-offset_top = 140.0
-offset_right = 770.0
-offset_bottom = 370.0
-[node name="Text" type="Label" parent="HUD/Reader"]
-autowrap_mode = 3
-horizontal_alignment = 1
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
 [node name="Curtain" type="ColorRect" parent="HUD"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -114,23 +128,3 @@ modulate = Color(0.44, 0.50, 0.55, 1)
 collision_enabled = false
 tile_set = ExtResource("Surface")
 tile_map_data = PackedByteArray("AAABAAYAAgADAAIAAAABAAcAAgADAAIAAAABAAgAAgADAAIAAAABAAkAAgADAAIAAAABAAoAAgADAAIAAAACAAYAAgAEAAIAAAADAAYAAgAEAAIAAAAEAAYAAgAEAAIAAAAFAAYAAgAEAAIAAAADAAgAAgACAAIAAAAHAAYAAgADAAIAAAAHAAcAAgADAAIAAAAHAAgAAgADAAIAAAAHAAkAAgADAAIAAAAHAAoAAgADAAIAAAAIAAYAAgAEAAIAAAAJAAYAAgAEAAIAAAAKAAYAAgAEAAIAAAALAAYAAgAEAAIAAAAJAAgAAgACAAIAAAANAAYAAgADAAIAAAANAAcAAgADAAIAAAANAAgAAgADAAIAAAANAAkAAgADAAIAAAANAAoAAgADAAIAAAAOAAYAAgAEAAIAAAAPAAYAAgAEAAIAAAAQAAYAAgAEAAIAAAARAAYAAgAEAAIAAAAPAAgAAgACAAIAAAATAAYAAgADAAIAAAATAAcAAgADAAIAAAATAAgAAgADAAIAAAATAAkAAgADAAIAAAATAAoAAgADAAIAAAAUAAYAAgAEAAIAAAAVAAYAAgAEAAIAAAAWAAYAAgAEAAIAAAAXAAYAAgAEAAIAAAAVAAgAAgACAAIAAAA=")
-
-[node name="Wayfinding0" type="Label" parent="."]
-offset_left = 215.0
-offset_top = 244.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.75, 0.88, 0.88, 1)
-theme_override_constants/outline_size = 3
-theme_override_colors/font_outline_color = Color(0.06, 0.10, 0.14, 1)
-theme_override_font_sizes/font_size = 14
-text = "配重 · 试装踏板"
-
-[node name="Wayfinding1" type="Label" parent="."]
-offset_left = 591.0
-offset_top = 266.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.75, 0.88, 0.88, 1)
-theme_override_constants/outline_size = 3
-theme_override_colors/font_outline_color = Color(0.06, 0.10, 0.14, 1)
-theme_override_font_sizes/font_size = 14
-text = "检修廊 ↓"

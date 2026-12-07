@@ -40,3 +40,23 @@ foreach ($item in 'record/scene_live/idle_00','crate/scene_live/idle_00','door_l
 foreach ($piece in 'top_00','middle_00','foot_00') {
     Copy-Item -LiteralPath (Join-Path $source "scenes/scene_live/architecture/ladders/$piece.png") -Destination (Join-Path $target "ladder_scene_live_$piece.png")
 }
+$menu = [IO.Directory]::CreateDirectory((Join-Path $target 'main_menu')).FullName
+foreach ($texture in 'calibration_bay','interference_spark') {
+    Copy-Item -LiteralPath (Join-Path $source "main_menu/$texture.png") -Destination (Join-Path $menu "$texture.png")
+}
+
+$reference = [IO.Directory]::CreateDirectory((Join-Path $target 'reference')).FullName
+$sources = @{
+    dock = 'cutscenes/living_to_lab/shots/05_station_dock.png'
+    freight = 'cutscenes/lab_to_warehouse/shots/01_freight_track.png'
+    observation = 'cutscenes/shared/observation_gallery.png'
+    survey = 'cutscenes/living_to_lab/shots/03_k14_survey.png'
+    seal = 'items/key/scene_lab/available_00.png'
+    console = 'items/tuning_dial/scene_lab/matched_00.png'
+}
+foreach ($entry in $sources.GetEnumerator()) {
+    Copy-Item -LiteralPath (Join-Path $source $entry.Value) -Destination (Join-Path $reference ($entry.Key + '.png'))
+}
+# Character and mechanism atlases, one-shot cues and the archive reader.
+python (Join-Path $PSScriptRoot 'pack_motion_art.py')
+if ($LASTEXITCODE -ne 0) { throw 'pack_motion_art.py failed (Python + Pillow required)' }

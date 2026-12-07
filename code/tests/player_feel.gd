@@ -22,6 +22,82 @@ func place(x: float, y: float) -> void:
 	actor.reset_motion()
 	actor.position = Vector2(x, y)
 
+func stick(value: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.device = 1
+	event.axis = JOY_AXIS_LEFT_X
+	event.axis_value = value
+	Input.parse_input_event(event)
+
+func pad(button: JoyButton, pressed: bool) -> void:
+	var event := InputEventJoypadButton.new()
+	event.device = 1
+	event.button_index = button
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+func check_controller() -> void:
+	place(0, -19)
+	await ticks(8)
+	stick(0.1)
+	await ticks(5)
+	check(is_zero_approx(actor.velocity.x), "left stick deadzone blocks drift")
+	stick(.7)
+	await ticks(8)
+	check(actor.velocity.x > 0 and actor.velocity.x < actor.run_speed, "left stick scales movement to the right")
+	stick(-1.0)
+	await ticks(12)
+	check(is_equal_approx(actor.velocity.x, -actor.run_speed), "left stick moves left")
+	stick(0.0)
+	await ticks(6)
+	pad(JOY_BUTTON_A, true)
+	await ticks(3)
+	check(actor.velocity.y < 0, "controller A jumps")
+	pad(JOY_BUTTON_A, false)
+	pad(JOY_BUTTON_B, true)
+	await ticks(3)
+	check(actor.dash_time > 0.0, "controller B dashes")
+	pad(JOY_BUTTON_B, false)
+
+	place(0, -19)
+	await ticks(8)
+	var ceiling := StaticBody2D.new()
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(48, 32)
+	collision.shape = shape
+	ceiling.position = Vector2(90, -42)
+	ceiling.add_child(collision)
+	root.add_child(ceiling)
+	var body: CollisionShape2D = actor.get_node("CollisionShape2D")
+	var standing_height: float = body.shape.size.y
+	var feet: float = body.global_position.y + standing_height * 0.5
+	pad(JOY_BUTTON_RIGHT_SHOULDER, true)
+	await ticks(4)
+	var crouched_feet: float = body.global_position.y + body.shape.size.y * 0.5
+	check(body.shape.size.y < standing_height and absf(feet - crouched_feet) < 0.2, "RB crouches while keeping feet fixed")
+	stick(1.0)
+	for i in 90:
+		await ticks(1)
+		if actor.global_position.x >= 80:
+			break
+	stick(0.0)
+	pad(JOY_BUTTON_RIGHT_SHOULDER, false)
+	await ticks(4)
+	check(actor.global_position.x > 70 and body.shape.size.y < standing_height, "release RB under a low ceiling keeps a safe crouch")
+	pad(JOY_BUTTON_A, true)
+	pad(JOY_BUTTON_B, true)
+	await ticks(3)
+	check(actor.is_on_floor() and actor.dash_time <= 0, "jump and dash stay blocked under the ceiling")
+	pad(JOY_BUTTON_A, false)
+	pad(JOY_BUTTON_B, false)
+	stick(1.0)
+	await ticks(42)
+	stick(0.0)
+	await ticks(4)
+	check(body.shape.size.y == standing_height, "leaving the low ceiling restores the standing shape")
+	ceiling.queue_free()
+
 func jump_height(hold_frames: int) -> float:
 	var start_y: float = actor.position.y
 	var peak := start_y
@@ -142,4 +218,5 @@ func run() -> void:
 		else:
 			check(is_zero_approx(max_offset) and path == first_path, "zero shake produces identical physics without camera motion")
 
+	await check_controller()
 	quit(1 if failures else 0)

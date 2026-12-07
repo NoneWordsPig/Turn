@@ -1,0 +1,30 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://floors/story/chapter.gd" id="level"]
+[ext_resource type="Resource" path="res://floors/story/living/Map.tres" id="map"]
+[ext_resource type="PackedScene" path="res://floors/story/Memory.tscn" id="film"]
+[ext_resource type="Script" path="res://floors/story/floor_music.gd" id="music"]
+[ext_resource type="Resource" path="res://floors/story/living/Score.tres" id="score"]
+[ext_resource type="PackedScene" path="res://floors/story/living/Living_Pod.tscn" id="Living_Pod"]
+[ext_resource type="PackedScene" path="res://floors/story/living/Living_Pantry.tscn" id="Living_Pantry"]
+[ext_resource type="PackedScene" path="res://floors/story/living/Living_Stairwell.tscn" id="Living_Stairwell"]
+
+[node name="LivingChapter" type="Node2D"]
+script = ExtResource("level")
+map = ExtResource("map")
+chapter = 0
+room_pause_seconds = 0.2
+
+[node name="Living_Pod" parent="." instance=ExtResource("Living_Pod")]
+position = Vector2(0,0)
+
+[node name="Living_Pantry" parent="." instance=ExtResource("Living_Pantry")]
+position = Vector2(1024,0)
+
+[node name="Living_Stairwell" parent="." instance=ExtResource("Living_Stairwell")]
+position = Vector2(2048,0)
+
+[node name="Memory" parent="." instance=ExtResource("film")]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+score = ExtResource("score")

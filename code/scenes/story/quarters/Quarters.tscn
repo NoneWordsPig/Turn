@@ -1,5 +1,7 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
 [ext_resource type="Script" path="res://scenes/story/quarters/quarters.gd" id="script"]
 [ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
 [ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
@@ -272,21 +274,7 @@ theme_override_colors/font_outline_color = Color(0.06, 0.10, 0.14, 1)
 theme_override_font_sizes/font_size = 19
 text = ""
 
-[node name="Reader" type="Panel" parent="HUD"]
-visible = false
-offset_left = 160.0
-offset_top = 100.0
-offset_right = 800.0
-offset_bottom = 430.0
-
-[node name="Text" type="Label" parent="HUD/Reader"]
-offset_left = 28.0
-offset_top = 12.0
-offset_right = 612.0
-offset_bottom = 318.0
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 17
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
 
 [node name="Axle" type="Polygon2D" parent="Surface/Cart"]
 polygon = PackedVector2Array(-15, 10, 16, 10, 16, 13, -15, 13)

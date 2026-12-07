@@ -1,0 +1,41 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/pressure_plate_inner.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="up_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="down_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="press_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="press_1"]
+atlas = ExtResource("atlas")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="press_2"]
+atlas = ExtResource("atlas")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="release_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="release_1"]
+atlas = ExtResource("atlas")
+region = Rect2(32, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="release_2"]
+atlas = ExtResource("atlas")
+region = Rect2(64, 96, 32, 32)
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("up_0")}], "loop": false, "name": &"up", "speed": 18.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("down_0")}], "loop": false, "name": &"down", "speed": 18.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("press_0")}, {"duration": 1.0, "texture": SubResource("press_1")}, {"duration": 1.0, "texture": SubResource("press_2")}], "loop": false, "name": &"press", "speed": 18.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("release_0")}, {"duration": 1.0, "texture": SubResource("release_1")}, {"duration": 1.0, "texture": SubResource("release_2")}], "loop": false, "name": &"release", "speed": 18.0}]
