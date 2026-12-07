@@ -195,10 +195,13 @@ func _physics_process(delta: float) -> void:
 		if get_tree().paused:
 			return
 	var target_side := side
-	if not active.get_node("HUD/Reader").visible and Input.is_action_just_pressed("turn") and map.permits_turn(active.flags):
+	if not active.get_node("HUD/Reader").visible and Input.is_action_just_pressed("turn") and map.permits_turn(active.flags, active.player):
 		target_side = 3-side
 	if target_side != side:
 		select_side(target_side)
+	# 所有光源先传播，再采样接收器。跨房信号不依赖房间在树里的排列顺序。
+	for room in rooms:
+		room.cast_beams()
 	for room in rooms:
 		if room != active:
 			room.update_devices()

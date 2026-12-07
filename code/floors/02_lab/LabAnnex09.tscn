@@ -1,0 +1,261 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
+[ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
+[ext_resource type="Resource" path="res://floors/02_lab/Lab.tres" id="map"]
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="PackedScene" path="res://scenes/devices/BeamSplitter.tscn" id="BeamSplitter"]
+[ext_resource type="PackedScene" path="res://components/Door.tscn" id="Door"]
+[ext_resource type="PackedScene" path="res://scenes/devices/LaserEmitter.tscn" id="LaserEmitter"]
+[ext_resource type="PackedScene" path="res://scenes/devices/LaserMirror.tscn" id="LaserMirror"]
+[ext_resource type="PackedScene" path="res://scenes/devices/LaserReceiver.tscn" id="LaserReceiver"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/BeamInlet.tscn" id="BeamInlet"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="Lever"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Basin.tscn" id="Basin"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
+
+[node name="LabAnnex09" type="Node2D"]
+script = ExtResource("room")
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 1024, 576)
+title = "两侧串光"
+surface_skin = "lab"
+solo_start_flags = PackedStringArray("tap_upper", "tap_lower")
+
+[node name="Surface" type="Node2D" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAAABEAAAAAAAAAAAABAAAAAAAAAAAAAAABAA4AAAAAAAAAAAABABEAAAAAAAAAAAACAAAAAAAAAAAAAAACAA4AAAAAAAAAAAACABEAAAAAAAAAAAADAAAAAAAAAAAAAAADAA4AAAAAAAAAAAADABEAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAA4AAAAAAAAAAAAEABEAAAAAAAAAAAAFAAAAAAAAAAAAAAAFAA4AAAAAAAAAAAAFABEAAAAAAAAAAAAGAAAAAAAAAAAAAAAGAA4AAAAAAAAAAAAGABEAAAAAAAAAAAAHAAAAAAAAAAAAAAAHABEAAAAAAAAAAAAIAAAAAAAAAAAAAAAIABEAAAAAAAAAAAAJAAAAAAAAAAAAAAAJABEAAAAAAAAAAAAKAAAAAAAAAAAAAAAKABEAAAAAAAAAAAALAAAAAAAAAAAAAAALABEAAAAAAAAAAAAMAAAAAAAAAAAAAAAMABEAAAAAAAAAAAANAAAAAAAAAAAAAAANABEAAAAAAAAAAAAOAAAAAAAAAAAAAAAOABEAAAAAAAAAAAAPAAAAAAAAAAAAAAAPABEAAAAAAAAAAAAQAAAAAAAAAAAAAAAQABEAAAAAAAAAAAARAAAAAAAAAAAAAAARAAQAAAAAAAAAAAARAAUAAAAAAAAAAAARAAYAAAAAAAAAAAARAAcAAAAAAAAAAAARAAgAAAAAAAAAAAARABEAAAAAAAAAAAASAAAAAAAAAAAAAAASAAYAAAAAAAAAAAASABEAAAAAAAAAAAATAAAAAAAAAAAAAAATAAYAAAAAAAAAAAATABEAAAAAAAAAAAAUAAAAAAAAAAAAAAAUAAYAAAAAAAAAAAAUABEAAAAAAAAAAAAVAAAAAAAAAAAAAAAVABEAAAAAAAAAAAAWAAAAAAAAAAAAAAAWABEAAAAAAAAAAAAXAAAAAAAAAAAAAAAXABEAAAAAAAAAAAAYAAAAAAAAAAAAAAAYABEAAAAAAAAAAAAZAAAAAAAAAAAAAAAZAAEAAAAAAAAAAAAZAAMAAAAAAAAAAAAZAAQAAAAAAAAAAAAZAAUAAAAAAAAAAAAZAAYAAAAAAAAAAAAZAAcAAAAAAAAAAAAZAAgAAAAAAAAAAAAZAAkAAAAAAAAAAAAZABEAAAAAAAAAAAAaAAAAAAAAAAAAAAAaAA4AAAAAAAAAAAAaABEAAAAAAAAAAAAbAAAAAAAAAAAAAAAbAA4AAAAAAAAAAAAbABEAAAAAAAAAAAAcAAAAAAAAAAAAAAAcAA4AAAAAAAAAAAAcABEAAAAAAAAAAAAdAAAAAAAAAAAAAAAdAA4AAAAAAAAAAAAdABEAAAAAAAAAAAAeAAAAAAAAAAAAAAAeAA4AAAAAAAAAAAAeABEAAAAAAAAAAAAfAAAAAAAAAAAAAAAfAAEAAAAAAAAAAAAfAAMAAAAAAAAAAAAfAAQAAAAAAAAAAAAfAAUAAAAAAAAAAAAfAAYAAAAAAAAAAAAfAAcAAAAAAAAAAAAfAAgAAAAAAAAAAAAfAAkAAAAAAAAAAAAfAA4AAAAAAAAAAAAfAA8AAAAAAAAAAAAfABAAAAAAAAAAAAAfABEAAAAAAAAAAAA=")
+
+[node name="OneWayTerrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAGAAUAAAAAAAEAAAAHAAUAAAAAAAEAAAAHAAwAAAAAAAEAAAAIAAUAAAAAAAEAAAAIAAwAAAAAAAEAAAAJAAcAAAAAAAEAAAAJAAwAAAAAAAEAAAAKAAcAAAAAAAEAAAALAAcAAAAAAAEAAAALAAoAAAAAAAEAAAAMAAoAAAAAAAEAAAANAAgAAAAAAAEAAAAOAAgAAAAAAAEAAAAPAAgAAAAAAAEAAAAQAAsAAAAAAAEAAAARAAsAAAAAAAEAAAASAAsAAAAAAAEAAAAUAA0AAAAAAAEAAAAVAA0AAAAAAAEAAAAWAA0AAAAAAAEAAAAXAAsAAAAAAAEAAAAYAAkAAAAAAAEAAAAYAAsAAAAAAAEAAAAZAAkAAAAAAAEAAAAZAAsAAAAAAAEAAAA=")
+
+[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(176, 428)
+
+[node name="ServiceGate" parent="Surface" instance=ExtResource("Door")]
+position = Vector2(800, 320)
+corner_origin = true
+size_in_tiles = Vector2(1, 4)
+channel = &"dock"
+
+[node name="SurfaceTip8_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(272, 537)
+direction = 0
+
+[node name="SurfaceTip9_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(304, 537)
+direction = 0
+
+[node name="SurfaceTip10_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(336, 537)
+direction = 0
+
+[node name="SurfaceTip11_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(368, 537)
+direction = 0
+
+[node name="SurfaceTip14_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(464, 537)
+direction = 0
+
+[node name="SurfaceTip15_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(496, 537)
+direction = 0
+
+[node name="SurfaceTip16_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(528, 537)
+direction = 0
+
+[node name="SurfaceTip18_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(592, 537)
+direction = 0
+
+[node name="SurfaceTip19_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(624, 537)
+direction = 0
+
+[node name="SurfaceTip20_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(656, 537)
+direction = 0
+
+[node name="SurfaceTip23_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(752, 537)
+direction = 0
+
+[node name="SurfaceTip24_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(784, 537)
+direction = 0
+
+[node name="SurfaceTip16_7_3" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(537, 240)
+direction = 3
+
+[node name="SurfaceTip21_6_1" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(679, 208)
+direction = 1
+
+[node name="Intake" parent="Surface" instance=ExtResource("BeamInlet")]
+position = Vector2(16, 176)
+project_to_inner = false
+beam_range = 1500
+
+[node name="FeedShutter" parent="Surface" instance=ExtResource("Door")]
+position = Vector2(96, 160)
+corner_origin = true
+size_in_tiles = Vector2(1, 1)
+channel = &"admit"
+
+[node name="AdmitRelay" parent="Surface" instance=ExtResource("Logic")]
+position = Vector2(96, 96)
+inputs = PackedStringArray("tap_upper", "tap_lower", "!hot_lower", "!hot_upper")
+output = &"admit"
+
+[node name="Elbow" parent="Surface" instance=ExtResource("LaserMirror")]
+position = Vector2(304, 176)
+slash = false
+
+[node name="Dump" parent="Surface" instance=ExtResource("LaserReceiver")]
+position = Vector2(304, 208)
+flag = &"alarm"
+
+[node name="ElbowTop" parent="Surface" instance=ExtResource("BeamSplitter")]
+position = Vector2(304, 80)
+slash = true
+adjustable = false
+
+[node name="Proof" parent="Surface" instance=ExtResource("LaserReceiver")]
+position = Vector2(304, 48)
+flag = &"proof"
+
+[node name="HotLanding" parent="Surface" instance=ExtResource("Basin")]
+position = Vector2(640, 320)
+cells = Vector2i(4, 4)
+inlet = &"vent"
+fire = true
+
+[node name="DockRelay" parent="Surface" instance=ExtResource("Logic")]
+position = Vector2(736, 224)
+inputs = PackedStringArray("proof", "!alarm", "vent")
+output = &"dock"
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAAABEAAAAAAAAAAAABAAAAAAAAAAAAAAABAA4AAAAAAAAAAAABABEAAAAAAAAAAAACAAAAAAAAAAAAAAACAA4AAAAAAAAAAAACABEAAAAAAAAAAAADAAAAAAAAAAAAAAADAA4AAAAAAAAAAAADABEAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAA4AAAAAAAAAAAAEABEAAAAAAAAAAAAFAAAAAAAAAAAAAAAFAA4AAAAAAAAAAAAFABEAAAAAAAAAAAAGAAAAAAAAAAAAAAAGAA4AAAAAAAAAAAAGABEAAAAAAAAAAAAHAAAAAAAAAAAAAAAHABEAAAAAAAAAAAAIAAAAAAAAAAAAAAAIABEAAAAAAAAAAAAJAAAAAAAAAAAAAAAJABEAAAAAAAAAAAAKAAAAAAAAAAAAAAAKABEAAAAAAAAAAAALAAAAAAAAAAAAAAALABEAAAAAAAAAAAAMAAAAAAAAAAAAAAAMABEAAAAAAAAAAAANAAAAAAAAAAAAAAANABEAAAAAAAAAAAAOAAAAAAAAAAAAAAAOABEAAAAAAAAAAAAPAAAAAAAAAAAAAAAPABEAAAAAAAAAAAAQAAAAAAAAAAAAAAAQABEAAAAAAAAAAAARAAAAAAAAAAAAAAARABEAAAAAAAAAAAASAAAAAAAAAAAAAAASABEAAAAAAAAAAAATAAAAAAAAAAAAAAATABEAAAAAAAAAAAAUAAAAAAAAAAAAAAAUABEAAAAAAAAAAAAVAAAAAAAAAAAAAAAVABEAAAAAAAAAAAAWAAAAAAAAAAAAAAAWABEAAAAAAAAAAAAXAAAAAAAAAAAAAAAXABEAAAAAAAAAAAAYAAAAAAAAAAAAAAAYABEAAAAAAAAAAAAZAAAAAAAAAAAAAAAZABEAAAAAAAAAAAAaAAAAAAAAAAAAAAAaAA4AAAAAAAAAAAAaABEAAAAAAAAAAAAbAAAAAAAAAAAAAAAbAA4AAAAAAAAAAAAbABEAAAAAAAAAAAAcAAAAAAAAAAAAAAAcAA4AAAAAAAAAAAAcABEAAAAAAAAAAAAdAAAAAAAAAAAAAAAdAA4AAAAAAAAAAAAdABEAAAAAAAAAAAAeAAAAAAAAAAAAAAAeAA4AAAAAAAAAAAAeABEAAAAAAAAAAAAfAAAAAAAAAAAAAAAfAAEAAAAAAAAAAAAfAAMAAAAAAAAAAAAfAAQAAAAAAAAAAAAfAAUAAAAAAAAAAAAfAAYAAAAAAAAAAAAfAAcAAAAAAAAAAAAfAAgAAAAAAAAAAAAfAAkAAAAAAAAAAAAfAA4AAAAAAAAAAAAfAA8AAAAAAAAAAAAfABAAAAAAAAAAAAAfABEAAAAAAAAAAAA=")
+
+[node name="OneWayTerrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAGAAwAAAAAAAEAAAAHAAwAAAAAAAEAAAAIAAwAAAAAAAEAAAAKAAoAAAAAAAEAAAALAAoAAAAAAAEAAAAMAAoAAAAAAAEAAAAOAAgAAAAAAAEAAAAPAAgAAAAAAAEAAAAQAAQAAAAAAAEAAAARAAQAAAAAAAEAAAASAAoAAAAAAAEAAAATAAUAAAAAAAEAAAATAAoAAAAAAAEAAAAUAAUAAAAAAAEAAAAUAAoAAAAAAAEAAAAVAAUAAAAAAAEAAAAWAAkAAAAAAAEAAAAXAAcAAAAAAAEAAAAXAAkAAAAAAAEAAAAYAAcAAAAAAAEAAAAZAAcAAAAAAAEAAAA=")
+
+[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(176, 428)
+collision_mask = 2
+modulate = Color(0.60,0.81,1,1)
+[node name="InnerTip7_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(240, 537)
+direction = 0
+
+[node name="InnerTip8_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(272, 537)
+direction = 0
+
+[node name="InnerTip9_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(304, 537)
+direction = 0
+
+[node name="InnerTip12_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(400, 537)
+direction = 0
+
+[node name="InnerTip13_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(432, 537)
+direction = 0
+
+[node name="InnerTip14_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(464, 537)
+direction = 0
+
+[node name="InnerTip15_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(496, 537)
+direction = 0
+
+[node name="InnerTip16_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(528, 537)
+direction = 0
+
+[node name="InnerTip19_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(624, 537)
+direction = 0
+
+[node name="InnerTip20_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(656, 537)
+direction = 0
+
+[node name="InnerTip21_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(688, 537)
+direction = 0
+
+[node name="InnerTip24_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(784, 537)
+direction = 0
+
+[node name="InnerTip25_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(816, 537)
+direction = 0
+
+[node name="InnerTip15_7_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(496, 249)
+direction = 0
+
+[node name="InnerTip23_6_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(752, 217)
+direction = 0
+
+[node name="CoolingValve" parent="Inner" instance=ExtResource("Lever")]
+position = Vector2(528, 128)
+flag = &"vent"
+
+[node name="SightGlass" parent="Inner" instance=ExtResource("Basin")]
+position = Vector2(576, 352)
+cells = Vector2i(4, 3)
+inlet = &"vent"
+fire = false
+
+[node name="BentRayDiagram" parent="Inner" instance=ExtResource("Record")]
+position = Vector2(784, 224)
+caption = "折返窗"
+body = "折点向上 ○　排放口 ×"
+
+[node name="Entries" type="Node2D" parent="."]
+[node name="Start" type="Node2D" parent="Entries"]
+[node name="A" type="Marker2D" parent="Entries/Start"]
+position = Vector2(176, 428)
+[node name="B" type="Marker2D" parent="Entries/Start"]
+position = Vector2(176, 428)
+[node name="Respawn" type="Node2D" parent="."]
+[node name="A" type="Marker2D" parent="Respawn"]
+position = Vector2(176, 428)
+[node name="B" type="Marker2D" parent="Respawn"]
+position = Vector2(176, 428)
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 18.0
+offset_top = 12.0
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
+[node name="Curtain" type="ColorRect" parent="HUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.07,0)

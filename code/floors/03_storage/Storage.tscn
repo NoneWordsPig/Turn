@@ -1,9 +1,30 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/rooms/level_start.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/rooms/course_floor.gd" id="level"]
 [ext_resource type="Resource" path="res://floors/03_storage/Storage.tres" id="map"]
-[ext_resource type="PackedScene" path="res://floors/03_storage/StorageStart.tscn" id="start"]
 [ext_resource type="Script" path="res://scripts/rooms/floor_overview.gd" id="overview"]
+
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage01.tscn" id="Storage01"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage02.tscn" id="Storage02"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage07.tscn" id="Storage07"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage08.tscn" id="Storage08"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage09.tscn" id="Storage09"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage10.tscn" id="Storage10"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage11.tscn" id="Storage11"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage12.tscn" id="Storage12"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage13.tscn" id="Storage13"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage16.tscn" id="Storage16"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage18.tscn" id="Storage18"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/Storage21.tscn" id="Storage21"]
+
+[ext_resource type="PackedScene" path="res://floors/03_storage/StorageAnnex05.tscn" id="StorageAnnex05"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/StorageAnnex06.tscn" id="StorageAnnex06"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/StorageAnnex07.tscn" id="StorageAnnex07"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/StorageAnnex08.tscn" id="StorageAnnex08"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/StorageAnnex09.tscn" id="StorageAnnex09"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/StorageAnnex10.tscn" id="StorageAnnex10"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/StorageAnnex11.tscn" id="StorageAnnex11"]
+[ext_resource type="PackedScene" path="res://floors/03_storage/StorageAnnex13.tscn" id="StorageAnnex13"]
 
 [node name="Storage" type="Node2D"]
 script = ExtResource("level")
@@ -11,7 +32,65 @@ map = ExtResource("map")
 room_pan_seconds = 0.20
 room_pause_seconds = 0.24
 
-[node name="StorageStart" parent="." instance=ExtResource("start")]
+[node name="Storage01" parent="." instance=ExtResource("Storage01")]
+position = Vector2(0, 0)
+
+[node name="Storage02" parent="." instance=ExtResource("Storage02")]
+position = Vector2(1024, 0)
+
+[node name="Storage07" parent="." instance=ExtResource("Storage07")]
+position = Vector2(2048, 0)
+
+[node name="Storage08" parent="." instance=ExtResource("Storage08")]
+position = Vector2(3072, 0)
+
+[node name="StorageAnnex05" parent="." instance=ExtResource("StorageAnnex05")]
+position = Vector2(3072, -576)
+
+[node name="Storage09" parent="." instance=ExtResource("Storage09")]
+position = Vector2(3072, -1152)
+
+[node name="StorageAnnex06" parent="." instance=ExtResource("StorageAnnex06")]
+position = Vector2(3072, -1728)
+
+[node name="Storage10" parent="." instance=ExtResource("Storage10")]
+position = Vector2(3072, -2304)
+
+[node name="StorageAnnex07" parent="." instance=ExtResource("StorageAnnex07")]
+position = Vector2(4096, -2304)
+
+[node name="Storage11" parent="." instance=ExtResource("Storage11")]
+position = Vector2(4096, -1728)
+
+[node name="StorageAnnex08" parent="." instance=ExtResource("StorageAnnex08")]
+position = Vector2(4096, -1152)
+
+[node name="Storage12" parent="." instance=ExtResource("Storage12")]
+position = Vector2(4096, -576)
+
+[node name="StorageAnnex09" parent="." instance=ExtResource("StorageAnnex09")]
+position = Vector2(4096, 0)
+
+[node name="Storage13" parent="." instance=ExtResource("Storage13")]
+position = Vector2(5120, 0)
+
+[node name="StorageAnnex10" parent="." instance=ExtResource("StorageAnnex10")]
+position = Vector2(5120, 576)
+
+[node name="StorageAnnex11" parent="." instance=ExtResource("StorageAnnex11")]
+position = Vector2(5120, 1152)
+
+[node name="Storage16" parent="." instance=ExtResource("Storage16")]
+position = Vector2(6144, 1152)
+
+[node name="StorageAnnex13" parent="." instance=ExtResource("StorageAnnex13")]
+position = Vector2(6144, 576)
+
+[node name="Storage18" parent="." instance=ExtResource("Storage18")]
+position = Vector2(6144, 0)
+
+[node name="Storage21" parent="." instance=ExtResource("Storage21")]
+position = Vector2(7168, 0)
 
 [node name="Overview" type="Node2D" parent="."]
 z_index = 100

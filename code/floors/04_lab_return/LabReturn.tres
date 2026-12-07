@@ -1,8 +1,19 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="TurnLevelMap" format=3 uid="uid://baqnl2bale3os"]
 
-[ext_resource type="Script" path="res://scripts/rooms/level_map.gd" id="map"]
+[ext_resource type="Script" uid="uid://6c7ox4jau7iy" path="res://scripts/rooms/route.gd" id="2_g8k08"]
+[ext_resource type="Script" uid="uid://y8dlhn60pg6b" path="res://scripts/rooms/level_map.gd" id="map"]
+[ext_resource type="Script" uid="uid://b3lgryie0fjph" path="res://scripts/rooms/recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="labreturnannex08_ordered"]
+script = ExtResource("recipe")
+items = PackedStringArray("labreturnannex08_key1", "labreturnannex08_key3", "labreturnannex08_key0", "labreturnannex08_key2")
+output = &"labreturnannex08_ordered"
+mode = 2
+wrong_order = 1
+fault_flag = &"order_trip"
 
 [resource]
 script = ExtResource("map")
 layout = "res://floors/04_lab_return/LabReturn.tscn"
-first_room = "res://floors/04_lab_return/LabReturnStart.tscn"
+recipes = Array[ExtResource("recipe")]([SubResource("labreturnannex08_ordered")])
+first_room = "res://floors/04_lab_return/LabReturn01.tscn"

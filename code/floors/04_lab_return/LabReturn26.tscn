@@ -1,0 +1,226 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://interface/PaperReader.tscn" id="paper_reader"]
+
+[ext_resource type="Script" path="res://scripts/rooms/room.gd" id="room"]
+[ext_resource type="Resource" path="res://floors/04_lab_return/LabReturn.tres" id="map"]
+[ext_resource type="PackedScene" path="res://components/Player.tscn" id="player"]
+[ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Button.tscn" id="Button"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Detector.tscn" id="Detector"]
+[ext_resource type="PackedScene" path="res://components/Door.tscn" id="Door"]
+[ext_resource type="PackedScene" path="res://scenes/devices/FragileFloor.tscn" id="FragileFloor"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Goal.tscn" id="Goal"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Basin.tscn" id="Basin"]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
+
+[node name="LabReturn26" type="Node2D"]
+script = ExtResource("room")
+preview_map = ExtResource("map")
+bounds = Rect2(0, 0, 1024, 576)
+title = "最后一道沟"
+surface_skin = "lab"
+[node name="Surface" type="Node2D" parent="."]
+[node name="Terrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAAABEAAAAAAAAAAAABAAAAAAAAAAAAAAABAA4AAAAAAAAAAAABAA8AAAAAAAAAAAABABAAAAAAAAAAAAABABEAAAAAAAAAAAACAAAAAAAAAAAAAAACAA4AAAAAAAAAAAACAA8AAAAAAAAAAAACABAAAAAAAAAAAAACABEAAAAAAAAAAAADAAAAAAAAAAAAAAADAA4AAAAAAAAAAAADAA8AAAAAAAAAAAADABAAAAAAAAAAAAADABEAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAA4AAAAAAAAAAAAEAA8AAAAAAAAAAAAEABAAAAAAAAAAAAAEABEAAAAAAAAAAAAFAAAAAAAAAAAAAAAFAAEAAAAAAAAAAAAFAAIAAAAAAAAAAAAFAAMAAAAAAAAAAAAFAAQAAAAAAAAAAAAFAAUAAAAAAAAAAAAFAAYAAAAAAAAAAAAFAAcAAAAAAAAAAAAFAAgAAAAAAAAAAAAFAAkAAAAAAAAAAAAFAAoAAAAAAAAAAAAFAA4AAAAAAAAAAAAFABEAAAAAAAAAAAAGAAAAAAAAAAAAAAAGAA4AAAAAAAAAAAAGABEAAAAAAAAAAAAHAAAAAAAAAAAAAAAHAA4AAAAAAAAAAAAHABEAAAAAAAAAAAAIAAAAAAAAAAAAAAAIAA4AAAAAAAAAAAAIABEAAAAAAAAAAAAJAAAAAAAAAAAAAAAJAA4AAAAAAAAAAAAJABEAAAAAAAAAAAAKAAAAAAAAAAAAAAAKAA4AAAAAAAAAAAAKABEAAAAAAAAAAAALAAAAAAAAAAAAAAALABAAAAAAAAAAAAALABEAAAAAAAAAAAAMAAAAAAAAAAAAAAAMABAAAAAAAAAAAAAMABEAAAAAAAAAAAANAAAAAAAAAAAAAAANABAAAAAAAAAAAAANABEAAAAAAAAAAAAOAAAAAAAAAAAAAAAOABAAAAAAAAAAAAAOABEAAAAAAAAAAAAPAAAAAAAAAAAAAAAPABAAAAAAAAAAAAAPABEAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAA4AAAAAAAAAAAAQABEAAAAAAAAAAAARAAAAAAAAAAAAAAARAA4AAAAAAAAAAAARABEAAAAAAAAAAAASAAAAAAAAAAAAAAASABEAAAAAAAAAAAATAAAAAAAAAAAAAAATABEAAAAAAAAAAAAUAAAAAAAAAAAAAAAUABEAAAAAAAAAAAAVAAAAAAAAAAAAAAAVAA4AAAAAAAAAAAAVABEAAAAAAAAAAAAWAAAAAAAAAAAAAAAWAA4AAAAAAAAAAAAWABEAAAAAAAAAAAAXAAAAAAAAAAAAAAAXAA4AAAAAAAAAAAAXABEAAAAAAAAAAAAYAAAAAAAAAAAAAAAYAA4AAAAAAAAAAAAYABEAAAAAAAAAAAAZAAAAAAAAAAAAAAAZAA4AAAAAAAAAAAAZABEAAAAAAAAAAAAaAAAAAAAAAAAAAAAaAAEAAAAAAAAAAAAaAAIAAAAAAAAAAAAaAAMAAAAAAAAAAAAaAAQAAAAAAAAAAAAaAAUAAAAAAAAAAAAaAAYAAAAAAAAAAAAaAAcAAAAAAAAAAAAaAAgAAAAAAAAAAAAaAAkAAAAAAAAAAAAaAA4AAAAAAAAAAAAaAA8AAAAAAAAAAAAaABAAAAAAAAAAAAAaABEAAAAAAAAAAAAbAAAAAAAAAAAAAAAbAA4AAAAAAAAAAAAbAA8AAAAAAAAAAAAbABAAAAAAAAAAAAAbABEAAAAAAAAAAAAcAAAAAAAAAAAAAAAcAA4AAAAAAAAAAAAcAA8AAAAAAAAAAAAcABAAAAAAAAAAAAAcABEAAAAAAAAAAAAdAAAAAAAAAAAAAAAdAA4AAAAAAAAAAAAdAA8AAAAAAAAAAAAdABAAAAAAAAAAAAAdABEAAAAAAAAAAAAeAAAAAAAAAAAAAAAeAA4AAAAAAAAAAAAeAA8AAAAAAAAAAAAeABAAAAAAAAAAAAAeABEAAAAAAAAAAAAfAAAAAAAAAAAAAAAfAA4AAAAAAAAAAAAfAA8AAAAAAAAAAAAfABAAAAAAAAAAAAAfABEAAAAAAAAAAAA=")
+
+[node name="OneWayTerrain" type="TileMapLayer" parent="Surface"]
+tile_set = ExtResource("Surface")
+tile_map_data = PackedByteArray("AAAGAAgAAAAAAAEAAAAGAAoAAAAAAAEAAAAHAAYAAAAAAAEAAAAHAAgAAAAAAAEAAAAHAAoAAAAAAAEAAAAIAAQAAAAAAAEAAAAIAAYAAAAAAAEAAAAJAAQAAAAAAAEAAAAJAAwAAAAAAAEAAAAKAAQAAAAAAAEAAAAKAAwAAAAAAAEAAAALAAoAAAAAAAEAAAALAAwAAAAAAAEAAAAMAAoAAAAAAAEAAAANAAQAAAAAAAEAAAAOAAQAAAAAAAEAAAAPAAoAAAAAAAEAAAAQAAUAAAAAAAEAAAAQAAoAAAAAAAEAAAARAAUAAAAAAAEAAAARAAoAAAAAAAEAAAASAAgAAAAAAAEAAAATAAgAAAAAAAEAAAAUAAYAAAAAAAEAAAAVAAYAAAAAAAEAAAAWAAYAAAAAAAEAAAA=")
+
+[node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(176, 428)
+
+[node name="FragileFloor10" parent="Surface" instance=ExtResource("FragileFloor")]
+position = Vector2(416, 320)
+size_in_tiles = Vector2i(2, 1)
+
+[node name="FragileFloor11" parent="Surface" instance=ExtResource("FragileFloor")]
+position = Vector2(576, 224)
+size_in_tiles = Vector2i(2, 1)
+
+[node name="Button12" parent="Surface" instance=ExtResource("Button")]
+position = Vector2(272, 128)
+flag = &"crown"
+level_wide = false
+
+[node name="Logic15" parent="Surface" instance=ExtResource("Logic")]
+position = Vector2(768, 96)
+inputs = PackedStringArray("crown", "pilot")
+output = &"release"
+condition = 0
+
+[node name="Door16" parent="Surface" instance=ExtResource("Door")]
+position = Vector2(832, 320)
+channel = &"release"
+corner_origin = true
+size_in_tiles = Vector2(1, 4)
+
+[node name="Goal20" parent="Surface" instance=ExtResource("Goal")]
+position = Vector2(976, 448)
+
+[node name="SurfaceTip6_13_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(208, 441)
+direction = 0
+
+[node name="SurfaceTip10_13_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(336, 441)
+direction = 0
+
+[node name="SurfaceTip16_13_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(528, 441)
+direction = 0
+
+[node name="SurfaceTip17_13_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(560, 441)
+direction = 0
+
+[node name="SurfaceTip22_13_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(720, 441)
+direction = 0
+
+[node name="SurfaceTip23_13_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(752, 441)
+direction = 0
+
+[node name="SurfaceTip11_15_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(368, 505)
+direction = 0
+
+[node name="SurfaceTip12_15_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(400, 505)
+direction = 0
+
+[node name="SurfaceTip14_15_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(464, 505)
+direction = 0
+
+[node name="SurfaceTip15_15_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(496, 505)
+direction = 0
+
+[node name="SurfaceTip18_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(592, 537)
+direction = 0
+
+[node name="SurfaceTip19_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(624, 537)
+direction = 0
+
+[node name="SurfaceTip20_16_0" parent="Surface" instance=ExtResource("Spikes")]
+position = Vector2(656, 537)
+direction = 0
+
+[node name="HeadTank" parent="Surface" instance=ExtResource("Basin")]
+position = Vector2(352, 448)
+cells = Vector2i(5, 2)
+inlet = &"crown"
+fire = false
+
+[node name="Inner" type="Node2D" parent="."]
+visible = false
+[node name="Terrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAAABEAAAAAAAAAAAABAAAAAAAAAAAAAAABAA4AAAAAAAAAAAABAA8AAAAAAAAAAAABABAAAAAAAAAAAAABABEAAAAAAAAAAAACAAAAAAAAAAAAAAACAA4AAAAAAAAAAAACAA8AAAAAAAAAAAACABAAAAAAAAAAAAACABEAAAAAAAAAAAADAAAAAAAAAAAAAAADAA4AAAAAAAAAAAADAA8AAAAAAAAAAAADABAAAAAAAAAAAAADABEAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAA4AAAAAAAAAAAAEAA8AAAAAAAAAAAAEABAAAAAAAAAAAAAEABEAAAAAAAAAAAAFAAAAAAAAAAAAAAAFAA4AAAAAAAAAAAAFABEAAAAAAAAAAAAGAAAAAAAAAAAAAAAGABEAAAAAAAAAAAAHAAAAAAAAAAAAAAAHABEAAAAAAAAAAAAIAAAAAAAAAAAAAAAIABEAAAAAAAAAAAAJAAAAAAAAAAAAAAAJABEAAAAAAAAAAAAKAAAAAAAAAAAAAAAKABEAAAAAAAAAAAALAAAAAAAAAAAAAAALABEAAAAAAAAAAAAMAAAAAAAAAAAAAAAMABEAAAAAAAAAAAANAAAAAAAAAAAAAAANABEAAAAAAAAAAAAOAAAAAAAAAAAAAAAOABEAAAAAAAAAAAAPAAAAAAAAAAAAAAAPABEAAAAAAAAAAAAQAAAAAAAAAAAAAAAQABEAAAAAAAAAAAARAAAAAAAAAAAAAAARABEAAAAAAAAAAAASAAAAAAAAAAAAAAASABEAAAAAAAAAAAATAAAAAAAAAAAAAAATABEAAAAAAAAAAAAUAAAAAAAAAAAAAAAUABEAAAAAAAAAAAAVAAAAAAAAAAAAAAAVABEAAAAAAAAAAAAWAAAAAAAAAAAAAAAWABEAAAAAAAAAAAAXAAAAAAAAAAAAAAAXABEAAAAAAAAAAAAYAAAAAAAAAAAAAAAYABEAAAAAAAAAAAAZAAAAAAAAAAAAAAAZABEAAAAAAAAAAAAaAAAAAAAAAAAAAAAaAA4AAAAAAAAAAAAaABEAAAAAAAAAAAAbAAAAAAAAAAAAAAAbAA4AAAAAAAAAAAAbAA8AAAAAAAAAAAAbABAAAAAAAAAAAAAbABEAAAAAAAAAAAAcAAAAAAAAAAAAAAAcAA4AAAAAAAAAAAAcAA8AAAAAAAAAAAAcABAAAAAAAAAAAAAcABEAAAAAAAAAAAAdAAAAAAAAAAAAAAAdAA4AAAAAAAAAAAAdAA8AAAAAAAAAAAAdABAAAAAAAAAAAAAdABEAAAAAAAAAAAAeAAAAAAAAAAAAAAAeAA4AAAAAAAAAAAAeAA8AAAAAAAAAAAAeABAAAAAAAAAAAAAeABEAAAAAAAAAAAAfAAAAAAAAAAAAAAAfAA4AAAAAAAAAAAAfAA8AAAAAAAAAAAAfABAAAAAAAAAAAAAfABEAAAAAAAAAAAA=")
+
+[node name="OneWayTerrain" type="TileMapLayer" parent="Inner"]
+tile_set = ExtResource("Inner")
+tile_map_data = PackedByteArray("AAAGAA4AAAAAAAEAAAAHAA4AAAAAAAEAAAAIAA4AAAAAAAEAAAAJAAwAAAAAAAEAAAAKAAYAAAAAAAEAAAAKAAwAAAAAAAEAAAALAAYAAAAAAAEAAAALAAwAAAAAAAEAAAAMAAgAAAAAAAEAAAANAAgAAAAAAAEAAAANAAsAAAAAAAEAAAAOAAsAAAAAAAEAAAAPAAsAAAAAAAEAAAAQAAYAAAAAAAEAAAARAAYAAAAAAAEAAAARAA0AAAAAAAEAAAASAA0AAAAAAAEAAAAUAAcAAAAAAAEAAAAUAAsAAAAAAAEAAAAVAAcAAAAAAAEAAAAVAAsAAAAAAAEAAAAWAAsAAAAAAAEAAAAXAAkAAAAAAAEAAAAYAAkAAAAAAAEAAAAaAAwAAAAAAAEAAAAbAAwAAAAAAAEAAAA=")
+
+[node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
+position = Vector2(176, 428)
+collision_mask = 2
+modulate = Color(0.60,0.81,1,1)
+[node name="Detector14" parent="Inner" instance=ExtResource("Detector")]
+position = Vector2(320, 128)
+flag = &"pilot"
+mode = 2
+size_in_tiles = Vector2i(2, 2)
+required_flag = &"crown"
+
+[node name="InnerTip8_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(272, 537)
+direction = 0
+
+[node name="InnerTip9_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(304, 537)
+direction = 0
+
+[node name="InnerTip10_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(336, 537)
+direction = 0
+
+[node name="InnerTip11_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(368, 537)
+direction = 0
+
+[node name="InnerTip13_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(432, 537)
+direction = 0
+
+[node name="InnerTip14_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(464, 537)
+direction = 0
+
+[node name="InnerTip17_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(560, 537)
+direction = 0
+
+[node name="InnerTip18_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(592, 537)
+direction = 0
+
+[node name="InnerTip19_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(624, 537)
+direction = 0
+
+[node name="InnerTip22_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(720, 537)
+direction = 0
+
+[node name="InnerTip23_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(752, 537)
+direction = 0
+
+[node name="InnerTip24_16_0" parent="Inner" instance=ExtResource("Spikes")]
+position = Vector2(784, 537)
+direction = 0
+
+[node name="HotSwitchback" parent="Inner" instance=ExtResource("Basin")]
+position = Vector2(608, 256)
+cells = Vector2i(5, 5)
+inlet = &"crown"
+fire = true
+
+[node name="LastRecord" parent="Inner" instance=ExtResource("Record")]
+position = Vector2(336, 192)
+caption = "返程观测记录"
+body = ""
+
+[node name="Entries" type="Node2D" parent="."]
+[node name="Start" type="Node2D" parent="Entries"]
+[node name="A" type="Marker2D" parent="Entries/Start"]
+position = Vector2(176, 428)
+[node name="B" type="Marker2D" parent="Entries/Start"]
+position = Vector2(176, 428)
+[node name="Respawn" type="Node2D" parent="."]
+[node name="A" type="Marker2D" parent="Respawn"]
+position = Vector2(176, 428)
+[node name="B" type="Marker2D" parent="Respawn"]
+position = Vector2(176, 428)
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 18.0
+offset_top = 12.0
+[node name="Reader" parent="HUD" instance=ExtResource("paper_reader")]
+
+[node name="Curtain" type="ColorRect" parent="HUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03,0.05,0.07,0)

@@ -1,8 +1,8 @@
 extends SceneTree
 
 const TITLE := "res://main_menu/MainMenu.tscn"
-const OPENING := "res://floors/story/living/Chapter.tscn"
-const LAB := "res://floors/story/lab/Chapter.tscn"
+const OPENING := "res://floors/01_living/Living.tscn"
+const LAB := "res://floors/02_lab/Lab.tscn"
 const DOOR := preload("res://scenes/devices/FloorDoor.tscn")
 
 var session

@@ -188,6 +188,13 @@ func reset_motion() -> void:
 	queued_jump = false
 	queued_dash = false
 
+func launch_from_spring(speed: float) -> void:
+	velocity.y = -speed
+	steering_jump = false
+	can_jump = false
+	grace = 0.0
+	buffer = 0.0
+
 func sample_room_transition_input(upward_pause_delta := 0.0) -> void:
 	queued_jump = queued_jump or Input.is_action_just_pressed("jump")
 	queued_dash = queued_dash or Input.is_action_just_pressed("dash")
