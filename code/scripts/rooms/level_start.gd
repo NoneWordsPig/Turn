@@ -2,6 +2,7 @@ extends Node2D
 const Bindings = preload("res://main_menu/bindings.gd")
 ## 共边换房：先更新角色归属，再通知镜头和其他监听者。
 signal room_entered(actor: CharacterBody2D, previous: Node2D, destination: Node2D)
+signal checkpoint_reached
 const LevelMap = preload("res://scripts/rooms/level_map.gd")
 @export var map: LevelMap
 ## 普通共边换房的镜头移动时间（秒）。
@@ -69,7 +70,7 @@ func select_side(value: int, walked_across := false) -> void:
 	for room in rooms:
 		room.set_side(side)
 	active = residents[a if side == 1 else b]
-	a.visible = true
+	a.visible = side == 1 or active.show_surface_in_inner
 	a.modulate.a = 0.72 if side == 2 else 1.0
 	b.visible = side == 2
 	b.modulate = Color.WHITE
@@ -81,6 +82,7 @@ func select_side(value: int, walked_across := false) -> void:
 
 func special_travel(route) -> void:
 	var source = active
+	var previous = residents[a]
 	for destination in rooms:
 		if destination.scene_file_path != route.target_room:
 			continue
@@ -101,6 +103,8 @@ func special_travel(route) -> void:
 		source.busy = false
 		destination.busy = false
 		source.freeze(false)
+		if residents[a] != previous:
+			checkpoint_reached.emit()
 		return
 	source.tell("目标房间未放入当前 Level")
 
@@ -112,6 +116,38 @@ func place_at_entry(actor, destination: Node2D, entry: Node) -> void:
 
 func arrive_via_entry(actor, destination: Node2D, entry: Node) -> void:
 	place_at_entry(actor, destination, entry)
+
+func checkpoint_progress(room: Node2D) -> Dictionary:
+	var mirrors := {}
+	for other in rooms:
+		if other == room:
+			continue
+		for optic in other.initial_slash:
+			if optic.can_use() and optic.slash != other.initial_slash[optic]:
+				mirrors[str(get_path_to(optic))] = optic.slash
+	return {"flags": room.flags, "mirrors": mirrors}
+
+func restore_checkpoint(checkpoint: Dictionary) -> void:
+	var destination: Node2D
+	for room in rooms:
+		if room.scene_file_path == checkpoint.room:
+			destination = room
+			break
+	if destination == null:
+		return
+	var flags: Dictionary = checkpoint.get("flags", {})
+	for flag in flags:
+		if (flag is String or flag is StringName) and flags[flag] is bool:
+			destination.flags[StringName(flag)] = flags[flag]
+	var mirrors: Dictionary = checkpoint.get("mirrors", {})
+	for room in rooms:
+		for optic in room.initial_slash:
+			var saved: Variant = mirrors.get(str(get_path_to(optic)))
+			if optic.can_use() and saved is bool:
+				optic.slash = saved
+	for actor in [a, b]:
+		place_at_entry(actor, destination, destination.get_node("Entries/Start"))
+	select_side(1)
 
 func _on_room_entered(actor: CharacterBody2D, previous: Node2D, destination: Node2D) -> void:
 	if actor == (a if side == 1 else b):
@@ -154,8 +190,11 @@ func track(actor) -> void:
 		else:
 			continue
 		if next.has_point(probe):
+			var previous = residents[a]
 			residents[actor] = room
 			room_entered.emit(actor, old, room)
+			if residents[a] != previous:
+				checkpoint_reached.emit()
 			return
 	# 左右由墙体处理；没有下邻房的深坑按本房死亡处理。
 	var point: Vector2 = old.to_local(actor.global_position)

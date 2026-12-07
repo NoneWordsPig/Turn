@@ -11,6 +11,25 @@ func dials() -> void:
 	var room = await open_scene("res://floors/02_lab/LabAnnex04.tscn")
 	var a = room.get_node("Surface/ReferenceDial")
 	var b = room.get_node("Inner/ReturnDial")
+	room.set_side(2)
+	Input.action_press("jump")
+	await ticks(45)
+	Input.action_release("jump")
+	await ticks(4)
+	Input.action_press("left")
+	Input.action_press("jump")
+	for frame in 60:
+		if room.b.position.x <= 750:
+			break
+		await ticks(1)
+	Input.action_release("left")
+	Input.action_release("jump")
+	await ticks(25)
+	check(room.b.is_on_floor() and room.nearest() == b, "B reaches the return dial from the top of the right platform")
+	await use_control()
+	check(b.notch == 1, "B can move the return dial from the platform")
+	room.reset_local()
+	await ticks(8)
 	for i in 2:
 		await operate(room, a)
 	check(not room.flag_on("matched"), "final dial positions alone cannot skip the reference sample")
@@ -27,6 +46,36 @@ func dials() -> void:
 	room.reset_local()
 	await ticks(4)
 	check(room.flag_on("ref0") and room.flag_on("echo0") and not room.flag_on("sampled"), "both dials and the sample reset")
+
+func fork_exit() -> void:
+	var room = await open_scene("res://floors/02_lab/LabAnnex06.tscn")
+	var surface_lift = room.get_node("Surface/ShuttleLift34")
+	var inner_lift = room.get_node("Inner/ShuttleLift37")
+	var bridge: CollisionShape2D = room.get_node("Surface/Bridge31/CollisionShape2D")
+	room.set_side(2)
+	await stand(room.b, 400, 448)
+	await use_control()
+	check(room.flag_on("echo") and not room.flag_on("ray"), "the inner mirror lights the return window first")
+	await ticks(145)
+	check(surface_lift.distance == 0 and inner_lift.distance == 0, "the return window alone cannot move either lift")
+	room.set_side(1)
+	await stand(room.a, 620, 224)
+	await use_control()
+	await stand(room.a, 329, 224)
+	await use_control()
+	await stand(room.a, 592, 448)
+	await use_control()
+	check(room.flag_on("ray") and room.flag_on("straight") and room.flag_on("echo"), "both worlds' actual receivers are lit")
+	check(room.flag_on("release") and not room.flag_on("fork_landing") and bridge.disabled, "all three receivers power the lifts before A checks the bridge landing")
+	check(room.flag_on("passage_open"), "the same receiver combination opens the shaft")
+	await ticks(145)
+	check(surface_lift.distance > 10 and inner_lift.distance > 10, "both lifts move with the inner return beam still lit")
+	await stand(room.a, 432, 320)
+	check(not bridge.disabled, "the landing separately deploys the bridge")
+	room.set_side(2)
+	await use_control()
+	check(room.flag_on("ray") and room.flag_on("straight") and not room.flag_on("echo"), "turning the inner mirror away only darkens the return beam")
+	check(not surface_lift.shuttle_enabled and not inner_lift.shuttle_enabled, "surface light alone cannot start another lift trip")
 
 func exposure() -> void:
 	var room = await open_scene("res://floors/02_lab/Lab16.tscn")
@@ -82,6 +131,32 @@ func picking_wall() -> void:
 	await ticks(100)
 	check(room.flag_on("picked") and room.flag_on("mass"), "home contact releases the shaft with cargo still loaded")
 
+func ram_return() -> void:
+	var room = await open_scene("res://floors/03_storage/Storage09.tscn")
+	var lever = room.get_node("Inner/Lever5")
+	var piston = room.get_node("Surface/Piston2")
+	var crate = room.get_node("Surface/Crate1")
+	var bridge: CollisionShape2D = room.get_node("Surface/Bridge7/CollisionShape2D")
+	var surface_lift = room.get_node("Surface/ShuttleLift12")
+	var inner_lift = room.get_node("Inner/ShuttleLift15")
+	check(bridge.disabled and not surface_lift.shuttle_enabled and not inner_lift.shuttle_enabled,
+		"the empty scale powers neither the bridge nor the lifts")
+	await operate(room, lever)
+	await ticks(135)
+	check(is_equal_approx(piston.distance, 192.0) and room.flag_on("load") and not bridge.disabled,
+		"the first pull drives the box onto the scale and extends the bridge")
+	var parked: Vector2 = crate.position
+	await operate(room, lever)
+	await ticks(135)
+	check(not room.flag_on("send") and is_zero_approx(piston.distance), "the second pull returns the ram all the way home")
+	check(crate.position.distance_to(parked) < 1.0 and room.flag_on("load") and not bridge.disabled
+		and surface_lift.shuttle_enabled and inner_lift.shuttle_enabled,
+		"the parked crate keeps the bridge and both lifts powered after the ram retracts")
+	crate.restore()
+	await ticks(8)
+	check(not room.flag_on("load") and bridge.disabled and not surface_lift.shuttle_enabled and not inner_lift.shuttle_enabled,
+		"removing the crate cuts power to the route")
+
 func seals_and_key() -> void:
 	var room = await open_scene("res://floors/03_storage/Storage11.tscn")
 	var stamp = room.get_node("Surface/SealPress")
@@ -111,7 +186,7 @@ func shutter() -> void:
 	check(room.flag_on("ray"), "the return beam is lit before the shutter falls")
 	await operate(room, room.get_node("Surface/FieldLatch"))
 	room.set_side(2)
-	await stand(room.b, 752, 224)
+	await stand(room.b, 736, 224)
 	await ticks(95)
 	check(not room.flag_on("ray") and room.flag_on("closed") and room.flag_on("return_phase"), "the shutter itself intercepts the beam")
 	await stand(room.b, 176, 448)
@@ -163,9 +238,11 @@ func run() -> void:
 	await carriage_brake()
 	await witness_window()
 	await dials()
+	await fork_exit()
 	await exposure()
 	await anchors()
 	await picking_wall()
+	await ram_return()
 	await seals_and_key()
 	await shutter()
 	unload_current_scene()

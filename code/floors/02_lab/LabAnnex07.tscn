@@ -53,7 +53,7 @@ lift_speed = 700
 position = Vector2(368, 441)
 
 [node name="Spikes6" parent="Surface" instance=ExtResource("Spikes")]
-position = Vector2(592, 441)
+position = Vector2(592, 505)
 
 [node name="Spikes7" parent="Surface" instance=ExtResource("Spikes")]
 position = Vector2(752, 441)

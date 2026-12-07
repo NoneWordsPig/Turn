@@ -41,6 +41,12 @@ func test_crane() -> void:
 	var room = await open_scene("res://floors/03_storage/Storage10.tscn")
 	var ferry = room.get_node("Surface/Elevator1")
 	var lift = room.get_node("Surface/TransferHoist")
+	var sensor = room.get_node("Surface/Detector3")
+	var terrain: TileMapLayer = room.get_node("Surface/Terrain")
+	var face: Vector2 = sensor.position + sensor.get_node("CollisionShape2D").position + sensor.face_offset
+	var cell := terrain.local_to_map(face)
+	check(face.is_equal_approx(terrain.map_to_local(cell)) and terrain.get_cell_source_id(cell) == -1
+		and terrain.get_cell_source_id(cell + Vector2i.DOWN) >= 0, "the arrival sensor sits on the landing without clipping into it")
 	await stand(room.a,320,429)
 	await tap("turn")
 	await stand(room.b,550,288)
@@ -52,7 +58,7 @@ func test_crane() -> void:
 	check(ferry.distance>375 and room.a.position.x>680,"B drives A across the loading pit")
 	await tap("turn")
 	await use_control()
-	check(room.flag_on("cab_ready"),"A enables B's second handle from the arrival deck")
+	check(room.flag_on("cab_ready") and not room.flag_on("arrived"),"A enables the second handle while the exit stays locked")
 	await walk_to(room.a,777)
 	await tap("turn")
 	await stand(room.b,550,288)
@@ -75,7 +81,11 @@ func jump_envelope() -> void:
 	var actor = room.a
 	var first = room.get_node("Surface/Bridge3")
 	var second = room.get_node("Surface/Bridge4")
-	var edge: float = first.position.x + first.size_in_tiles.x * 32
+	var terrain: TileMapLayer = room.get_node("Surface/Terrain")
+	var handoff_lip := roundi(first.position.x / 32 + first.size_in_tiles.x)
+	while terrain.get_cell_source_id(Vector2i(handoff_lip, 14)) >= 0:
+		handoff_lip += 1
+	var edge := handoff_lip * 32.0
 	# Measure horizontal displacement until the character can no longer land
 	# at launch height. Start running at full speed and sweep the dash frame.
 	var farthest := 0.0
@@ -99,7 +109,6 @@ func jump_envelope() -> void:
 	# Include character width and maximum coyote runout for edge takeoff/landing.
 	var box: RectangleShape2D = actor.get_node("CollisionShape2D").shape
 	var allowance: float = box.size.x + actor.run_speed * actor.coyote_time
-	var terrain: TileMapLayer = room.get_node("Surface/Terrain")
 	var solid_lip := 0
 	while terrain.get_cell_source_id(Vector2i(solid_lip,14))>=0:
 		solid_lip+=1
@@ -107,8 +116,8 @@ func jump_envelope() -> void:
 	while terrain.get_cell_source_id(Vector2i(far_lip,14))<0:
 		far_lip+=1
 	var direct_gap: float = far_lip*32-edge
-	check(direct_gap>farthest+allowance and second.position.x-solid_lip*32>farthest+allowance,"neither half can skip the airborne relay")
-	print("Level-height jump/dash sweep: ",snappedf(farthest,0.1)," px + ",snappedf(allowance,0.1)," edge allowance; first platform to bank ",direct_gap," px")
+	check(direct_gap>farthest+allowance and second.position.x-solid_lip*32>farthest+allowance,"neither bank can bypass the bridge handoff")
+	print("Level-height jump/dash sweep: ",snappedf(farthest,0.1)," px + ",snappedf(allowance,0.1)," edge allowance; handoff ledge to bank ",direct_gap," px")
 
 func room_retry() -> void:
 	var floor_node = await open_scene(FLOORS[2])

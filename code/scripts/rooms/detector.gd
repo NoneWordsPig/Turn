@@ -8,6 +8,11 @@ const FACE := preload("res://assets/art/mechanisms/grid/detector.png")
 @export var accept_crates := true
 @export var airborne_only := false
 @export var face_texture: Texture2D = FACE
+@export var face_offset := Vector2.ZERO:
+	set(value):
+		face_offset = value
+		if is_node_ready():
+			update_region()
 @export var anchor_art: SpriteFrames
 var skin: AnimatedSprite2D
 @export var show_texture := true:
@@ -33,7 +38,7 @@ func update_region() -> void:
 	$CollisionShape2D.shape.size = size_px
 	$CollisionShape2D.position = size_px * 0.5
 	if skin:
-		skin.position = size_px * 0.5
+		skin.position = size_px * 0.5 + face_offset
 	queue_redraw()
 
 func sample(room) -> void:
@@ -63,4 +68,4 @@ func _draw() -> void:
 		draw_rect(rect, Color(0.35, 0.8, 0.8, 0.12))
 		draw_rect(rect, Color("#78aead"), false, 1)
 	if show_texture and not anchor_art:
-		draw_texture(face_texture, rect.get_center() - Vector2(16,16), Color.WHITE if not occupied else Color("#b4ffd4"))
+		draw_texture(face_texture, rect.get_center() + face_offset - Vector2(16,16), Color.WHITE if not occupied else Color("#b4ffd4"))

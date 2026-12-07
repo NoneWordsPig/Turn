@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://seok0a8rv5ul" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
 [ext_resource type="TileSet" uid="uid://dsrjseyr2vypx" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="LivingAnnex01" type="Node2D" unique_id=707095211]
 script = ExtResource("room")
@@ -26,7 +27,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAIAAQAAAAA
 tile_set = ExtResource("Surface")
 
 [node name="OneWayTerrain" type="TileMapLayer" parent="Surface" unique_id=76845605]
-tile_map_data = PackedByteArray("AAABAA4AAQAAAAEAAAABABAAAQAAAAEAAAA=")
+tile_map_data = PackedByteArray("AAABAA4AAQAAAAEAAAABABAAAQAAAAEAAAAOAAwAAQAAAAEAAAAOAAYAAQAAAAEAAAA=")
 tile_set = ExtResource("Surface")
 
 [node name="A" parent="Surface" unique_id=1823952303 groups=["room_actors"] instance=ExtResource("player")]
@@ -68,6 +69,12 @@ metadata/device_id = 8
 [node name="SpikesRight" parent="Surface" unique_id=1171578890 instance=ExtResource("9_4muhe")]
 position = Vector2(775, 400)
 metadata/device_id = 9
+
+[node name="L1_02" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(720, 384)
+flag = &"L1_02"
+caption = "值班交接表（未写完）"
+body = "02:45，气压正常。二层来话，三点做全站标定，请各层归位红牌试装件。02:58，柜底传来一声闷响，隔着鞋底也能感觉到。下一行只写了个「交」字，蓝色笔道一直拖出了纸边。"
 
 [node name="Inner" type="Node2D" parent="." unique_id=574681989]
 visible = false

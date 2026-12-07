@@ -1,5 +1,5 @@
 extends SceneTree
-## 校验主菜单上的实房、回访地形，以及跑跳途中交给 B 扳动开关的时间窗。
+## 校验主菜单上的实房、回访地形和双角色换桥的流程。
 const FLOORS := [
 	"res://floors/01_living/Living.tscn", "res://floors/02_lab/Lab.tscn",
 	"res://floors/03_storage/Storage.tscn", "res://floors/04_lab_return/LabReturn.tscn"
@@ -175,11 +175,11 @@ func floor_exits(from_title := false) -> void:
 		check(floor_node.scene_file_path == FLOORS[i], "arrived at real floor %d" % (i+1))
 		var last
 		for room in floor_node.rooms:
-			if not room.floor_doors.is_empty() or room.devices.any(func(n): return n.is_in_group("stations") and n.kind == 4):
+			if not room.floor_doors.is_empty():
 				last = room
 				break
 		var actor = floor_node.a
-		var exit_device = last.floor_doors[0] if i < 3 else last.get_node("Surface").get_children().filter(func(n): return n.is_in_group("stations") and n.kind == 4)[0]
+		var exit_device = last.floor_doors[0]
 		floor_node.residents[actor] = last
 		floor_node.select_side(1)
 		actor.global_position = exit_device.global_position + Vector2(-42,-20)
@@ -200,24 +200,17 @@ func floor_exits(from_title := false) -> void:
 				check(false, "placed exit failed at floor %d" % (i+1))
 				return
 		else:
-			await tap("interact")
-			check(floor_node.completed, "final console completes the course")
-			await tap("interact")
 			if from_title:
-				check(paused and floor_node.memory.scene_index == 4, "final console plays the ending")
+				check(floor_node.completed and paused and floor_node.memory.scene_index == 4, "walking into the departure door plays the ending")
 				var memory = floor_node.memory
-				check(memory.film.stream == memory.FOREST_LIGHT, "forest light opens the ending")
-				check(memory.ending_music.playing, "the main route starts the ending music")
-				for frame in 420:
-					await ticks(1)
-					if not is_instance_valid(memory) or memory.film.stream == memory.FOREST_CAT:
-						break
-				check(is_instance_valid(memory) and memory.film.stream == memory.FOREST_CAT, "forest cat follows automatically")
-				check(is_instance_valid(memory) and memory.ending_music.playing, "the ending music continues across the natural cut")
-				for frame in 600:
+				check(memory.film.stream.resource_path == "res://assets/narrative/ending.ogv", "the departure door plays the ending film")
+				var score: AudioStreamPlayer = memory.ending_music
+				check(score.playing and score.stream.resource_path.ends_with("Beneath_the_Wooden_Bough.mp3"), "the main route starts the ending music")
+				for frame in 60 * 55:
 					await ticks(1)
 					if current_scene and current_scene.scene_file_path == session.MENU_SCENE:
 						break
+				check(not is_instance_valid(score), "the ending music leaves with the film")
 			check(current_scene.scene_file_path == "res://main_menu/MainMenu.tscn", "finish returns to title")
 	if from_title:
 		check(session.read_slot(1).level == FLOORS.back(), "final floor saved")
@@ -252,14 +245,8 @@ func revisited_routes() -> void:
 	check(room.flag_on("c1"), "B reaches the stair button at %s" % room.b.position)
 	await walk_to(room.b, 1176)
 	await tap("turn")
-	for lip in [233,393]:
-		await walk_to(room.a, lip)
-		Input.action_press("right")
-		Input.action_press("jump")
-		await ticks(40)
-		Input.action_release("jump")
-		Input.action_release("right")
-		await ticks(4)
+	await walk_to(room.a, 520)
+	check(room.a.is_on_floor() and absf(room.a.position.y - 428) < 2, "the rebuilt approach is level across both former recesses")
 	await walk_to(room.a, 982)
 	await tap("interact")
 	check(room.flag_on("c2"), "revisited mirror opens the first gate")
@@ -305,14 +292,20 @@ func check_floor_terrain(rooms: Array, check_each_world: bool) -> void:
 		check(not paired.has(pair), "%s repeats both worlds of %s" % [room.name, paired.get(pair, "")])
 		paired[pair] = room.name
 
-# Revisited laboratories share their structure outside the rebuilt door jambs
-# and service trenches. Compare those unchanged parts of the actual tile maps.
-func renovated_socket(number: int, cell: Vector2i) -> bool:
+# Revisited laboratories retain their shell and landmarks around the authored
+# door jambs, flooring and service decks.
+func renovated_surface(number: int, cell: Vector2i) -> bool:
 	match number:
-		2: return cell.x == 18 or (cell.y >= 14 and (cell.x in range(12, 15) or cell.x in range(20, 23)))
-		8: return cell.x == 41 or (cell.y >= 14 and (cell.x in range(26, 29) or cell.x in range(35, 37)))
-		15: return cell.x in [17, 18]
-		18: return cell.x == 40
+		2:
+			return (cell.x == 18 or (cell.y >= 14 and (cell.x in range(12, 15) or cell.x in range(20, 23)))
+				or (cell.y == 13 and cell.x in [22, 23]) or (cell.y == 12 and cell.x in range(24, 29)))
+		8:
+			return (cell.x == 41 or (cell.y >= 14 and (cell.x in range(26, 29) or cell.x in range(35, 37)))
+				or (cell.y in range(14, 17) and cell.x in range(8, 15)))
+		15:
+			return cell.x in [17, 18] or (cell.y in [14, 15] and (cell.x in range(13, 16) or cell.x in [21, 22]))
+		18:
+			return cell.x == 40 or (cell.y in range(12, 17) and (cell.x in range(23, 27) or cell.x in range(34, 38)))
 	return false
 
 func read_archives(room, found: Dictionary) -> void:
@@ -345,7 +338,7 @@ func run() -> void:
 		var footprints := {}
 		var vertical := 0
 		var doors := 0
-		var goals := 0
+		var endings := 0
 		for room in rooms:
 			single_rooms.append(room.scene_file_path)
 			var rect := Rect2(room.position + room.bounds.position, room.bounds.size)
@@ -373,11 +366,11 @@ func run() -> void:
 			for node in room.get_node("Surface").get_children():
 				if node.is_in_group("floor_doors"):
 					doors += 1
-				if node.is_in_group("stations") and node.kind == 4:
-					goals += 1
-		check(rooms.size() == 20 and rooms.front().scene_file_path == floor_node.map.first_room, "20 playable rooms and correct floor entry")
+				if node.is_in_group("ending_doors"):
+					endings += 1
+		check(rooms.size() == (15 if floor_index == 3 else 20) and rooms.front().scene_file_path == floor_node.map.first_room, "playable rooms and correct floor entry")
 		check(vertical >= 6, "floor lacks vertical circulation")
-		check(doors == int(floor_index < 3) and goals == int(floor_index == 3), "missing end of floor")
+		check(doors == 1 and endings == int(floor_index == 3), "missing end of floor")
 		total += rooms.size()
 		floor_node.free()
 	for pair in [[2,3], [4,7], [8,12], [15,17], [18,22]]:
@@ -389,13 +382,13 @@ func run() -> void:
 			var returned: Array = revisit.get_node(path).get_used_cells()
 			var footprint := {}
 			for cell in original + returned:
-				if path != "Surface/Terrain" or not renovated_socket(pair[0], cell):
+				if path != "Surface/Terrain" or not renovated_surface(pair[0], cell):
 					footprint[cell] = true
 			var same := 0
 			for cell in original:
 				if footprint.has(cell) and revisit.get_node(path).get_cell_source_id(cell) == lab.get_node(path).get_cell_source_id(cell) and revisit.get_node(path).get_cell_atlas_coords(cell) == lab.get_node(path).get_cell_atlas_coords(cell):
 					same += 1
-			check(same >= 0.95 * footprint.size(), "revisit keeps terrain outside device sockets %s %s" % [pair,path])
+			check(same >= 0.95 * footprint.size(), "revisit keeps the lab structure around renovated areas %s %s" % [pair,path])
 		lab.free()
 		revisit.free()
 	print("Checked ", total, " rooms and five pairs of revisited layouts")
@@ -417,46 +410,23 @@ func run() -> void:
 	print("Checked solo respawns in ", single_rooms.size(), " rooms")
 	await first_lessons()
 	var room = await open_scene("res://floors/04_lab_return/LabReturn02.tscn")
-	await tap("turn")
-	await walk_to(room.b, 250)
-	await tap("interact")
-	await ticks(24)
-	check(not room.flag_on("c1"), "the runway cannot pre-arm the second platform")
-	await tap("turn")
-	await walk_to(room.a, 108)
-	Input.action_press("right")
-	Input.action_press("jump")
-	await ticks(48)
-	Input.action_release("jump")
-	check(room.a.is_on_floor() and room.a.position.x > 192, "first jump lands on unpowered bridge")
-	await walk_to(room.a, 305)
-	Input.action_press("right")
-	Input.action_press("jump")
-	await ticks(4)
-	await tap("turn")
-	Input.action_release("right")
-	await tap("interact")
-	await ticks(7)
-	check(room.flag_on("c1") and not room.a.is_on_floor(), "B changes the bridge while A is airborne")
-	await tap("turn")
-	Input.action_press("right")
-	await ticks(4)
-	await tap("dash")
-	await ticks(26)
-	Input.action_release("jump")
-	Input.action_release("right")
+	await switch_bridges(room)
+	Input.action_press("left")
+	await ticks(30)
+	Input.action_release("left")
+	await ticks(100)
+	check(room.a.is_on_floor() and room.a.position.x < 128, "falling returns A to the start bank")
+	check(not room.flag_on("c1") and not room.get_node("Surface/Bridge3/CollisionShape2D").disabled, "falling restores the first bridge for another try")
+	await bridge_handoff(room)
+	var level = await open_scene(FLOORS[3])
+	room = level.get_node("LabReturn02")
+	for actor in [level.a, level.b]:
+		level.place_at_entry(actor, room, room.get_node("Entries/Start"))
+	level.select_side(1)
 	await ticks(8)
-	check(room.a.is_on_floor() and room.a.position.x > 480 and room.a.position.x < 608, "A lands on the opposite bridge at %s" % room.a.position)
-	await walk_to(room.a,598)
-	Input.action_press("right")
-	Input.action_press("jump")
-	await ticks(19)
-	await tap("dash")
-	await ticks(40)
-	Input.action_release("jump")
-	Input.action_release("right")
-	await ticks(12)
-	check(room.a.is_on_floor() and room.a.position.x >= 768,"reach the far bank after the relay")
+	await bridge_handoff(room)
+	await walk_to(level.a, room.global_position.x + room.bounds.end.x + 24)
+	check(level.residents[level.a] == level.get_node("LabReturn03"), "A can continue into the next room")
 	await revisited_routes()
 	await coupled_rooms()
 	await floor_exits()
@@ -465,3 +435,53 @@ func run() -> void:
 	await ticks(12)
 	print("Course checks: ", errors, " failures")
 	quit(1 if errors else 0)
+
+func switch_bridges(room) -> void:
+	var offset: float = room.global_position.x
+	await tap("turn")
+	await walk_to(room.b, offset + 250)
+	await tap("interact")
+	await ticks(24)
+	check(not room.flag_on("c1"), "B cannot switch the bridges while A is on the starting bank")
+	await tap("turn")
+	await walk_to(room.a, offset + 108)
+	Input.action_press("right")
+	Input.action_press("jump")
+	await ticks(48)
+	Input.action_release("jump")
+	check(room.a.is_on_floor() and room.to_local(room.a.global_position).x > 192, "first jump lands on the initial bridge")
+	await walk_to(room.a, offset + 305)
+	await ticks(35)
+	check(room.a.is_on_floor() and room.flag_on("handoff_ready"), "A can wait on the handoff ledge")
+	await tap("turn")
+	await tap("interact")
+	await ticks(80)
+	check(room.flag_on("c1") and room.a.is_on_floor(), "B switches bridges while A waits safely")
+	check(room.get_node("Surface/Bridge3/CollisionShape2D").disabled, "the original bridge retracts")
+	check(not room.get_node("Surface/Bridge4/CollisionShape2D").disabled, "the forward bridge stays extended")
+	await tap("turn")
+
+func bridge_handoff(room) -> void:
+	await switch_bridges(room)
+	var offset: float = room.global_position.x
+	await walk_to(room.a, offset + 338)
+	Input.action_press("right")
+	Input.action_press("jump")
+	await ticks(18)
+	await tap("dash")
+	await ticks(26)
+	Input.action_release("jump")
+	Input.action_release("right")
+	await ticks(8)
+	var landing: Vector2 = room.to_local(room.a.global_position)
+	check(room.a.is_on_floor() and landing.x > 480 and landing.x < 608, "A lands on the second bridge at %s" % landing)
+	await walk_to(room.a, offset + 598)
+	Input.action_press("right")
+	Input.action_press("jump")
+	await ticks(19)
+	await tap("dash")
+	await ticks(40)
+	Input.action_release("jump")
+	Input.action_release("right")
+	await ticks(12)
+	check(room.a.is_on_floor() and room.to_local(room.a.global_position).x >= 768, "A reaches the far bank")

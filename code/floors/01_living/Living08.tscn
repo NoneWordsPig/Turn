@@ -8,6 +8,7 @@
 [ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
 
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="Living08" type="Node2D"]
 script = ExtResource("room")
@@ -22,7 +23,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAIAAQAAAAA
 
 [node name="OneWayTerrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")
-tile_map_data = PackedByteArray("AAABAAEAAQAAAAEAAAACAAIAAQAAAAEAAAAIAA0AAQAAAAEAAAAJAA0AAQAAAAEAAAALAAwAAQAAAAEAAAAMAAwAAQAAAAEAAAAPAA0AAQAAAAEAAAAQAA0AAQAAAAEAAAARAA0AAQAAAAEAAAATAAwAAQAAAAEAAAAUAAwAAQAAAAEAAAAcAA4AAQAAAAEAAAAcABAAAQAAAAEAAAA=")
+tile_map_data = PackedByteArray("AAABAAEAAQAAAAEAAAACAAIAAQAAAAEAAAAIAA0AAQAAAAEAAAAJAA0AAQAAAAEAAAALAAwAAQAAAAEAAAAMAAwAAQAAAAEAAAAPAA0AAQAAAAEAAAAQAA0AAQAAAAEAAAARAA0AAQAAAAEAAAATAAwAAQAAAAEAAAAUAAwAAQAAAAEAAAAcAA4AAQAAAAEAAAAcABAAAQAAAAEAAAAUAA4AAQAAAAEAAAA=")
 
 [node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(848, 428)
@@ -50,6 +51,12 @@ direction = 0
 [node name="SurfaceTip18_14_0" parent="Surface" instance=ExtResource("Spikes")]
 position = Vector2(592, 473)
 direction = 0
+
+[node name="L1_05" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(144, 448)
+flag = &"L1_05"
+caption = "宿舍床头日记"
+body = "轮班第七周，腰又疼了。真想把这副要吃饭要睡觉的身体留在床上，自己去食堂。可是点完菜，谁替我尝第一口？二楼的人总说能把念头放出去。明天见面，我倒想问问他们怎么回来。"
 
 [node name="Inner" type="Node2D" parent="."]
 visible = false

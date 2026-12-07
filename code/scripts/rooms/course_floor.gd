@@ -32,6 +32,8 @@ func _ready() -> void:
 func advance_floor() -> void:
 	if memory:
 		_play_memory(floor_number)
+	elif map.next_floor.is_empty():
+		get_node("/root/GameSession").return_to_title()
 	else:
 		super()
 

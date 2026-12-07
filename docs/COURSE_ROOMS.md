@@ -1,6 +1,6 @@
 # 机制路线房间索引
 
-四层主线各有 20 间，共 80 间。下表按首次游玩的推荐顺序排列，房间之间的方向和侧路见后面的连接表。点击房名可查看独立场景，在 Godot 打开该场景后按 F6 即可单独试玩。要测试两个房间之间的往返，请打开所在楼层的整层场景后按 F6。
+前三层各有 20 间，异变实验区有 15 间，主线共 75 间。下表按首次游玩的推荐顺序排列，房间之间的方向和侧路见后面的连接表。点击房名可查看独立场景，在 Godot 打开该场景后按 F6 即可单独试玩。要测试两个房间之间的往返，请打开所在楼层的整层场景后按 F6。
 
 现有关卡的贴图修复、窗口验证和逐房玩法判断见[80 房质量审查](COURSE_QUALITY_REVIEW.md)。下一轮机关设计沿用下表房序，各房计划加入的玩法见[新增机关逐房分配](MECHANISM_ROOM_PLAN.md)。
 
@@ -21,27 +21,28 @@
 | 13 | [第一道裂纹](../code/floors/01_living/Living09.tscn) | [逆折双镜](../code/floors/02_lab/LabAnnex07.tscn) | [锁步顶杆](../code/floors/03_storage/StorageAnnex09.tscn) | [盲角渡台](../code/floors/04_lab_return/LabReturnAnnex09.tscn) |
 | 14 | [三折裂层](../code/floors/01_living/LivingAnnex05.tscn) | [同频校准](../code/floors/02_lab/Lab15.tscn) | [二次核验](../code/floors/03_storage/Storage13.tscn) | [破壁取位](../code/floors/04_lab_return/LabReturn15.tscn) |
 | 15 | [冲破薄墙](../code/floors/01_living/Living10.tscn) | [光栅小径](../code/floors/02_lab/Lab16.tscn) | [两人接货](../code/floors/03_storage/StorageAnnex10.tscn) | [双槽天井](../code/floors/04_lab_return/LabReturn17.tscn) |
-| 16 | [初次换手](../code/floors/01_living/Living12.tscn) | [行进光闸](../code/floors/02_lab/LabAnnex08.tscn) | [卸货后封舱](../code/floors/03_storage/StorageAnnex11.tscn) | [反照重台](../code/floors/04_lab_return/LabReturnAnnex12.tscn) |
-| 17 | [脚下的按钮](../code/floors/01_living/Living14.tscn) | [折线转运](../code/floors/02_lab/Lab17.tscn) | [顶杆的两面](../code/floors/03_storage/Storage16.tscn) | [逆向联程](../code/floors/04_lab_return/LabReturn21.tscn) |
-| 18 | [冷却池](../code/floors/01_living/Living15.tscn) | [双室对焦](../code/floors/02_lab/Lab18.tscn) | [悬挑取货](../code/floors/03_storage/StorageAnnex13.tscn) | [分束逆流](../code/floors/04_lab_return/LabReturn22.tscn) |
-| 19 | [桥下回收](../code/floors/01_living/LivingAnnex08.tscn) | [两侧串光](../code/floors/02_lab/LabAnnex09.tscn) | [移动高台](../code/floors/03_storage/Storage18.tscn) | [末段接线](../code/floors/04_lab_return/LabReturn25.tscn) |
-| 20 | [生活区环廊](../code/floors/01_living/Living21.tscn) | [末端分束](../code/floors/02_lab/Lab21.tscn) | [总装落井](../code/floors/03_storage/Storage21.tscn) | [最后一道沟](../code/floors/04_lab_return/LabReturn26.tscn) |
+| 16 | [初次换手](../code/floors/01_living/Living12.tscn) | [行进光闸](../code/floors/02_lab/LabAnnex08.tscn) | [卸货后封舱](../code/floors/03_storage/StorageAnnex11.tscn) |  |
+| 17 | [脚下的按钮](../code/floors/01_living/Living14.tscn) | [折线转运](../code/floors/02_lab/Lab17.tscn) | [顶杆的两面](../code/floors/03_storage/Storage16.tscn) |  |
+| 18 | [冷却池](../code/floors/01_living/Living15.tscn) | [双室对焦](../code/floors/02_lab/Lab18.tscn) | [悬挑取货](../code/floors/03_storage/StorageAnnex13.tscn) |  |
+| 19 | [桥下回收](../code/floors/01_living/LivingAnnex08.tscn) | [两侧串光](../code/floors/02_lab/LabAnnex09.tscn) | [移动高台](../code/floors/03_storage/Storage18.tscn) |  |
+| 20 | [生活区环廊](../code/floors/01_living/Living21.tscn) | [末端分束](../code/floors/02_lab/Lab21.tscn) | [总装落井](../code/floors/03_storage/Storage21.tscn) |  |
 
 <!-- route atlas -->
 ### 推荐试玩
 
 - **四房光路**沿实验区的 `Lab17 → Lab18 → LabAnnex09 → Lab21` 横穿三个房间边界。在 `Lab18`，A 调两处分光角度，B 经刺道到高架核验按钮。里侧接线图标出了两组接收器各自应当亮起的一端。下一间转动弯头，把来光从下方排放口引向上方棱镜，B 登到另一侧的阀台给 A 的热区放水。最后一间同时读取远端来光和本房的镜阵。单测整条线路时请运行 `02_lab/Lab.tscn`。
-- **实验区第 16 间「行进光闸」**。A 从右下方借新踏板跳上第二层，再沿高台向左按下按钮。B 从右井跳上里侧踏沿，向左冲刺到上层平台，逐级跳到感应器。两处信号齐备后，检修门和中央井盖一起开启。中央落口通往 `Lab17` 的高层踏面。
-- **总装落井**在仓库最后一间。上半段沿用装箱、开电梯和高处验收。下半段的两条刺井各有四排错开的拦板。先看下一排的干净边沿，收住横移，再从边端迈出。B 要在井底开排气按钮，A 才能走进底部换层门。排气后可从井底左侧坐维修升降台回去。
-- **末段接线**在第四层倒数第二间。A 把棱镜对准上方目标，然后从箱子右侧把箱子推到棱镜和直通接收器之间。上端有光、直通末端处于阴影时，里侧火槽才会冷却。B 越过火槽登上验压台，A 的门随之打开。
+- **实验区第 16 间「行进光闸」**。A 先到中台感应器，B 从右下方跳上两级踏板，按下预置井闸的按钮。A 再去按左侧按钮。B 沿右墙上行，借新踏板向左过渡，逐级跳到感应器后开启检修门和中央井盖。中央落口通往 `Lab17` 的高层踏面。
+- **总装落井**在仓库最后一间。上半段沿用装箱、开电梯和高处验收。下半段的两条刺井各有四排错开的拦板。先看下一排的干净边沿，收住横移，再从边端迈出。B 到井底左侧排气并启动回程梯，乘梯去上站解除出口联锁。A 从井底换层门离开。
+- **双槽天井**是最后一间。完成双槽配重后，A 走进右侧登艇门即播放结局。
 
 | 房间 | 首次通关时的关键动作 |
 | --- | --- |
 | 生活区 · 沿窗上行 | 从下方入口向对侧攀升，在一格厚的檐板上横移到天窗口，再跳入上房。回来时可以沿整条斜廊下降。 |
 | 生活区 · 冷却池 | A 在右岸放水。里侧火光熄灭后水面仍会冒蒸汽，等水位涨满，B 再走过池底，到另一岸开启 A 脚下的出水舱盖。 |
+| 生活区 · 生活区环廊 | A 留在踏板上为 B 搭桥。B 过桥按下接力按钮，上层桥保持伸出，下层检修桥同时放下。A 蹲过低梁，在落地台打开实验区闸门。 |
 | 仓库区 · 两段行车 | A 站上货车，B 操纵横移。抵达交接点后 A 按舱钮，给 B 开通第二只手柄。A 换乘升降台，B 将其送入高处验收区。 |
 | 重返实验区 · 岔路回台 | 四根柱子的高度给出 2、4、1、3 的顺序。错按会抽走脚下格栅。A 从回程沟爬回第二键，B 过柱顶去第四键，再分别由 A 和 B 回折按第一、第三键开井。 |
-| 重返实验区 · 断桥换手 | 先让 B 就位。A 从第一踏板起跳，空中侦测区给 B 的拉杆通电。交给 B 换桥，再切回 A 冲刺落上第二踏板，最后跳向右岸。 |
+| 重返实验区 · 断桥换手 | 先让 B 到拉杆旁。A 越过第一段桥，站上固定交接台给拉杆通电。B 收起第一段并展开第二段，A 从交接台跳上第二段，再前往右岸。 |
 | 仓库区 · 空中换轨 | B 将横车送到远端。A 从横车拔销，带到左侧竖轨座。B 到高位切换电源，空车回到库位后，竖轨才能起吊。 |
 | 重返实验区 · 回钩配重 | B 推箱压秤，A 在高台确认。B 跳过箱子，从左侧上攀再折向右上开悬桥，A 踩过易碎踏面进入上房。 |
 
@@ -167,9 +168,4 @@ A 登上左侧石阶，站在第一块失效踏板上等它消失。落入检修
 | LabReturn14 | 7680, -1152 | ↑ LabReturnAnnex09 |  |
 | LabReturnAnnex09 | 7680, -1728 | ↑ LabReturn15 |  |
 | LabReturn15 | 7680, -2304 | → LabReturn17 |  |
-| LabReturn17 | 8704, -2304 | → LabReturnAnnex12 |  |
-| LabReturnAnnex12 | 9728, -2304 | → LabReturn21 |  |
-| LabReturn21 | 10752, -2304 | → LabReturn22 |  |
-| LabReturn22 | 11776, -2304 | → LabReturn25 |  |
-| LabReturn25 | 13312, -2304 | → LabReturn26 |  |
-| LabReturn26 | 14336, -2304 | 终点 |  |
+| LabReturn17 | 8704, -2304 | 登艇门 → 结局 |  |

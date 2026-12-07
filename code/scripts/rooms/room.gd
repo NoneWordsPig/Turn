@@ -35,6 +35,8 @@ var initial_slash := {}
 ## 自定义重生线的本地 Y 坐标，0 随房间下边界自动计算。
 @export var fall_limit := 0.0
 @export_range(0.0, 1.0) var ghost_alpha := 0.30
+## 关闭后，表侧物件只有显式标为双侧可见时才出现在里侧。
+@export var show_surface_in_inner := true
 
 var a
 var b
@@ -185,7 +187,10 @@ func set_side(which: int) -> void:
 	$Inner.show()
 	for obj in devices:
 		var home := world_of(obj)
-		obj.visible = bool(rule(obj, "visible_in", 3 if home == 1 else 2) & side)
+		var default_visibility := home
+		if home == 1 and show_surface_in_inner:
+			default_visibility = 3
+		obj.visible = bool(rule(obj, "visible_in", default_visibility) & side)
 		obj.modulate = original_colors[obj]
 		if obj.is_in_group("crates") and obj.collision_layer == 3:
 			obj.show_world_skin(surface_skin if side == 1 else "inner")
@@ -481,6 +486,11 @@ func _physics_process(delta: float) -> void:
 		return
 	for door in floor_doors:
 		if accepts(door, side) and door.overlaps_body(player):
+			if door.is_in_group("ending_doors"):
+				complete()
+				if host:
+					host.advance_floor()
+				return
 			if run.map and run.map.next_floor:
 				if host:
 					host.advance_floor()

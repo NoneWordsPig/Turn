@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://components/Door.tscn" id="Door"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="Lever"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
+[ext_resource type="Texture2D" path="res://assets/art/lab.png" id="LabTiles"]
 
 
 [ext_resource type="PackedScene" path="res://scenes/devices/Lift.tscn" id="Lift"]
@@ -42,6 +43,15 @@ tile_map_data = PackedByteArray("AAAPAAkAAAAAAAEAAAAQAAkAAAAAAAEAAAASAAwAAAAAAAE
 [node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(176, 428)
 
+[node name="SpikeRail" type="Sprite2D" parent="Surface"]
+modulate = Color(0.57, 0.67, 0.76, 1)
+texture_filter = 1
+position = Vector2(512, 349)
+texture = ExtResource("LabTiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 104, 96, 4)
+
 [node name="Spikes14" parent="Surface" instance=ExtResource("Spikes")]
 position = Vector2(528, 359)
 direction = 2
@@ -52,6 +62,7 @@ position = Vector2(672, 160)
 flag = &"perch"
 mode = 2
 size_in_tiles = Vector2i(2, 2)
+face_offset = Vector2(0, -15)
 
 [node name="Bridge17" parent="Surface" instance=ExtResource("Bridge")]
 position = Vector2(512, 416)

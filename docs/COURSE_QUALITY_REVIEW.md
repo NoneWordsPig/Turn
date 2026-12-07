@@ -1,6 +1,6 @@
 # 主线 80 房实查 · 地形、换手与贴图
 
-房号采用[主线索引](COURSE_ROOMS.md)的首次游玩顺序。评审针对当前可运行场景。下一轮的[新增机关分配](MECHANISM_ROOM_PLAN.md)属于改造素材，本表中的优先级以现有关卡表现为准。
+这里保留主线 80 房阶段的实查与修复记录。房号沿用评审时的游玩顺序，跨版本定位时可用房名查场景。现行房序和连线见[主线索引](COURSE_ROOMS.md)，后续改造构思见[新增机关分配](MECHANISM_ROOM_PLAN.md)。
 
 ## 已修复的画面问题
 
@@ -99,7 +99,7 @@
 | 10 | [隔层装箱](../code/floors/03_storage/Storage11.tscn) | 优先 | 与第 2 间共用 mass＋arrival，箱子留板、另一侧到点再开门。让 B 接到同一件货后卸重，使 A 原来的路发生变化。 |
 | 11 | [借箱登架](../code/floors/03_storage/StorageAnnex08.tscn) | 保留 | A 推箱抵止挡，B 从收货坑踩同一箱登架。物体的位置直接改变另一角色的跳跃条件。 |
 | 12 | [卸载再上锁](../code/floors/03_storage/Storage12.tscn) | 补强 | B 的 discharge 是按钮，先按再把箱留板，arrival 可由 A 独立完成。让一次真实卸重与此前的称重历史共同决定开闸。 |
-| 13 | [锁步顶杆](../code/floors/03_storage/StorageAnnex09.tscn) | 保留 | mass 授权另一侧到达感应，到达再驱动顶杆和后续通路。保留由对侧行动返回影响原侧的结构。 |
+| 13 | [锁步顶杆](../code/floors/03_storage/StorageAnnex09.tscn) | 保留 | 表侧压板伸出里侧踏板，B 登上控制台拨杆。箱子仍在秤上且顶杆到达止挡时，表侧出口开启。 |
 | 14 | [二次核验](../code/floors/03_storage/Storage13.tscn) | 补强 | crown＋pilot 的碎顶／按钮模板再加一项 mass。让复核要求把货物从首秤移到复秤，形成两次不同状态。 |
 | 15 | [两人接货](../code/floors/03_storage/StorageAnnex10.tscn) | 优先 | 名为接货，房内没有任务箱。B 开 power，A 坐梯到 summit 即可。让两侧必须接手同一货物，空车到顶不算交付。 |
 | 16 | [卸货后封舱](../code/floors/03_storage/StorageAnnex11.tscn) | 保留 | A 放箱、B 抽板、箱落秤、B 检验后合板，质量和底板状态都决定是否封舱。 |
@@ -113,11 +113,11 @@
 | 房号 | 场景 | 判断 | 当前解法与修改方向 |
 | --- | --- | --- | --- |
 | 01 | [第一对跷板](../code/floors/04_lab_return/LabReturn01.tscn) | 保留 | 首间把相反供电的两块桥和着陆感应连起来，给后续空中换手铺垫。 |
-| 02 | [断桥换手](../code/floors/04_lab_return/LabReturn02.tscn) | 保留 | 必须先安排 B 就位，A 起跳才授权 B 换桥，再切回 A 完成落地。动作窗口和权限直接相关。 |
-| 03 | [折角回声](../code/floors/04_lab_return/LabReturn03.tscn) | 优先 | 与实验区第 14 间同为 A 按 c1b、B 调镜给 c1，两侧均有 32 格连续出生平路。复访时应让旧镜位失去原用法，例如改作遮光或临时落脚。 |
-| 04 | [先送后接](../code/floors/04_lab_return/LabReturn06.tscn) | 优先 | 照搬仓库第 3 间的 mass、arrival、top 和两级放行，新增里侧碎板仍不改变载荷决策。让货在中层必须卸下再交给另一侧。 |
+| 02 | [断桥换手](../code/floors/04_lab_return/LabReturn02.tscn) | 保留 | A 站上桥头的固定交接台后，B 可扳拉杆换桥。交接台在换桥后继续承重，A 再起跳过桥。 |
+| 03 | [折角回声](../code/floors/04_lab_return/LabReturn03.tscn) | 保留 | 两处短凹口改成常高地板和齐平栈道。出闸后可沿地面继续，也可跳上右侧巡检台。 |
+| 04 | [先送后接](../code/floors/04_lab_return/LabReturn06.tscn) | 保留 | 双侧锚点送 A 到高台。B 离开锚点后操作旁边的回零杆，升降台留在底部，A 沿高台右侧台阶出门。 |
 | 05 | [旧桥渡车](../code/floors/04_lab_return/LabReturn07.tscn) | 优先 | B 的一根拉杆驱动 A 的一台车，B 出生层有 32 格连续平路。给车安排需 A 改变载荷才能完成的返程。 |
-| 06 | [双层回环](../code/floors/04_lab_return/LabReturnAnnex04.tscn) | 优先 | ray＋lookout 齐备才开门和电梯，与实验区第 15、17 间重复。让去程光束必须在返程时被切断。 |
+| 06 | [双层回环](../code/floors/04_lab_return/LabReturnAnnex04.tscn) | 保留 | A 经左侧触点和中部踏板锁存电荷。B 沿右侧登上观察台触发遮光，开启表侧出口和上行井。 |
 | 07 | [断层斜廊](../code/floors/04_lab_return/LabReturn08.tscn) | 保留 | A 先展开 B 的检修跨段，B 越过错层再开阀给 A 退火。两人的地形动作会改变对方下一段。 |
 | 08 | [断续节拍](../code/floors/04_lab_return/LabReturnAnnex05.tscn) | 补强 | perch 授权 remote，再由 remote 同开门桥，沿用仓库第 4 间。让断续踏点的节拍决定 B 的有效操作窗。 |
 | 09 | [错层回环](../code/floors/04_lab_return/LabReturn12.tscn) | 保留 | A 进入第一道光闸后，B 改变遮光状态，让身后的路关闭并打开前方条件，回访镜室有了新的顺序。 |
@@ -127,11 +127,8 @@
 | 13 | [盲角渡台](../code/floors/04_lab_return/LabReturnAnnex09.tscn) | 补强 | ray＋lookout 又附加默认成立的 !shutter。B 可连续完成调镜与占点，安排一次实际撤挡才能让 A 在盲角换台。 |
 | 14 | [破壁取位](../code/floors/04_lab_return/LabReturn15.tscn) | 补强 | 冲碎墙后仍回到 perch 授权 remote 的旧流程。让撞开的缺口直接露出 B 的操作面或改变射线。 |
 | 15 | [双槽天井](../code/floors/04_lab_return/LabReturn17.tscn) | 优先 | 双侧各有 32 格连续出生平路。A 的箱板与 B 的板同时成立即开门，控制权一来一回就结束。让配重在上、下槽之间实际转移承重。 |
-| 16 | [反照重台](../code/floors/04_lab_return/LabReturnAnnex12.tscn) | 优先 | 与实验区第 12 间同为 ray＋straight＋echo，三窗齐亮后同开门和电梯。让配重遮住一支光，迫使玩家改用另一套落脚顺序。 |
-| 17 | [逆向联程](../code/floors/04_lab_return/LabReturn21.tscn) | 补强 | 再次以 pilot 授权 phase 切换正反桥，结尾阶段仍沿用首间的决策。引入一次必须主动反切的回程，或沿用第 2 间的空中窗口。 |
-| 18 | [分束逆流](../code/floors/04_lab_return/LabReturn22.tscn) | 补强 | A 先做顶杆／箱子段，再处理 B 调镜＋A 按钮的末门。两段各自成立。让顶杆的终点直接参与后半段遮光。 |
-| 19 | [末段接线](../code/floors/04_lab_return/LabReturn25.tscn) | 保留 | 同一束光要照亮 pressure、避开 overspill，箱子遮光后 B 的火槽才冷却，验压再放行 A。保留物理因果。 |
-| 20 | [最后一道沟](../code/floors/04_lab_return/LabReturn26.tscn) | 优先 | 终点又使用 crown＋pilot 的双侧模板，火槽也随 crown 变化。保留末沟与结局文稿，把最终放行改为两人必须中途互换任务的组合。 |
+
+主线在「双槽天井」结束。后续五间场景留作独立关卡，登艇门和结局文稿已移入本房。
 
 
 ## 验证范围

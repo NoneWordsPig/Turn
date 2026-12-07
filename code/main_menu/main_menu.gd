@@ -190,14 +190,19 @@ func _show_slots(new_game: bool, focus_slot := 0) -> void:
 		var detail := "存档不可用" if exists else "空存档"
 		if not info.is_empty():
 			detail = GameSession.FLOOR_NAMES[info.level]
-		_button("Slot%d" % slot, "存档 %02d  ·  %s" % [slot, detail], func():
+			if info.has("room"):
+				var room_title: String = info.room_title.trim_prefix(detail + " · ")
+				detail += "\n第 %02d 关  ·  %s" % [info.room_number, room_title]
+		var button := _button("Slot%d" % slot, "存档 %02d  ·  %s" % [slot, detail], func():
 			if new_game and GameSession.slot_exists(slot):
 				_confirm_overwrite(slot)
 			else:
 				_launch(slot, new_game)
 		, not new_game and info.is_empty(), 48)
+		if info.has("room"):
+			button.add_theme_font_size_override("font_size", 20)
 	_button("Back", "返回", _back)
-	_message.text = "每次进入新楼层时自动存档，从楼层首房继续。"
+	_message.text = "进入房间时自动存档，从该房间入口继续。"
 	_focus("Slot%d" % focus_slot)
 
 func _confirm_overwrite(slot: int) -> void:
@@ -335,7 +340,7 @@ func _retry_save() -> void:
 func _confirm_return() -> void:
 	_home_focus = "Return"
 	_begin(Page.RETURN, "返回标题？")
-	_description("下次从最近存档的楼层首房继续。")
+	_description("下次从最近存档的房间入口继续。")
 	_button("Cancel", "取消", _back)
 	_button("Confirm", "返回标题", func():
 		if GameSession.return_to_title() != OK:

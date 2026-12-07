@@ -23,6 +23,14 @@ const FLOOR_NAMES := {
 const PREVIOUS_CHECKPOINTS := {
 	"res://scenes/levels/RelayCircuit.tscn": FIRST_LEVEL,
 }
+const DEPARTURE_ROOM := "res://floors/04_lab_return/LabReturn17.tscn"
+const REMOVED_FINAL_ROOMS := [
+	"res://floors/04_lab_return/LabReturnAnnex12.tscn",
+	"res://floors/04_lab_return/LabReturn21.tscn",
+	"res://floors/04_lab_return/LabReturn22.tscn",
+	"res://floors/04_lab_return/LabReturn25.tscn",
+	"res://floors/04_lab_return/LabReturn26.tscn",
+]
 const SLOT_COUNT := 3
 const SAVE_VERSION := 1
 const DEFAULT_SETTINGS := {"volume": 80, "fullscreen": false, "particles": true}
@@ -33,13 +41,15 @@ var active_slot := 0
 var room_selection_enabled := "--select-room" in OS.get_cmdline_user_args()
 var selected_start_room := ""
 var checkpoint_error := ""
+var _checkpoint_level := ""
 var _current_checkpoint := ""
+var _pending_checkpoint := {}
 var _confirmed_at := 0.0
 var _menu_audio: AudioStreamPlayer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	get_tree().scene_changed.connect(save_checkpoint)
+	get_tree().scene_changed.connect(_on_scene_changed)
 	var file := ConfigFile.new()
 	if file.load(data_directory.path_join("settings.cfg")) == OK:
 		var volume: Variant = file.get_value("settings", "volume", settings.volume)
@@ -87,7 +97,7 @@ func _slot_path(slot: int) -> String:
 func slot_exists(slot: int) -> bool:
 	return FileAccess.file_exists(_slot_path(slot))
 
-func read_slot(slot: int) -> Dictionary:
+func read_slot(slot: int, with_room := true) -> Dictionary:
 	if slot < 1 or slot > SLOT_COUNT:
 		return {}
 	var file := ConfigFile.new()
@@ -101,23 +111,46 @@ func read_slot(slot: int) -> Dictionary:
 		return {}
 	if not (updated is float or updated is int) or not is_finite(float(updated)) or updated <= 0:
 		return {}
-	return {"level": level, "updated": float(updated)}
+	var info := {"level": level, "updated": float(updated)}
+	if not with_room:
+		return info
+	var room: Variant = file.get_value("checkpoint", "room", "")
+	if room is String and not room.is_empty():
+		var room_names := _floor_rooms(level)
+		if level == COURSE_FLOORS.back() and room in REMOVED_FINAL_ROOMS:
+			info.room = DEPARTURE_ROOM
+			info.room_title = "登艇结局"
+			info.room_number = room_names.keys().find(DEPARTURE_ROOM) + 1
+			info.play_ending = true
+			return info
+		if room_names.has(room):
+			info.room = room
+			info.room_title = room_names[room]
+			info.room_number = room_names.keys().find(room) + 1
+			for key in ["flags", "mirrors"]:
+				var value: Variant = file.get_value("checkpoint", key, {})
+				if value is Dictionary:
+					info[key] = value
+	return info
 
 func latest_slot() -> int:
 	var latest := 0
 	var latest_time := 0.0
 	for slot in range(1, SLOT_COUNT + 1):
-		var info := read_slot(slot)
+		var info := read_slot(slot, false)
 		if info.get("updated", 0.0) > latest_time:
 			latest = slot
 			latest_time = info.updated
 	return latest
 
 func course_rooms(floor_path: String) -> Dictionary:
+	return _floor_rooms(floor_path) if floor_path in COURSE_FLOORS else {}
+
+func _floor_rooms(floor_path: String) -> Dictionary:
 	var result := {}
-	if floor_path not in COURSE_FLOORS:
-		return result
 	var scene: PackedScene = load(floor_path)
+	if scene == null:
+		return result
 	var layout := scene.get_state()
 	for i in layout.get_node_count():
 		var room := layout.get_node_instance(i)
@@ -133,7 +166,8 @@ func course_rooms(floor_path: String) -> Dictionary:
 func launch(slot: int, new_game: bool, floor_path := "", room_path := "") -> Error:
 	if slot < 1 or slot > SLOT_COUNT or active_slot != 0 or floor_path.is_empty() != room_path.is_empty():
 		return ERR_INVALID_PARAMETER
-	var level: String = FIRST_LEVEL if new_game else read_slot(slot).get("level", "")
+	var checkpoint := {} if new_game else read_slot(slot)
+	var level: String = FIRST_LEVEL if new_game else checkpoint.get("level", "")
 	if not floor_path.is_empty():
 		if not new_game or not room_selection_enabled or not course_rooms(floor_path).has(room_path):
 			return ERR_INVALID_PARAMETER
@@ -143,31 +177,56 @@ func launch(slot: int, new_game: bool, floor_path := "", room_path := "") -> Err
 	var error := get_tree().change_scene_to_file(level)
 	if error == OK:
 		selected_start_room = room_path
+		_pending_checkpoint = checkpoint
 		get_tree().set_meta("story_opening", new_game and level == FIRST_LEVEL)
 		active_slot = slot
+		_checkpoint_level = ""
 		_current_checkpoint = ""
 		checkpoint_error = ""
 	return error
 
-func save_checkpoint() -> void:
+func _on_scene_changed() -> void:
 	var level := get_tree().current_scene
 	if active_slot == 0 or level == null or not FLOOR_NAMES.has(level.scene_file_path) or level.active == null:
 		return
-	var path := level.scene_file_path
-	if path == _current_checkpoint:
+	level.checkpoint_reached.connect(save_checkpoint)
+	_current_checkpoint = ""
+	# F4 reloads the scene for practice without overwriting the stored room.
+	if level.scene_file_path == _checkpoint_level:
 		return
-	var previous_time: float = read_slot(latest_slot()).get("updated", 0.0)
+	_checkpoint_level = level.scene_file_path
+	var play_ending: bool = _pending_checkpoint.get("play_ending", false)
+	if _pending_checkpoint.has("room"):
+		level.restore_checkpoint(_pending_checkpoint)
+	_pending_checkpoint = {}
+	if play_ending:
+		level.advance_floor()
+		return
+	save_checkpoint()
+
+func save_checkpoint() -> void:
+	var level := get_tree().current_scene
+	if active_slot == 0 or level == null or level.scene_file_path != _checkpoint_level:
+		return
+	var room: Node2D = level.residents.get(level.a)
+	if room == null or room.scene_file_path == _current_checkpoint:
+		return
+	var progress: Dictionary = level.checkpoint_progress(room)
+	var previous_time: float = read_slot(latest_slot(), false).get("updated", 0.0)
 	_confirmed_at = maxf(Time.get_unix_time_from_system(), maxf(previous_time, _confirmed_at) + 0.001)
 	var file := ConfigFile.new()
 	file.set_value("checkpoint", "version", SAVE_VERSION)
-	file.set_value("checkpoint", "level", path)
+	file.set_value("checkpoint", "level", level.scene_file_path)
+	file.set_value("checkpoint", "room", room.scene_file_path)
+	file.set_value("checkpoint", "flags", progress.flags)
+	file.set_value("checkpoint", "mirrors", progress.mirrors)
 	file.set_value("checkpoint", "updated", _confirmed_at)
 	if _write(file, _slot_path(active_slot)) != OK:
 		checkpoint_error = "自动存档失败。请检查存档目录后重试。"
 		level.active.tell(checkpoint_error)
 		return
 	checkpoint_error = ""
-	_current_checkpoint = path
+	_current_checkpoint = room.scene_file_path
 
 func _write(file: ConfigFile, path: String) -> Error:
 	var temporary := path + ".%d.tmp" % OS.get_process_id()
@@ -189,7 +248,9 @@ func return_to_title() -> Error:
 	if error == OK:
 		get_tree().paused = false
 		active_slot = 0
+		_checkpoint_level = ""
 		_current_checkpoint = ""
+		_pending_checkpoint = {}
 		checkpoint_error = ""
 		if get_tree().has_meta("turn_run"):
 			get_tree().remove_meta("turn_run")

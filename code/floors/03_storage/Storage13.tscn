@@ -41,7 +41,7 @@ tile_map_data = PackedByteArray("AAAGAAcAAgAAAAEAAAAGAAkAAgAAAAEAAAAHAAcAAgAAAAE
 position = Vector2(176, 428)
 
 [node name="Spikes7" parent="Surface" instance=ExtResource("Spikes")]
-position = Vector2(400, 441)
+position = Vector2(496, 441)
 
 [node name="Spikes8" parent="Surface" instance=ExtResource("Spikes")]
 position = Vector2(624, 313)
@@ -63,6 +63,14 @@ flag = &"mass"
 accept_player = false
 mode = 0
 scale_art = ExtResource("freight_scale_store")
+
+[node name="WeighCount" type="Sprite2D" parent="Surface"]
+position = Vector2(384, 436)
+texture = ExtResource("inspection_counter_store")
+hframes = 3
+script = ExtResource("IndicatorScript")
+flag = &"crown"
+second_flag = &"passage_open"
 
 [node name="Crate16" parent="Surface" instance=ExtResource("Crate")]
 position = Vector2(240, 430)
@@ -100,10 +108,11 @@ position = Vector2(176, 428)
 collision_mask = 2
 modulate = Color(0.60,0.81,1,1)
 [node name="Detector14" parent="Inner" instance=ExtResource("Detector")]
-position = Vector2(704, 224)
+position = Vector2(704, 256)
 flag = &"pilot"
+face_offset = Vector2(-16, 0)
 mode = 2
-size_in_tiles = Vector2i(2, 2)
+size_in_tiles = Vector2i(2, 1)
 required_flag = &"crown"
 
 [node name="Spikes23" parent="Inner" instance=ExtResource("Spikes")]
@@ -174,14 +183,6 @@ size_in_tiles = Vector2(3, 1)
 solid_in = 3
 usable_in = 3
 visible_in = 3
-[node name="WeighCount" type="Sprite2D" parent="Surface"]
-position = Vector2(384, 400)
-texture = ExtResource("inspection_counter_store")
-hframes = 3
-script = ExtResource("IndicatorScript")
-flag = &"crown"
-second_flag = &"passage_open"
-
 [node name="StockTag" parent="Surface" instance=ExtResource("Token")]
 position = Vector2(272, 128)
 flag = &"crown"

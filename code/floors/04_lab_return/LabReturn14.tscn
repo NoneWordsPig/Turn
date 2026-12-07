@@ -74,6 +74,13 @@ channel = &"stroke"
 corner_origin = true
 size_in_tiles = Vector2(6, 1)
 
+[node name="CatchStep" parent="Surface" instance=ExtResource("Bridge")]
+position = Vector2(608, 336)
+channel = &"stroke"
+passage_direction = 1
+corner_origin = true
+size_in_tiles = Vector2(2, 0.5)
+
 [node name="Door8" parent="Surface" instance=ExtResource("Door")]
 position = Vector2(832, 320)
 channel = &"home"
@@ -207,6 +214,7 @@ latch = true
 position = Vector2(592, 288)
 flag = &"caught"
 required_flag = &"stroke"
+reach = 26.0
 locked_message = "扣住齿轨 · 联锁尚未就绪"
 caption = "扣住齿轨"
 

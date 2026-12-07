@@ -67,13 +67,17 @@ flag = &"straight"
 
 [node name="Logic29" parent="Surface" instance=ExtResource("Logic")]
 position = Vector2(256, 96)
-inputs = PackedStringArray("ray", "straight", "fork_landing", "!echo")
+inputs = PackedStringArray("ray", "straight", "echo")
 output = &"release"
 condition = 0
 
+[node name="LandingBridgeCircuit" parent="Surface" instance=ExtResource("Logic")]
+inputs = PackedStringArray("release", "fork_landing")
+output = &"fork_bridge_ready"
+
 [node name="Bridge31" parent="Surface" instance=ExtResource("Bridge")]
 position = Vector2(416, 416)
-channel = &"release"
+channel = &"fork_bridge_ready"
 corner_origin = true
 size_in_tiles = Vector2(3, 1)
 

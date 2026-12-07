@@ -38,6 +38,8 @@ func freight_delivery() -> void:
 	check(dispatch_hatch.frame == 0 and receiving_hatch.frame == 0, "both hatch indicators are locked before acknowledgment")
 	box.position = send.position + Vector2.UP * 8
 	room.set_side(2)
+	check(not room.a.visible and not dispatch_hatch.visible and not box.visible and receiving_hatch.visible,
+		"the standalone room shows only the receiving side while the crate is at dispatch")
 	await stand(room.b, receive.position.x, 448)
 	room.local[&"ack"] = true
 	await ticks(12)
@@ -46,6 +48,7 @@ func freight_delivery() -> void:
 	await stand(room.b, 423, 448)
 	await ticks(8)
 	check(room.world_of(box) == 2 and room.flag_on("at_dock") and not room.flag_on("unloaded"), "the same box arrives, awaiting final weighing")
+	check(box.visible, "the same crate becomes visible when it arrives on the receiving side")
 	check(dispatch_hatch.frame == 1 and receiving_hatch.frame == 1, "clearing the transfer restores both ready indicators")
 	await walk_to(room.b, 560)
 	await ticks(8)

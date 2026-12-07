@@ -11,15 +11,10 @@
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn14.tscn" id="LabReturn14"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn15.tscn" id="LabReturn15"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn17.tscn" id="LabReturn17"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn21.tscn" id="LabReturn21"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn22.tscn" id="LabReturn22"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn25.tscn" id="LabReturn25"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturn26.tscn" id="LabReturn26"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex04.tscn" id="LabReturnAnnex04"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex05.tscn" id="LabReturnAnnex05"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex08.tscn" id="LabReturnAnnex08"]
 [ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex09.tscn" id="LabReturnAnnex09"]
-[ext_resource type="PackedScene" path="res://floors/04_lab_return/LabReturnAnnex12.tscn" id="LabReturnAnnex12"]
 [ext_resource type="Script" uid="uid://dorqu8ostuua" path="res://scripts/rooms/course_floor.gd" id="level"]
 [ext_resource type="Resource" uid="uid://baqnl2bale3os" path="res://floors/04_lab_return/LabReturn.tres" id="map"]
 [ext_resource type="Script" uid="uid://c2kf7ddaod8tf" path="res://scripts/rooms/floor_overview.gd" id="overview"]
@@ -77,21 +72,6 @@ position = Vector2(7680, -2304)
 
 [node name="LabReturn17" parent="." unique_id=121534043 instance=ExtResource("LabReturn17")]
 position = Vector2(8704, -2304)
-
-[node name="LabReturnAnnex12" parent="." unique_id=1530162997 instance=ExtResource("LabReturnAnnex12")]
-position = Vector2(9728, -2304)
-
-[node name="LabReturn21" parent="." unique_id=144973557 instance=ExtResource("LabReturn21")]
-position = Vector2(10752, -2304)
-
-[node name="LabReturn22" parent="." unique_id=615368503 instance=ExtResource("LabReturn22")]
-position = Vector2(11776, -2304)
-
-[node name="LabReturn25" parent="." unique_id=1618182155 instance=ExtResource("LabReturn25")]
-position = Vector2(13312, -2304)
-
-[node name="LabReturn26" parent="." unique_id=1574146389 instance=ExtResource("LabReturn26")]
-position = Vector2(14336, -2304)
 
 [node name="Overview" type="Node2D" parent="." unique_id=2134766110]
 z_index = 100

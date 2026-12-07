@@ -1,5 +1,7 @@
 # TURN 八房间音效试听关
 
+这套试听关的定稿记录来自 `918dc3b`（`audio-test-over1`）。当前主工程的 Room 和 Player 接口已更新，AudioLab 脚本会报解析错误。以下走法和回放命令用于历史定稿。当前素材可从[音效源库](../../../music/README.md)试听，在使用该音效的正式房间验收。
+
 在 Godot 中打开 `res://tests/audio-binging/AudioLab.tscn` 按 **F6**。完整路线通过实体房间、共边和升降通道连接。单独打开 `rooms/` 中的场景也可用 **F6** 试听该房的机关。
 
 ## 操作与选音

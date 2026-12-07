@@ -90,7 +90,7 @@ Windows 上也可以双击 `code/Play TURN.cmd` 打开标题界面。启动器�
 
 ## 从空房手搭第一层
 
-[按游玩顺序查找全部 80 间房](COURSE_ROOMS.md)。每个房名链接到对应的 Godot 场景。
+[按游玩顺序查找全部 75 间房](COURSE_ROOMS.md)。每个房名链接到对应的 Godot 场景。
 
 **做上下相接的房间。** 打开楼层总图，把两个 1024 × 576 的标准房间放在同一个 X，上房的 Y 比下房小 576。到两间各自的场景里，在同一列擦出三格宽的井口。上房要擦穿整层地板，下房要擦穿天花板。井口旁保留一块至少能站住角色的实地。表侧和里侧的 Terrain 都要检查。单房按 F6 能调跳跃，要测试越界和回头，请回到楼层总图按 F6。
 
@@ -106,7 +106,7 @@ Windows 上也可以双击 `code/Play TURN.cmd` 打开标题界面。启动器�
 
 **做跨侧和跨房光路。** 在 Surface 放发射器，保留 **Project To Inner**。只在 Inner 放一面镜子，旋转它时，表侧原有的光路仍按表侧地形传播。固定的导向镜关闭 **Adjustable**。要让光束穿进下一间，给发射器开启 **Cross Room**，在共边留出无遮挡的通光孔。邻房接收器的 **Neighbor Feed** 只在单房 F6 时模拟来光。打开实验区总图，可实测 `Lab11 → Lab12` 的通断。三取二门可以把三个接收器连到 Logic，再把 **Condition** 设为「至少指定数量」、**Minimum Active** 设为 2。
 
-主菜单新游戏从生活区的四间手作房开始，四层各 20 间，依次推进。总图里每个房间都能点场记板进入单独编辑。想直接试空中拉杆接力，可打开 `04_lab_return/LabReturn02.tscn` 按 F6。
+主菜单新游戏从生活区的四间手作房开始，前三层各 20 间，最后一层 15 间，依次推进。总图里每个房间都能点场记板进入单独编辑。想直接试交接台和双侧换桥，可打开 `04_lab_return/LabReturn02.tscn` 按 F6。
 
 | 制作阶段 | 目录 | 楼层总图 |
 | --- | --- | --- |
@@ -124,9 +124,9 @@ Windows 上也可以双击 `code/Play TURN.cmd` 打开标题界面。启动器�
 3. 总图上**黄框**标房间，**绿线**标两间恰好共边，**红色填充**标重叠。隔着空隙或只碰到一个角不会出现绿线。绿线只反映矩形位置；走廊还需要两侧地板同高、接缝没有实体墙。点 **Overview** 的眼睛可隐藏辅助线。要回房内精修，可点场景树中房间名称右侧的场记板图标。
 4. Ctrl+S，保持总图标签激活，按 **F6**。从左房一直向右走，再原路向左。镜头应保持固定倍率并滑入相邻房间，按 I 可以查看房名，两个方向都能通过。要做竖井，在上下两房的同一列留出开口，并给回程画上够得到的踏板。
 
-**摆换层门。** 打开自己选作出口的单间，选 **Surface**，从文件系统拖入 `scenes/devices/FloorDoor.tscn`，让门成为 Surface 的直接子节点。门的原点在底部。例如在默认地板上可填 **Position = (640, 288)**。保存，运行总图，走入金色门框就会出现在下一层首房的 **Entries → Start**。前三层的地图配置已依次填好 **Next Floor**。调换目的地时，双击本层的 `.tres`，在此项选择目标楼层总图。要换首房，把目标层的 **First Room** 指向那张总图里已经摆好的房间文件。换层会重新建立目标楼层的标记和角色位置。第四层可以放 `Goal.tscn` 做尾声终点。
+**摆换层门。** 打开自己选作出口的单间，选 **Surface**，从文件系统拖入 `scenes/devices/FloorDoor.tscn`，让门成为 Surface 的直接子节点。门的原点在底部。例如在默认地板上可填 **Position = (640, 288)**。保存，运行总图，走入金色门框就会出现在下一层首房的 **Entries → Start**。前三层的地图配置已依次填好 **Next Floor**。调换目的地时，双击本层的 `.tres`，在此项选择目标楼层总图。要换首房，把目标层的 **First Room** 指向那张总图里已经摆好的房间文件。换层会重新建立目标楼层的标记和角色位置。第四层用 [`DepartureDoor.tscn`](../code/scenes/devices/DepartureDoor.tscn) 触发片尾，实例见 [`LabReturn17.tscn`](../code/floors/04_lab_return/LabReturn17.tscn)。
 
-**安排首次换侧。** 生活区前 17 间沿表侧推进。「初次换手」的印记写入全层标记 `paired`，按 Tab 即可控制 B。要从后续生活区单房 F6 测试，在房间根节点的 **Solo Start Flags** 放入 `paired`。其余三层从入口即可换侧。下表列出五对回访房。继续设计无文字教学和双侧接力时，可使用[团队制关 skill](../.agents/skills/turn-level-design/SKILL.md)。
+**安排首次换侧。** 生活区在解锁换侧前沿表侧推进。「初次换手」的印记写入全层标记 `paired`，按 Tab 即可控制 B。要从后续生活区单房 F6 测试，在房间根节点的 **Solo Start Flags** 放入 `paired`。其余三层从入口即可换侧。回访房的位置见[机制路线房间索引](COURSE_ROOMS.md)，教学顺序见[制关规范](LEVEL_GENERATION_STANDARD.md#各阶段的教学重点)。
 
 ## 在格子上画关卡
 
@@ -246,12 +246,12 @@ Demo 从中庭开始。A/D 或左右键移动，**S/↓ 下蹲、Z 跳、C 水�
 
 ## 为角色和机关接入音效
 
-1. 在 [音效库](../music/README.md) 按事件查素材。比如起跳用 `character/jumping/takeoff`，手按按钮用 `mechanisms/button/press`。同一事件有多个 WAV 时，记下选定的备选编号。需要实机对比时，在 `test` 分支打开 `res://tests/audio-binging/AudioLab.tscn`，按 **F6** 运行，再按 **M** 打开面板。用同一动作重复比较。
+1. 在 [音效库](../music/README.md) 按事件查素材。比如起跳用 `character/jumping/takeoff`，手按按钮用 `mechanisms/button/press`。同一事件有多个 WAV 时，先试听源文件，记下选定的备选编号，再到使用该动作的房间比较效果。旧试听场景的入口和兼容情况见 [AudioLab 说明](../code/tests/audio-binging/README.md)。
 2. 在正式关的 Godot 工程内，把选定 WAV 放到 `code/assets/audio/sfx/<事件路径>/`。导入后，将场景里的 `AudioStreamPlayer2D` 放到机关或发声点，并将 WAV 拖到 **Stream**。界面提示或不需要空间定位的反馈可以用 `AudioStreamPlayer`。
 3. 在有效动作发生时播放。起跳和落地分别从物理事件触发。手按按钮在手指接触时播放按下声，回弹时播放释放声。推拉箱子的抓握、受阻和松手有独立的音效，滑动循环只在箱体移动时开启。拉杆按把手运动方向和角色站位选择单次推或拉，在 03 帧切换通道。用「按钮」画笔放置手按开关，02 帧按下后写入标记。拾取物用「印记」，脚踩机关用压板。
 4. 单房按 **F6** 检查音量、触发顺序和收尾，再从完整 Level 验证换侧、换房和复位后的表现。滑门之类有动画的机关，应核对声音末段与到位画面。时长、循环和回归命令见 [音效接入指引](../music/for_agent.md)。
 
-定稿源 WAV 归档到 `feature/music` 的 `music/sfx/`。音效试听关和美术测试留在 `test`，对应路径分别是 `code/tests/audio-binging/` 和 `code/tests/art_binding/`。按目录同步的操作见 [音效库说明](../music/README.md#将定稿同步到音乐分支)。
+定稿源 WAV 放在 `music/sfx/`。正式关使用 `code/assets/audio/sfx/` 中选定的运行资源，AudioLab 的备选 WAV 在自己的 `audio/` 下。向音乐分支发布定稿的流程见[音效库说明](../music/README.md#将定稿同步到音乐分支)。
 
 ### 路标和可阅读的记录
 
