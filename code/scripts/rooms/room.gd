@@ -291,8 +291,8 @@ func nearest():
 				best = obj
 	return best
 
-func read_note(heading: String, body: String, pause_player: bool) -> void:
-	$HUD/Reader.present(heading + "\n\n" + body)
+func read_note(heading: String, body: String, pause_player: bool, stamp := "") -> void:
+	$HUD/Reader.present(heading + "\n\n" + body, stamp)
 	freeze(pause_player)
 
 func fade(from: float, to: float) -> void:

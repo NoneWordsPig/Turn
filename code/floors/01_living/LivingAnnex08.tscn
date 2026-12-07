@@ -68,6 +68,7 @@ position = Vector2(320, 448)
 cells = Vector2i(4, 2)
 inlet = &"remote"
 fire = false
+animated_art = true
 
 [node name="SurfaceTip10_15_0" parent="Surface" instance=ExtResource("Spikes")]
 position = Vector2(336, 505)
@@ -108,6 +109,7 @@ position = Vector2(544, 224)
 cells = Vector2i(4, 2)
 inlet = &"remote"
 fire = true
+animated_art = true
 
 [node name="InnerTip8_13_0" parent="Inner" instance=ExtResource("Spikes")]
 position = Vector2(272, 441)

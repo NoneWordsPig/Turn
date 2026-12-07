@@ -8,6 +8,7 @@ const HOLD_DELAY := 0.38
 const REPEAT_DELAY := 0.14
 const STICK_ENGAGE := 0.55
 const STICK_RELEASE := 0.30
+@onready var default_stamp: String = $Stamp.text
 var entrance: Tween
 var content := ""
 var last_device := false
@@ -17,11 +18,12 @@ var held_stick_device := -1
 var repeat_left := 0.0
 var wheel_left := 0.0
 
-func present(message: String) -> void:
+func present(message: String, stamp := "") -> void:
 	held_direction = 0
 	held_stick_device = -1
 	wheel_left = 0.0
 	content = message
+	$Stamp.text = default_stamp if stamp.is_empty() else stamp
 	$Text.get_v_scroll_bar().value = 0
 	refresh_text()
 	show()

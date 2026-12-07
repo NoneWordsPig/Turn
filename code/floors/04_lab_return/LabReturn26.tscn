@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Basin.tscn" id="Basin"]
 
 [ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
+[ext_resource type="PackedScene" path="res://scenes/story/OldLetter.tscn" id="letter"]
 
 [node name="LabReturn26" type="Node2D"]
 script = ExtResource("room")
@@ -197,11 +198,8 @@ cells = Vector2i(5, 5)
 inlet = &"crown"
 fire = true
 
-[node name="LastRecord" parent="Inner" instance=ExtResource("Record")]
+[node name="OldLetter" parent="Inner" instance=ExtResource("letter")]
 position = Vector2(336, 192)
-flag = &"L4_06"
-caption = "小李的台账撕页"
-body = "我写完前两个对勾，笔尖在最后一格上悬了好久，直到墨水掉下来。沈彻过来问要不要换张纸，顺手推了一下鼻梁。他从来没戴过眼镜。这动作我看方铭做过上百回。我把那张纸留了下来。"
 
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]

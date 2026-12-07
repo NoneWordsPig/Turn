@@ -7,6 +7,7 @@
 [ext_resource type="TileSet" path="res://assets/tiles/Surface.tres" id="Surface"]
 [ext_resource type="TileSet" path="res://assets/tiles/Inner.tres" id="Inner"]
 [ext_resource type="PackedScene" path="res://floors/story/ArchiveDesk.tscn" id="note"]
+[ext_resource type="PackedScene" path="res://scenes/story/OldLetter.tscn" id="letter"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="spikes"]
 [ext_resource type="Texture2D" path="res://assets/art/story/return_lab.png" id="bg"]
 
@@ -100,10 +101,13 @@ level_wide = true
 
 [node name="Identity" parent="Surface" instance=ExtResource("note")]
 position = Vector2(799,317)
-caption = "身份复核"
-body = "身份复核\n【绝密档案｜双人完全断联复核】\n受试者：方铭（甲）、沈彻（乙）。\n1. 加密暗号核验：甲准确报出“铁砧十三号，风向西北”；乙准确报出“蓝鲸搁浅，水温四度”。（通过）\n2. 精密镜架拆装：肌肉记忆与专业技能完全保留。（通过）\n3. 陌生危机抉择测试（打乱题序复测三次）：原保守稳重的甲，三次均选择冒险冲入未知气密舱；原急躁冒进的乙，三次均援引安全手册第4章第12条原地待援。\n结论：记忆与手艺留在肉身，行事倾向随灵转移。身份确认栏：暂空。\n附签：如果两个“我”分开了太久、走散了方向，就算装回同一具皮囊，也再也不是原来的那个人了。\n\n小李的台账撕页\n写到这里的时候，钢笔尖悬在「身份确认」那一栏上方足足一分钟，墨水滴下来把纸洇湿了。\n他们俩刚才从我身边走过，还在互相开玩笑，可我浑身发冷。他们自己什么都不知道。或许对一个人来说，最可怕的不是死掉，而是你的身体还活着、还记得所有人的名字，里面的那个“你”却已经换了别人。"
+caption = "身份负荷"
+body = "【绝密档案｜双人完全断联复核】\n受试者：方铭（甲）、沈彻（乙）。\n1. 加密暗号核验：甲准确报出“铁砧十三号，风向西北”；乙准确报出“蓝鲸搁浅，水温四度”。（通过）\n2. 精密镜架拆装：肌肉记忆与专业技能完全保留。（通过）\n3. 陌生危机抉择测试（打乱题序复测三次）：原保守稳重的甲，三次均选择冒险冲入未知气密舱；原急躁冒进的乙，三次均援引安全手册第4章第12条原地待援。\n结论：记忆与手艺留在肉身，行事倾向随灵转移。身份确认栏：暂空。\n附签：如果两个“我”分开了太久、走散了方向，就算装回同一具皮囊，也再也不是原来的那个人了。\n\n小李的台账撕页\n写到这里的时候，钢笔尖悬在「身份确认」那一栏上方足足一分钟，墨水滴下来把纸洇湿了。\n他们俩刚才从我身边走过，还在互相开玩笑，可我浑身发冷。他们自己什么都不知道。或许对一个人来说，最可怕的不是死掉，而是你的身体还活着、还记得所有人的名字，里面的那个“你”却已经换了别人。"
 flag = &"identity"
 level_wide = true
+
+[node name="OldLetter" parent="Surface" instance=ExtResource("letter")]
+position = Vector2(854, 317)
 
 [node name="Echo" parent="Inner" instance=ExtResource("spikes")]
 position = Vector2(505,430)

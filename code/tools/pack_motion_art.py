@@ -121,8 +121,24 @@ def warehouse():
                         ("toolbox_packet","store"), ("wheel_note","inner"), ("dispatch_terminal","store")]:
         copyfile(ART / "scenes" / ("scene_" + world) / "props" / name / "idle_00.png", dest / (name + ".png"))
 
+def basins():
+    source = ART / "items/basin"
+    dest = OUT / "mechanisms/basin"
+    dest.mkdir(exist_ok=True, parents=True)
+    for name, zone in (("tank", "scene_live"), ("furnace", "scene_inner")):
+        copyfile(source / zone / f"{name}_00.png", dest / f"{name}.png")
+    for name, zone, height in (("water", "scene_live", 44), ("flame", "scene_inner", 64), ("steam", "scene_inner", 32)):
+        sheet = Image.new("RGBA", (64 * 8, height))
+        for index in range(8):
+            frame = source / zone / f"{name}_{index:02}.png"
+            with Image.open(frame) as image:
+                assert image.size == (64, height), frame
+                sheet.paste(image.convert("RGBA"), (64 * index, 0))
+        sheet.save(dest / f"{name}.png", optimize=True)
+
 if __name__ == "__main__":
     warehouse()
+    basins()
     room_tiles()
     actors()
     frames = ART / "scenes/scene_lab/architecture/doorway/frame"

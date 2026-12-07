@@ -153,9 +153,9 @@ func travel(exit_id: StringName) -> void:
 		audio.play("mechanisms/portal/enter" if valid else "mechanisms/portal/blocked")
 	super.travel(exit_id)
 
-func read_note(heading: String, body: String, pause_player: bool) -> void:
+func read_note(heading: String, body: String, pause_player: bool, stamp := "") -> void:
 	reading_source = nearest()
-	super.read_note(heading, body, pause_player)
+	super.read_note(heading, body, pause_player, stamp)
 	audio.play("mechanisms/record/open", reading_source, true)
 
 func complete() -> void:

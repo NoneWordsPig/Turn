@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="record"]
+
+[node name="OldLetter" instance=ExtResource("record")]
+flag = &"L4_08"
+caption = "一张很旧的信纸"
+body = "**：\n隔了**，也不知你过得好不好。我终于离开了*号研**。\n今天是****年*月**日，天气很好。纸上还有一点书香，你闻得到阳光的味道吗？\n有时也该把那些数据搁一搁。出来走走吧，看看这个世界。"
+note_stamp = "私人信件"

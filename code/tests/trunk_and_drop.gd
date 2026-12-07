@@ -34,6 +34,63 @@ func steer(actor, target_x: float) -> void:
 		else:
 			Input.action_release(action)
 
+func walk_to_ledge(actor, target_x: float) -> void:
+	for frame in 90:
+		steer(actor, target_x)
+		await ticks(1)
+		if absf(actor.position.x - target_x) < 5:
+			break
+	Input.action_release("left")
+	Input.action_release("right")
+	await ticks(7)
+
+func jump_to_ledge(actor, target_x: float, landing_y: float, dash_frame := -1) -> void:
+	Input.action_press("jump")
+	for frame in 62:
+		steer(actor, target_x)
+		if frame == dash_frame:
+			Input.action_press("dash")
+		await ticks(1)
+		if frame > 9 and actor.is_on_floor():
+			break
+	for action in ["left", "right", "jump", "dash"]:
+		Input.action_release(action)
+	await ticks(6)
+	check(actor.is_on_floor() and absf(actor.position.y + 20 - landing_y) < 2,
+		"%s lands near x=%d on the ledge at y=%d, got %s" % [actor.name, target_x, landing_y, actor.position])
+
+func lab_annex_interlock() -> void:
+	var room = await open_scene("res://floors/02_lab/LabAnnex08.tscn")
+	var door: CollisionShape2D = room.get_node("Surface/Door16/CollisionShape2D")
+	await jump_to_ledge(room.a, 798, 416)
+	await jump_to_ledge(room.a, 798, 352)
+	await walk_to_ledge(room.a, 743)
+	await jump_to_ledge(room.a, 613, 288, 17)
+	await walk_to_ledge(room.a, 551)
+	await jump_to_ledge(room.a, 425, 224, 17)
+	await walk_to_ledge(room.a, 333)
+	await jump_to_ledge(room.a, 271, 288)
+	await tap("interact")
+	await ticks(28)
+	check(room.flag_on("crown") and not door.disabled, "A reaches the button before the door can open")
+
+	await tap("turn")
+	await walk_to_ledge(room.b, 972)
+	await jump_to_ledge(room.b, 972, 384)
+	await jump_to_ledge(room.b, 972, 320)
+	await jump_to_ledge(room.b, 960, 256)
+	await jump_to_ledge(room.b, 952, 192)
+	await jump_to_ledge(room.b, 721, 256, 18)
+	await walk_to_ledge(room.b, 675)
+	await jump_to_ledge(room.b, 594, 192)
+	await walk_to_ledge(room.b, 555)
+	await jump_to_ledge(room.b, 473, 128)
+	await walk_to_ledge(room.b, 420)
+	await jump_to_ledge(room.b, 327, 160)
+	check(room.flag_on("pilot") and door.disabled, "B reaches the sensor and opens the service door")
+	for hatch in ["Surface/SurfaceTransferHatch", "Inner/InnerTransferHatch"]:
+		check(room.get_node(hatch + "/CollisionShape2D").disabled, hatch + " retracts")
+
 func transfer_chute() -> void:
 	var floor_node = await open_scene(FLOORS[1])
 	var upper = floor_node.get_node("LabAnnex08")
@@ -117,6 +174,7 @@ func cargo_drop(side: int) -> void:
 
 func run() -> void:
 	await trunk()
+	await lab_annex_interlock()
 	await transfer_chute()
 	await shade_eye()
 	await straight_fall()

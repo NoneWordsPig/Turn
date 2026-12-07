@@ -13,6 +13,8 @@ var skin: MechanismArt
 @export_storage var reset_on_death := false
 @export var reach := 48.0
 @export_multiline var body := ""
+@export var note_stamp := ""
+@export var additional_record_flag: StringName
 @export var pickup_hint := ""
 @export var pause_reading := true
 
@@ -64,7 +66,9 @@ func use(room) -> void:
 					room.tell("%s ✓　%s" % [caption, pickup_hint], 5.0)
 		3:
 			room.write_flag(flag, true, level_wide)
-			room.read_note(caption, body, pause_reading)
+			if additional_record_flag:
+				room.write_flag(additional_record_flag, true, level_wide)
+			room.read_note(caption, body, pause_reading, note_stamp)
 		4:
 			room.complete()
 		5:

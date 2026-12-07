@@ -90,8 +90,8 @@ func _physics_process(delta: float) -> void:
 			alignment.queue_redraw()
 
 
-func read_note(heading: String, body: String, pause_player: bool) -> void:
-	super.read_note(heading, body, pause_player)
+func read_note(heading: String, body: String, pause_player: bool, stamp := "") -> void:
+	super.read_note(heading, body, pause_player, stamp)
 	$HUD/Reader/Text.text = "%s\n\n%s\n\n[E] 收起" % [heading, body]
 
 
