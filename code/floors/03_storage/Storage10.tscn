@@ -43,8 +43,9 @@ speed = 115
 [node name="Detector3" parent="Surface" instance=ExtResource("Detector")]
 position = Vector2(768, 256)
 flag = &"arrived"
+face_offset = Vector2(16, 0)
 mode = 2
-size_in_tiles = Vector2i(2, 2)
+size_in_tiles = Vector2i(2, 1)
 
 [node name="Door4" parent="Surface" instance=ExtResource("Door")]
 position = Vector2(832, 320)

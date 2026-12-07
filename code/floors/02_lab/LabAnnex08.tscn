@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="Bridge"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="Rules"]
 
 [node name="LabAnnex08" type="Node2D"]
 script = ExtResource("room")
@@ -47,6 +48,7 @@ size_in_tiles = Vector2i(2, 1)
 position = Vector2(272, 288)
 flag = &"crown"
 level_wide = false
+required_flag = &"hatch_ready"
 
 [node name="Logic15" parent="Surface" instance=ExtResource("Logic")]
 position = Vector2(256, 96)
@@ -109,7 +111,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAA
 
 [node name="OneWayTerrain" type="TileMapLayer" parent="Inner"]
 tile_set = ExtResource("Inner")
-tile_map_data = PackedByteArray("AAADAA4AAAAAAAEAAAADABAAAAAAAAEAAAAEAAwAAAAAAAEAAAAFAAwAAAAAAAEAAAAGAAwAAAAAAAEAAAAHAAwAAAAAAAEAAAAIAAwAAAAAAAEAAAAJAAUAAAAAAAEAAAAKAAUAAAAAAAEAAAAKAAoAAAAAAAEAAAALAAoAAAAAAAEAAAANAAQAAAAAAAEAAAANAAgAAAAAAAEAAAAOAAQAAAAAAAEAAAAOAAgAAAAAAAEAAAAPAAgAAAAAAAEAAAARAAYAAAAAAAEAAAARAAoAAAAAAAEAAAASAAYAAAAAAAEAAAASAAoAAAAAAAEAAAATAAoAAAAAAAEAAAAVAAgAAAAAAAEAAAAWAAgAAAAAAAEAAAAeAAAAAAAAAAEAAAAeAAIAAAAAAAEAAAAeAAQAAAAAAAEAAAAeAAYAAAAAAAEAAAAeAAgAAAAAAAEAAAAeAAoAAAAAAAEAAAAeAAwAAAAAAAEAAAA=")
+tile_map_data = PackedByteArray("AAADAA4AAAAAAAEAAAADABAAAAAAAAEAAAAEAAwAAAAAAAEAAAAFAAwAAAAAAAEAAAAGAAwAAAAAAAEAAAAHAAwAAAAAAAEAAAAIAAwAAAAAAAEAAAAJAAUAAAAAAAEAAAAKAAUAAAAAAAEAAAAKAAoAAAAAAAEAAAALAAoAAAAAAAEAAAANAAQAAAAAAAEAAAANAAgAAAAAAAEAAAANAAoAAAAAAAEAAAAOAAQAAAAAAAEAAAAOAAgAAAAAAAEAAAAOAAoAAAAAAAEAAAAPAAgAAAAAAAEAAAARAAYAAAAAAAEAAAARAAoAAAAAAAEAAAASAAYAAAAAAAEAAAASAAoAAAAAAAEAAAATAAoAAAAAAAEAAAAVAAgAAAAAAAEAAAAWAAgAAAAAAAEAAAAZAAwAAAAAAAEAAAAaAAwAAAAAAAEAAAAeAAAAAAAAAAEAAAAeAAIAAAAAAAEAAAAeAAQAAAAAAAEAAAAeAAYAAAAAAAEAAAAeAAgAAAAAAAEAAAAeAAoAAAAAAAEAAAAeAAwAAAAAAAEAAAAZAAcAAAAAAAEAAAAaAAcAAAAAAAEAAAAbAAcAAAAAAAEAAAAaAA0AAAAAAAEAAAAbAA0AAAAAAAEAAAAcAA0AAAAAAAEAAAAdAA0AAAAAAAEAAAAeAA0AAAAAAAEAAAA=")
 
 [node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(848, 428)
@@ -181,3 +183,46 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+[node name="transfer_mid" parent="Surface" instance=ExtResource("Detector")]
+position = Vector2(576, 256)
+flag = &"transfer_mid"
+mode = 2
+accept_crates = false
+size_in_tiles = Vector2i(2, 1)
+
+[node name="HatchPilot" parent="Inner" instance=ExtResource("Button")]
+position = Vector2(816, 384)
+flag = &"hatch_ready"
+required_flag = &"transfer_mid"
+locked_message = "先让表侧角色踩到中台感应器，再来预置井闸。"
+caption = "预置检修井闸"
+
+[node name="CrownStep" parent="Inner" instance=ExtResource("Bridge")]
+position = Vector2(512, 256)
+channel = &"crown"
+corner_origin = true
+size_in_tiles = Vector2(2, 1)
+
+[node name="ReturnStep" parent="Surface" instance=ExtResource("Bridge")]
+position = Vector2(448, 224)
+channel = &"pilot"
+corner_origin = true
+size_in_tiles = Vector2(2, 1)
+
+[node name="PassageOpenCircuit" parent="Surface" instance=ExtResource("Logic")]
+inputs = PackedStringArray("release")
+output = &"passage_open"
+latch = true
+
+[node name="ShaftGrate1" parent="Surface" instance=ExtResource("Bridge")]
+position = Vector2(32, 568)
+channel = &"passage_open"
+solid_when_powered = false
+passage_direction = 1
+corner_origin = true
+size_in_tiles = Vector2(3, 1)
+
+[node name="Rules" parent="Surface/ShaftGrate1" instance=ExtResource("Rules")]
+solid_in = 3
+usable_in = 3
+visible_in = 3

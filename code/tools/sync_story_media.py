@@ -23,6 +23,8 @@ if __name__ == "__main__":
     for folder, zone in ZONES.items():
         for track in sorted((ROOT/"music/bgm"/folder).glob("*.mp3")):
             copy(track, ASSETS/"audio/bgm"/zone/track.name)
+    ending = "Beneath_the_Wooden_Bough.mp3"
+    copy(ROOT/"music/bgm/片尾曲"/ending, ASSETS/"audio/bgm/ending"/ending)
     for event in (ROOT/"music/sfx/character").glob("*/*"):
         choices = sorted(event.glob("*.wav"))
         if choices:

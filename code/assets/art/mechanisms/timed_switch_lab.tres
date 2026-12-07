@@ -1,0 +1,53 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/timed_switch_lab.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="ready_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="trigger_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="trigger_1"]
+atlas = ExtResource("atlas")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="trigger_2"]
+atlas = ExtResource("atlas")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="countdown_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="countdown_1"]
+atlas = ExtResource("atlas")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="countdown_2"]
+atlas = ExtResource("atlas")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="countdown_3"]
+atlas = ExtResource("atlas")
+region = Rect2(96, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="countdown_4"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="countdown_5"]
+atlas = ExtResource("atlas")
+region = Rect2(160, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="expired_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 96, 32, 32)
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("ready_0")}], "loop": false, "name": &"ready", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("trigger_0")}, {"duration": 1.0, "texture": SubResource("trigger_1")}, {"duration": 1.0, "texture": SubResource("trigger_2")}], "loop": false, "name": &"trigger", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("countdown_0")}, {"duration": 1.0, "texture": SubResource("countdown_1")}, {"duration": 1.0, "texture": SubResource("countdown_2")}, {"duration": 1.0, "texture": SubResource("countdown_3")}, {"duration": 1.0, "texture": SubResource("countdown_4")}, {"duration": 1.0, "texture": SubResource("countdown_5")}], "loop": false, "name": &"countdown", "speed": 24.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("expired_0")}], "loop": false, "name": &"expired", "speed": 24.0}]

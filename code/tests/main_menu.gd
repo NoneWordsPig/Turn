@@ -3,6 +3,8 @@ extends SceneTree
 const TITLE := "res://main_menu/MainMenu.tscn"
 const OPENING := "res://floors/01_living/Living.tscn"
 const LAB := "res://floors/02_lab/Lab.tscn"
+const LAB_FIRST := "res://floors/02_lab/Lab01.tscn"
+const LAB_CHECKPOINT := "res://floors/02_lab/Lab12.tscn"
 const DOOR := preload("res://scenes/devices/FloorDoor.tscn")
 
 var session
@@ -93,7 +95,7 @@ func _check_room_selection() -> void:
 	for index in floors.item_count:
 		floors.select(index)
 		floors.item_selected.emit(index)
-		_check(rooms.item_count == 20, "all 20 rooms on floor %d" % (index + 1))
+		_check(rooms.item_count == (15 if index == 3 else 20), "all current rooms on floor %d" % (index + 1))
 	floors.select(1)
 	floors.item_selected.emit(1)
 	rooms.select(19)
@@ -105,9 +107,38 @@ func _check_room_selection() -> void:
 	var level = current_scene
 	_check(level.scene_file_path == LAB and level.active.name == &"Lab21", "selected room inside the complete lab floor")
 	_check(level.residents[level.a] == level.active and level.residents[level.b] == level.active, "both actors start in selected room")
-	_check(level.active.flag_on("trunk") and session.read_slot(3).level == LAB, "earlier optical links supply the final room and save uses the normal checkpoint")
+	var saved: Dictionary = session.read_slot(3)
+	_check(level.active.flag_on("trunk") and saved.level == LAB and saved.room == level.active.scene_file_path, "earlier optical links supply the final room and the selected room is saved")
 	session.return_to_title()
 	await scene_changed
+	_check(session.launch(3, false) == OK, "the selected-room checkpoint can be read normally")
+	await scene_changed
+	await _frames(10)
+	_check(current_scene.active.name == &"Lab21" and current_scene.active.flag_on("trunk"), "resuming the final room restores the multi-room beam feed")
+	session.return_to_title()
+	await scene_changed
+
+func _cross_lab_seam(level) -> void:
+	var source = level.get_node("Lab11")
+	var target = level.get_node("Lab12")
+	for actor in [level.a, level.b]:
+		level.place_at_entry(actor, source, source.get_node("Entries/Start"))
+		actor.global_position = source.to_global(Vector2(980, 428))
+		level.previous_positions[actor] = actor.global_position
+	source.write_flag(&"L2_01", true, true)
+	level.get_node("Lab11/Surface/LaserMirror31").use(source)
+	level.select_side(2)
+	Input.action_press("right")
+	await _frames(30)
+	Input.action_release("right")
+	await _frames(20)
+	_check(level.residents[level.b] == target and session.read_slot(1).get("room") == LAB_FIRST, "scouting in the inner world does not move the room checkpoint")
+	level.select_side(1)
+	Input.action_press("right")
+	await _frames(30)
+	Input.action_release("right")
+	await _frames(20)
+	_check(level.residents[level.a] == target and session.read_slot(1).get("room") == LAB_CHECKPOINT, "crossing a room seam writes the new room checkpoint")
 
 func _run() -> void:
 	create_timer(16.0).timeout.connect(func():
@@ -202,10 +233,11 @@ func _run() -> void:
 	await _frames(12)
 	_check(paused and level.memory.scene_index == 1 and level.memory.film.is_playing(), "a floor door plays the first transition")
 	await _skip_film()
-	_check(current_scene.scene_file_path == LAB and session.read_slot(1).get("level") == LAB, "a FloorDoor follows Next Floor and saves the destination")
+	_check(current_scene.scene_file_path == LAB and session.read_slot(1).get("room") == LAB_FIRST, "a FloorDoor follows Next Floor and saves its first room")
+	await _cross_lab_seam(current_scene)
 	var last_updated: float = session.read_slot(1).updated
 	await _key(KEY_F4)
-	_check(current_scene.scene_file_path == LAB and session.read_slot(1).updated == last_updated, "F4 resets the current floor and preserves its checkpoint")
+	_check(current_scene.active.scene_file_path == LAB_FIRST and session.read_slot(1).get("room") == LAB_CHECKPOINT and session.read_slot(1).updated == last_updated, "F4 resets the current floor and preserves the stored room checkpoint")
 
 	await _key(KEY_ESCAPE)
 	await _joy(JOY_BUTTON_DPAD_DOWN)
@@ -230,8 +262,14 @@ func _run() -> void:
 	session.return_to_title()
 	await _frames()
 	await _click("Load")
+	_check(current_scene.get_node("Rows/Slot1").text.contains("一束光两扇门"), "the load menu identifies the saved room")
 	await _click("Slot1")
-	_check(current_scene.scene_file_path == LAB and session.active_slot == 1 and session.latest_slot() == 1, "Load resumes the selected slot and marks it recent")
+	level = current_scene
+	room = level.active
+	_check(level.scene_file_path == LAB and room.scene_file_path == LAB_CHECKPOINT and session.active_slot == 1 and session.latest_slot() == 1, "Load resumes the selected room and marks its slot recent")
+	_check(level.residents[level.a] == room and level.residents[level.b] == room and level.a.global_position.distance_to(room.get_node("Entries/Start/A").global_position) < 3 and level.b.global_position.distance_to(room.get_node("Entries/Start/B").global_position) < 3, "both actors resume at the saved room entrance")
+	await _frames(8)
+	_check(room.flag_on("L2_01") and room.flag_on("neighbor_ray"), "saved floor progress and the upstream mirror feed are restored")
 	session.return_to_title()
 	await _frames()
 	await _click("New")
@@ -299,6 +337,21 @@ func _run() -> void:
 	_check(session.launch(3, false) == OK, "load an existing story slot")
 	await scene_changed
 	_check(current_scene.scene_file_path == story_lab and not paused, "story save resumes in its original chapter")
+	_check(current_scene.active.scene_file_path == current_scene.map.first_room and session.read_slot(3).get("room") == current_scene.map.first_room, "a legacy floor-only save upgrades at the first room")
+	session.return_to_title()
+	await scene_changed
+	old_save.set_value("checkpoint", "level", session.COURSE_FLOORS.back())
+	for old_room in session.REMOVED_FINAL_ROOMS:
+		old_save.set_value("checkpoint", "room", old_room)
+		old_save.save(directory.path_join("slot_3.cfg"))
+		var departure: Dictionary = session.read_slot(3)
+		_check(departure.get("room") == session.DEPARTURE_ROOM and departure.get("play_ending"), "a removed room checkpoint points to the ending")
+	_check(session.launch(3, false) == OK, "a save in a removed room can continue")
+	await scene_changed
+	_check(paused and current_scene.memory.scene_index == 4, "continuing from a removed room starts the existing ending")
+	var recorded := ConfigFile.new()
+	recorded.load(directory.path_join("slot_3.cfg"))
+	_check(recorded.get_value("checkpoint", "room") == session.REMOVED_FINAL_ROOMS.back(), "opening the ending preserves the saved checkpoint")
 	session.return_to_title()
 	await scene_changed
 	_check(current_scene.has_node("Rows/SelectRoom") == session.room_selection_enabled, "selection follows the launcher")

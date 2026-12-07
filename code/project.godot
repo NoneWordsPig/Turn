@@ -26,7 +26,7 @@ RespawnFade="*res://interface/RespawnFade.tscn"
 
 window/size/viewport_width=1024
 window/size/viewport_height=576
-window/stretch/mode="canvas_items"
+window/stretch/mode="viewport"
 
 [editor_plugins]
 

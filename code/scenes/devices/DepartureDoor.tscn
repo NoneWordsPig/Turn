@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/FloorDoor.tscn" id="door"]
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/grid/floor_exit.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="departure_art"]
+atlas = ExtResource("atlas")
+region = Rect2(48, 0, 48, 64)
+filter_clip = true
+
+[node name="DepartureDoor" groups=["ending_doors"] instance=ExtResource("door")]
+
+[node name="DoorArt" parent="." index="0"]
+texture = SubResource("departure_art")

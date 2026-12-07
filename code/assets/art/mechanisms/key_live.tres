@@ -1,0 +1,32 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/key_live.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="available_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="collect_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="collect_1"]
+atlas = ExtResource("atlas")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="collect_2"]
+atlas = ExtResource("atlas")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="collect_3"]
+atlas = ExtResource("atlas")
+region = Rect2(96, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="collected_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 64, 32, 32)
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("available_0")}], "loop": false, "name": &"available", "speed": 20.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("collect_0")}, {"duration": 1.0, "texture": SubResource("collect_1")}, {"duration": 1.0, "texture": SubResource("collect_2")}, {"duration": 1.0, "texture": SubResource("collect_3")}], "loop": false, "name": &"collect", "speed": 20.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("collected_0")}], "loop": false, "name": &"collected", "speed": 20.0}]

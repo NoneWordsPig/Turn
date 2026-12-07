@@ -45,7 +45,7 @@ corner_origin = true
 size_in_tiles = Vector2(3, 1)
 
 [node name="LoadCell" parent="Surface" instance=ExtResource("Plate")]
-position = Vector2(464, 470)
+position = Vector2(432, 470)
 flag = &"mass"
 accept_player = false
 

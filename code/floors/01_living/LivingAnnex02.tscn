@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://seok0a8rv5ul" path="res://scripts/rooms/room.gd" id="room"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
 [ext_resource type="TileSet" uid="uid://dsrjseyr2vypx" path="res://assets/tiles/Surface.tres" id="Surface"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
 [node name="LivingAnnex02" type="Node2D" unique_id=167231576]
 script = ExtResource("room")
@@ -24,7 +25,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAIAAQAAAAA
 tile_set = ExtResource("Surface")
 
 [node name="OneWayTerrain" type="TileMapLayer" parent="Surface" unique_id=1702067009]
-tile_map_data = PackedByteArray("AAABAA4AAQAAAAEAAAABABAAAQAAAAEAAAAPAAoAAQAAAAEAAAAPAAwAAQAAAAEAAAAQAAoAAQAAAAEAAAAQAAwAAQAAAAEAAAARAAwAAQAAAAEAAAA=")
+tile_map_data = PackedByteArray("AAABAA4AAQAAAAEAAAABABAAAQAAAAEAAAAPAAoAAQAAAAEAAAAPAAwAAQAAAAEAAAAQAAoAAQAAAAEAAAAQAAwAAQAAAAEAAAARAAwAAQAAAAEAAAANABAAAQAAAAEAAAAOABAAAQAAAAEAAAA=")
 tile_set = ExtResource("Surface")
 
 [node name="A" parent="Surface" unique_id=564004971 groups=["room_actors"] instance=ExtResource("player")]
@@ -92,18 +93,6 @@ metadata/device_id = 15
 position = Vector2(464, 537)
 metadata/device_id = 16
 
-[node name="FadingPlatform" parent="Surface" unique_id=821449812 instance=ExtResource("8_j457j")]
-texture_filter = 1
-texture_repeat = 2
-position = Vector2(448, 512)
-metadata/device_id = 17
-
-[node name="FadingPlatform2" parent="Surface" unique_id=609836598 instance=ExtResource("8_j457j")]
-texture_filter = 1
-texture_repeat = 2
-position = Vector2(416, 512)
-metadata/device_id = 18
-
 [node name="FadingPlatform3" parent="Surface" unique_id=1513643832 instance=ExtResource("8_j457j")]
 texture_filter = 1
 texture_repeat = 2
@@ -163,6 +152,12 @@ texture_filter = 1
 texture_repeat = 2
 position = Vector2(384, 384)
 metadata/device_id = 28
+
+[node name="L1_06" parent="Surface" instance=ExtResource("Record")]
+position = Vector2(432, 512)
+flag = &"L1_06"
+caption = "失眠者贴纸"
+body = "凌晨四点，风机没坏。我闭上眼就看见自己的铺位，连右脚露在被子外面都看得见，好像我正贴着天花板往下看。值班医生说，初到 K-14的人偶尔也这样。能不能给这盏顶灯安个罩子？"
 
 [node name="Inner" type="Node2D" parent="." unique_id=1696287715]
 visible = false

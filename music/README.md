@@ -13,7 +13,9 @@
 | 仓库区 | [仓库区](bgm/仓库区/) | Cold Iron Corridor、Locked in the Iron Hall、Ten Miles Under |
 | 重返二层 | [实验区2](bgm/实验区2/) | Behind the Bulkhead、Observation Ward Seven、Section Four Lockdown |
 
-同层换房或切换表里时共用一个播放器。暂停菜单和跨层分镜冻结音乐与倒计时，新楼层启用自己的曲库。BGM 在主音量基础上以 −18 dB 播放，给脚步与机关反馈留出空间。曲单设置在各层 `Chapter.tscn` 的 Music 节点。运行副本与回放方法见[音频接入指南](for_agent.md)。
+同层换房或切换表里时共用一个播放器。暂停菜单和跨层分镜冻结音乐与倒计时，新楼层启用自己的曲库。BGM 在主音量基础上以 −18 dB 播放，给脚步与机关反馈留出空间。机制主线与剧情版共用 `code/floors/story/<区>/Score.tres` 中的分区曲单。运行副本与回放方法见[音频接入指南](for_agent.md)。
+
+《落幕》的专用配乐是 [《Beneath the Wooden Bough》](bgm/片尾曲/Beneath_the_Wooden_Bough.mp3)，由片尾播放器随画面起播，播完或跳过时淡出。[片尾接入说明](../docs/游戏剧情.md#五片尾落幕)
 
 ## 查找和选择素材
 
@@ -32,10 +34,9 @@
 
 ## 在游戏里试听
 
-1. 在 `test` 分支打开 Godot 工程 `code/project.godot`，打开 `res://tests/audio-binging/AudioLab.tscn` 并按 **F6**。
-2. 按 **M** 打开音效面板，选择动作或机关、触发态和备选。点 **试听** 可以单独播放，随后实际操作同一事件可以检查配合画面的效果。
-3. 在第一个房间对比跑步、蹲走、起跳和落地。第二个房间可按 **X** 反复操作按钮和拉杆。第三个房间贴近箱子后按住 **X**，朝向箱子移动是推，背离是拉。
-4. 需要重试时按 **R** 重开当前房间，保留当前选音。按 **F4** 从头重开并恢复默认备选。八房间走法见 `test` 分支的 `code/tests/audio-binging/README.md`。
+从 `music/sfx/` 试听候选 WAV，再用 Godot 打开已接入该音效的房间，按 **F6** 验证触发与动作。需要检查离开房间或切换表里侧时的声音，再打开楼层总图。
+
+历史版本使用八房间 AudioLab 和 **M** 键选音面板。当前主工程的 Room 和 Player 接口已变，AudioLab 会报脚本解析错误。验收版本及操作见 [AudioLab 说明](../code/tests/audio-binging/README.md)。
 
 ## 将定稿同步到音乐分支
 

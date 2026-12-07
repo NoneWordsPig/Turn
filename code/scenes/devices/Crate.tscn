@@ -9,4 +9,5 @@ script = ExtResource("s")
 shape = SubResource("box")
 [node name="Box" type="Sprite2D" parent="."]
 texture = ExtResource("art")
-scale = Vector2(1.125, 1.125)
+scale = Vector2(1.125, 1.3846154)
+offset = Vector2(0, -3)

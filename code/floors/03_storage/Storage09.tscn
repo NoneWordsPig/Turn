@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="Bridge"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="Crate"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="Lever"]
-[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Piston.tscn" id="Piston"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Plate.tscn" id="Plate"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
@@ -17,6 +16,9 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Elevator.tscn" id="Elevator"]
 
 [ext_resource type="PackedScene" path="res://scenes/devices/Lift.tscn" id="Lift"]
+
+[sub_resource type="RectangleShape2D" id="RamHeadShape"]
+size = Vector2(32, 30)
 
 [node name="Storage09" type="Node2D"]
 script = ExtResource("room")
@@ -51,20 +53,18 @@ position = Vector2(288, 352)
 channel = &"send"
 travel_tiles = 6
 
+[node name="CollisionShape2D" parent="Surface/Piston2" index="0"]
+position = Vector2(16, 15)
+shape = SubResource("RamHeadShape")
+
 [node name="Plate3" parent="Surface" instance=ExtResource("Plate")]
-position = Vector2(496, 438)
+position = Vector2(464, 438)
 flag = &"load"
 accept_player = false
 
-[node name="Logic6" parent="Surface" instance=ExtResource("Logic")]
-position = Vector2(768, 96)
-inputs = PackedStringArray("load", "send")
-output = &"release"
-condition = 0
-
 [node name="Bridge7" parent="Surface" instance=ExtResource("Bridge")]
 position = Vector2(576, 384)
-channel = &"release"
+channel = &"load"
 corner_origin = true
 size_in_tiles = Vector2(6, 1)
 
@@ -96,7 +96,7 @@ direction = 3
 travel_tiles = 17
 speed = 176
 shuttle = true
-channel = &"release"
+channel = &"load"
 
 [node name="Inner" type="Node2D" parent="."]
 visible = false
@@ -136,7 +136,7 @@ direction = 3
 travel_tiles = 17
 speed = 176
 shuttle = true
-channel = &"release"
+channel = &"load"
 
 [node name="Entries" type="Node2D" parent="."]
 [node name="Start" type="Node2D" parent="Entries"]
@@ -160,3 +160,5 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+
+[editable path="Surface/Piston2"]

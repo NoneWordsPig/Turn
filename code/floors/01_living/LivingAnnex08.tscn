@@ -15,6 +15,10 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Elevator.tscn" id="Elevator"]
 
 [ext_resource type="PackedScene" path="res://scenes/devices/Basin.tscn" id="Basin"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="Crate"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Plate.tscn" id="Plate"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="Rules"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
 
 [node name="LivingAnnex08" type="Node2D"]
 script = ExtResource("room")
@@ -46,13 +50,13 @@ size_in_tiles = Vector2i(2, 2)
 
 [node name="Bridge18" parent="Surface" instance=ExtResource("Bridge")]
 position = Vector2(384, 416)
-channel = &"remote"
+channel = &"weight"
 corner_origin = true
 size_in_tiles = Vector2(2, 1)
 
 [node name="Door19" parent="Surface" instance=ExtResource("Door")]
 position = Vector2(832, 320)
-channel = &"remote"
+channel = &"cooled"
 corner_origin = true
 size_in_tiles = Vector2(1, 4)
 
@@ -66,9 +70,10 @@ shuttle = true
 [node name="CatchTank" parent="Surface" instance=ExtResource("Basin")]
 position = Vector2(320, 448)
 cells = Vector2i(4, 2)
-inlet = &"remote"
+inlet = &"vented"
 fire = false
 animated_art = true
+full_flag = &"cooled"
 
 [node name="SurfaceTip10_15_0" parent="Surface" instance=ExtResource("Spikes")]
 position = Vector2(336, 505)
@@ -76,10 +81,6 @@ direction = 0
 
 [node name="SurfaceTip11_15_0" parent="Surface" instance=ExtResource("Spikes")]
 position = Vector2(368, 505)
-direction = 0
-
-[node name="SurfaceTip12_15_0" parent="Surface" instance=ExtResource("Spikes")]
-position = Vector2(400, 505)
 direction = 0
 
 [node name="Inner" type="Node2D" parent="."]
@@ -95,7 +96,7 @@ modulate = Color(0.60,0.81,1,1)
 position = Vector2(464, 320)
 flag = &"remote"
 level_wide = false
-required_flag = &"perch"
+required_flag = &"primed"
 
 [node name="ShuttleLift21" parent="Inner" instance=ExtResource("Elevator")]
 position = Vector2(32, 416)
@@ -107,7 +108,7 @@ shuttle = true
 [node name="Flue" parent="Inner" instance=ExtResource("Basin")]
 position = Vector2(544, 224)
 cells = Vector2i(4, 2)
-inlet = &"remote"
+inlet = &"vented"
 fire = true
 animated_art = true
 
@@ -153,3 +154,25 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+[node name="ValveCrate" parent="Surface" instance=ExtResource("Crate")]
+position = Vector2(208, 430)
+
+[node name="ReturnScale" parent="Surface" instance=ExtResource("Plate")]
+position = Vector2(272, 438)
+flag = &"weight"
+accept_player = false
+mode = 0
+
+[node name="Rules" parent="Surface/ValveCrate" instance=ExtResource("Rules")]
+solid_in = 3
+usable_in = 3
+visible_in = 3
+
+[node name="PrimedCircuit" parent="Surface" instance=ExtResource("Logic")]
+inputs = PackedStringArray("weight", "perch")
+output = &"primed"
+latch = true
+
+[node name="VentedCircuit" parent="Surface" instance=ExtResource("Logic")]
+inputs = PackedStringArray("remote", "!weight")
+output = &"vented"

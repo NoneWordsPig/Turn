@@ -5,6 +5,15 @@ const AXES := [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]
 const HEAD := preload("res://assets/art/mechanisms/grid/piston.png")
 const DECK := preload("res://assets/art/mechanisms/grid/elevator.png")
 @export var channel: StringName
+@export var home_contact: StringName
+@export var end_contact: StringName
+## 抱闸时车体在当前位置停住。中位触点在标线半格内导通。
+@export var brake_channel: StringName
+@export var index_contact: StringName
+@export_range(1, 64) var index_tiles := 3
+var braked := false
+@export var panel_art: SpriteFrames
+var panel: AnimatedSprite2D
 @export_enum("右", "下", "左", "上") var direction := 0:
 	set(value):
 		direction = value
@@ -27,12 +36,27 @@ var distance := 0.0
 var powered := false
 
 func _ready() -> void:
+	if panel_art:
+		panel = AnimatedSprite2D.new()
+		panel.sprite_frames = panel_art
+		panel.position = $CollisionShape2D.position
+		add_child(panel)
+		panel.play("idle")
 	home = position
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	process_physics_priority = -20
 	set_physics_process(not Engine.is_editor_hint())
 
 func evaluate(room) -> void:
+	braked = room.input_on(brake_channel)
+	if index_contact:
+		room.write_flag(index_contact, absf(distance - index_tiles * 32.0) <= 16.0, false)
+	if home_contact:
+		room.write_flag(home_contact, is_zero_approx(distance), false)
+	if end_contact:
+		room.write_flag(end_contact, is_equal_approx(distance, travel_tiles * 32.0), false)
+	if panel:
+		panel.play("moving" if rolling else "idle")
 	if shuttle:
 		shuttle_enabled = channel == &"" or room.input_on(channel)
 	else:
@@ -40,6 +64,7 @@ func evaluate(room) -> void:
 
 func restore() -> void:
 	distance = 0
+	braked = false
 	position = home
 	powered = false
 	rolling = false
@@ -47,8 +72,16 @@ func restore() -> void:
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
+	if braked:
+		if rolling:
+			rolling = false
+			queue_redraw()
+		return
 	var goal := float(travel_tiles * 32) if powered else 0.0
 	if shuttle and is_equal_approx(distance, goal):
+		if rolling:
+			rolling = false
+			queue_redraw()
 		if not powered and not shuttle_enabled:
 			return
 		dwell -= delta
@@ -125,6 +158,8 @@ func _draw() -> void:
 	elif not elevator and distance > 0:
 		draw_line(middle - axis * distance, middle, Color("#435b6c"), 10)
 		draw_line(middle - axis * distance, middle, Color("#91a7ac"), 3)
+	if panel_art:
+		return
 	if carriage_art:
 		var frame_x := 1 if rolling else 0
 		draw_texture_rect_region(carriage_art, Rect2(Vector2.ZERO, extent), Rect2(frame_x * 64, 0, 64, 16))

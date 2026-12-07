@@ -5,8 +5,8 @@ signal finished(index: int)
 const Bindings = preload("res://main_menu/bindings.gd")
 const BOARD = preload("res://assets/narrative/shorts/storyboard.json")
 const OPENING = preload("res://assets/narrative/opening_eyes.ogv")
-const FOREST_LIGHT = preload("res://assets/narrative/forest_light.ogv")
-const FOREST_CAT = preload("res://assets/narrative/forest_cat.ogv")
+const ENDING = preload("res://assets/narrative/ending.ogv")
+const ENDING_VOLUME_DB := -12.0
 const SEQUENCES := [
 	[["memories/03_k14_survey", "巡天七号经过 K-14 时，耦合仪突然报警。"], ["memories/07_suspended_probe", "表侧的探针悬在半空，里侧的探针却已经触底。"]],
 	[["memories/03_hydraulic_clamp", "老周锁死货轨。在另一侧，沈彻再也推不动锚点。"], ["memories/08_blank_identity", "暗号和手艺都对。危机来时，两人却作出了对方的选择。身份栏空着。"]],
@@ -16,8 +16,9 @@ const SEQUENCES := [
 var scene_index := -1
 var still := 0
 var remaining := 0.0
-var changing_clip := false
+var leaving_film := false
 @onready var film: VideoStreamPlayer = $Film
+@onready var ending_music: AudioStreamPlayer = $EndingMusic
 
 func _ready() -> void:
 	film.finished.connect(_leave_film)
@@ -30,7 +31,9 @@ func play(index: int, shot_index := 0) -> void:
 	if index == 0:
 		play_film(OPENING)
 	elif index == 4:
-		play_film(FOREST_LIGHT)
+		ending_music.volume_db = ENDING_VOLUME_DB
+		ending_music.play()
+		play_film(ENDING)
 	else:
 		play_transition(index)
 
@@ -49,17 +52,17 @@ func play_film(stream: VideoStream) -> void:
 	create_tween().set_trans(Tween.TRANS_SINE).tween_property(film, "modulate:a", 1.0, 0.4)
 
 func _leave_film() -> void:
-	if changing_clip:
+	if leaving_film:
 		return
-	changing_clip = true
-	get_node("/root/RespawnFade").play(_at_black)
+	leaving_film = true
+	var fade = get_node("/root/RespawnFade")
+	if scene_index == 4 and ending_music.playing:
+		create_tween().tween_property(ending_music, "volume_db", -60.0, fade.FADE_SECONDS)
+	fade.play(_at_black)
 
 func _at_black() -> void:
-	changing_clip = false
-	if scene_index == 4 and film.stream == FOREST_LIGHT:
-		play_film(FOREST_CAT)
-	else:
-		finish()
+	leaving_film = false
+	finish()
 
 func show_still() -> void:
 	var shot: Array = SEQUENCES[scene_index - 1][still]
@@ -88,6 +91,7 @@ func _process(delta: float) -> void:
 func finish() -> void:
 	var index := scene_index
 	scene_index = -1
+	ending_music.stop()
 	if film.visible:
 		film.stop()
 		film.hide()

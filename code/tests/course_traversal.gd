@@ -84,13 +84,18 @@ func relay_ascent(level, room, upper) -> void:
 		await key("interact")
 		await ticks(120)
 		check(room.flag_on("docked"),"B ferries A into the opposite docking sensor")
-		if not await landings(level,room,[[14.6,6,1],[13.1,6,0],[11.6,4,1],[10.2,4,0],[8.6,3,1],[7.6,3,0]]): return
-		await key("turn")
-		if not await landings(level,room,[[6.9,8,0]]): return
 		await key("turn")
 		await key("interact")
-		await ticks(145)
-		check(room.flag_on("hoist"),"B wins access to the hoist control")
+		check(room.flag_on("pin"), "A removes the pin from the docked car")
+		if not await landings(level,room,[[6.9,8,0]]): return
+		await key("interact")
+		check(room.flag_on("socketed") and not room.flag_on("hoist"), "A seats the pin on the vertical rail")
+		await key("turn")
+		if not await landings(level,room,[[14.6,6,1],[13.1,6,0],[11.6,4,1],[10.2,4,0],[8.6,3,1],[7.6,3,0]]): return
+		await key("interact")
+		check(not room.flag_on("hoist"), "the returning empty car still occupies the horizontal rail")
+		await ticks(275)
+		check(room.flag_on("hoist") and room.flag_on("carrier_home"),"the hoist runs after the empty car reaches its berth")
 	else:
 		if not await landings(level,room,[[19.4,12.875,1],[16.8,13,1],[14.8,12,1],[13.2,12,0],[11.5,10,1],[10.2,10,0],[8.5,8,1],[8.7,8,0],[10.4,6,1],[11.5,6,0]]): return
 		await key("interact")
@@ -156,6 +161,10 @@ func walk_slope(level, room, left: bool) -> bool:
 	return true
 
 func cross(level, lower, upper) -> void:
+	# Exercise the return trip after the local puzzle has been cleared.
+	for chamber in [lower, upper]:
+		if chamber.has_node("Surface/PassageOpenCircuit"):
+			chamber.local[&"passage_open"] = true
 	if lower.name in [&"StorageAnnex05", &"LabReturn13"]:
 		await relay_ascent(level, lower, upper)
 		return

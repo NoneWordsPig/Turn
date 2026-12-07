@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/rooms/timed_switch.gd" id="control"]
+
+[node name="TimedSwitch" instance=ExtResource("base")]
+script = ExtResource("control")

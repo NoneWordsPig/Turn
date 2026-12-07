@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Button.tscn" id="Button"]
 
 [node name="Lab21" type="Node2D"]
 script = ExtResource("room")
@@ -52,113 +53,13 @@ position = Vector2(336, 368)
 slash = true
 adjustable = false
 
-[node name="LaserMirror13" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(528, 368)
-slash = false
-adjustable = false
-
-[node name="LaserMirror14" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(528, 400)
-slash = false
-adjustable = false
-
-[node name="LaserMirror15" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(720, 400)
-slash = true
-adjustable = false
-
-[node name="LaserMirror16" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(720, 304)
-slash = true
-adjustable = true
-
-[node name="LaserMirror17" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(656, 304)
-slash = false
-adjustable = false
-
-[node name="LaserMirror18" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(656, 272)
-slash = false
-adjustable = false
-
-[node name="LaserMirror19" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(464, 272)
-slash = true
-adjustable = false
-
-[node name="LaserMirror20" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(464, 304)
-slash = true
-adjustable = false
-
-[node name="LaserMirror21" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(272, 304)
-slash = true
-adjustable = true
-
-[node name="LaserMirror22" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(272, 208)
-slash = true
-adjustable = false
-
-[node name="LaserMirror23" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(368, 208)
-slash = true
-adjustable = false
-
-[node name="LaserMirror24" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(368, 176)
-slash = true
-adjustable = false
-
-[node name="LaserMirror25" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(528, 176)
-slash = false
-adjustable = false
-
-[node name="LaserMirror26" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(528, 208)
-slash = true
-adjustable = true
-
-[node name="LaserMirror27" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(752, 208)
-slash = true
-adjustable = false
-
-[node name="LaserMirror28" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(752, 112)
-slash = false
-adjustable = false
-
-[node name="LaserMirror29" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(624, 112)
-slash = true
-adjustable = true
-
-[node name="LaserMirror30" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(624, 80)
-slash = false
-adjustable = false
-
-[node name="LaserMirror31" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(400, 80)
-slash = true
-adjustable = false
-
-[node name="LaserMirror32" parent="Surface" instance=ExtResource("LaserMirror")]
-position = Vector2(400, 112)
-slash = true
-adjustable = false
-
 [node name="LaserReceiver33" parent="Surface" instance=ExtResource("LaserReceiver")]
-position = Vector2(240, 112)
+position = Vector2(464, 368)
 flag = &"serpent"
 
 [node name="Logic43" parent="Surface" instance=ExtResource("Logic")]
 position = Vector2(768, 96)
-inputs = PackedStringArray("serpent", "echo", "line", "trunk")
+inputs = PackedStringArray("serpent", "echo", "line", "trunk", "gallery")
 output = &"release"
 condition = 0
 
@@ -193,6 +94,8 @@ modulate = Color(0.60,0.81,1,1)
 [node name="BeamSplitter34" parent="Inner" instance=ExtResource("BeamSplitter")]
 position = Vector2(336, 400)
 slash = false
+required_flag = &"serpent"
+locked_message = "请在表侧下层接通投影光路"
 
 [node name="LaserReceiver35" parent="Inner" instance=ExtResource("LaserReceiver")]
 position = Vector2(336, 304)
@@ -234,3 +137,13 @@ modulate = Color(1, 0.84, 0.52, 1)
 flag = &"L2_09"
 caption = "E-07 重件转运单"
 body = "收货点改为三层仓库重件轨。请随货梯核对红牌滑台 E-07 及配对锚点，三点整接入全站三百六十节点标定网。"
+[node name="PairedCircuit" parent="Surface" instance=ExtResource("Logic")]
+inputs = PackedStringArray("echo", "line", "serpent", "trunk")
+output = &"paired"
+
+[node name="GalleryContact" parent="Surface" instance=ExtResource("Button")]
+position = Vector2(624, 128)
+flag = &"gallery"
+required_flag = &"paired"
+locked_message = "锁定顶层分束 · 联锁尚未就绪"
+caption = "锁定顶层分束"

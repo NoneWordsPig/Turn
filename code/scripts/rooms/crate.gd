@@ -2,6 +2,7 @@ extends CharacterBody2D
 @export var item_type: StringName = &"box"
 @export_storage var reset_on_death := true
 @export_range(30, 300) var push_speed := 135.0
+var launch_speed := 0.0
 var origin: Vector2
 const MechanismArt = preload("res://scripts/rooms/mechanism_art.gd")
 var skin: MechanismArt
@@ -10,12 +11,15 @@ var sliding_left := 0.0
 func _ready() -> void:
 	origin = position
 	skin = MechanismArt.attach(self, "crate")
+	# The packed frames have six transparent rows above the 32 × 26 casing.
+	skin.offset = $Box.offset
 	skin.scale = $Box.scale
 	$Box.hide()
 	skin.show_state("idle")
 
 func restore() -> void:
 	position = origin
+	launch_speed = 0.0
 	sliding_left = 0
 	skin.show_state("idle")
 	velocity = Vector2.ZERO
@@ -36,10 +40,16 @@ func _physics_process(delta: float) -> void:
 	sliding_left = maxf(0, sliding_left - delta)
 	if sliding_left == 0:
 		skin.show_state("idle", "", "crate/slide_stop")
-	velocity = Vector2(0, minf(velocity.y + 1250 * delta, 800))
+	velocity = Vector2(launch_speed, minf(velocity.y + 1250 * delta, 800))
 	move_and_slide()
+	if is_on_floor() or is_on_wall():
+		launch_speed = 0.0
 	if position.y > get_parent().get_parent().fall_y():
 		restore()
+
+func launch(impulse: Vector2) -> void:
+	launch_speed = impulse.x
+	velocity = impulse
 
 func push(pusher: CharacterBody2D, direction: float, delta: float) -> float:
 	var room = get_parent().get_parent()

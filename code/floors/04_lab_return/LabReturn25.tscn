@@ -68,6 +68,7 @@ body = "方铭、沈彻的暗号与镜架拆装均通过。换序三测，方铭
 position = Vector2(880, 270)
 
 [node name="LevelGlass" parent="Surface" instance=ExtResource("Basin")]
+animated_art = true
 position = Vector2(576, 352)
 cells = Vector2i(5, 2)
 inlet = &"coolant"
@@ -148,6 +149,7 @@ inputs = PackedStringArray("pressure", "!overspill")
 output = &"coolant"
 
 [node name="FlashBoiler" parent="Inner" instance=ExtResource("Basin")]
+animated_art = true
 position = Vector2(480, 128)
 cells = Vector2i(6, 6)
 inlet = &"coolant"

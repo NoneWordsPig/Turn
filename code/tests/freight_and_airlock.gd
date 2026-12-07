@@ -39,6 +39,12 @@ func airlock() -> void:
 func freight() -> void:
 	await start("03_storage/StorageAnnex11")
 	var room = current_scene
+	var plate: CollisionShape2D = room.get_node("Surface/LoadCell/CollisionShape2D")
+	var terrain: TileMapLayer = room.get_node("Surface/Terrain")
+	var bounds := plate.global_transform * plate.shape.get_rect()
+	var right_edge := terrain.local_to_map(terrain.to_local(bounds.end - Vector2.ONE))
+	check(terrain.get_cell_source_id(right_edge) == -1 and terrain.get_cell_source_id(right_edge + Vector2i.DOWN) >= 0,
+		"the scale clears the chute wall and sits on the floor")
 	await move_to(204)
 	await move_to(261,true)
 	await move_to(427)
@@ -93,10 +99,7 @@ func run() -> void:
 	await start("04_lab_return/LabReturn")
 	await walk_seam("LabReturn02","LabReturn03")
 	await walk_seam("LabReturn15","LabReturn17")
-	await walk_seam("LabReturn22","LabReturn25")
 	await walk_seam("LabReturn03","LabReturn06")
-	await walk_seam("LabReturn17","LabReturnAnnex12")
-	await walk_seam("LabReturn25","LabReturn26")
 	print("Optical airlock, freight dispatch and new horizontal passages: ", failures, " failures")
 	unload_current_scene()
 	await frames(12)

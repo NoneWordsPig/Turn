@@ -32,6 +32,7 @@ var skin: MechanismArt
 @export var level_wide := false
 @export var caption := "旋转镜面"
 @export var required_flag: StringName
+@export var locked_message := "校准台待授权 · 请在表侧领取通行印记"
 @export var reach := 48.0
 var lit := false
 var showing_light := false
@@ -59,7 +60,7 @@ func use(room) -> void:
 	if not can_use():
 		return
 	if required_flag and not room.input_on(required_flag):
-		room.tell("校准台待授权 · 请在表侧领取通行印记")
+		room.tell(locked_message)
 		return
 	slash = not slash
 

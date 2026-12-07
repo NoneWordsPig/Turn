@@ -2,9 +2,9 @@
 
 ## 正篇楼层音乐与动作声
 
-每张 `res://floors/story/<楼层>/Chapter.tscn` 在根下放一个 Music（AudioStreamPlayer），挂 `floor_music.gd`。将该楼层三首非循环 MP3 拖入 Tracks。生活区、实验区1、仓库区、实验区2 依次对应运行目录 `living`、`lab`、`storage`、`return_lab`。换房与交接共用播放器。初次等待和曲间等待均按可游玩的时间计算，最后一首自然结束也会重新抽取等待时间。[楼层曲目表](README.md#楼层-bgm)
+机制主线总图与剧情版章节的 Music 节点都使用 `floor_music.gd`，并按分区共用一份 `res://floors/story/<区>/Score.tres`。三首非循环 MP3 由曲单的 **Tracks** 指定。生活区、实验区1、仓库区、实验区2 依次对应 `res://assets/audio/bgm/` 下的 `living`、`lab`、`storage`、`return_lab`。换房与交接共用播放器。初次等待和曲间等待均按可游玩的时间计算，最后一首自然结束也会重新抽取等待时间。[楼层曲目表](README.md#楼层-bgm)
 
-从仓库根运行 `python code/tools/sync_story_media.py` 同步背景、分镜、角色 WAV 与楼层 MP3。更换曲目文件名时也修改 Chapter 的 Tracks。导入后运行 `godot --headless --path code --fixed-fps 60 --script res://tests/chapter_music.gd`，检查四个曲池、静默间隔及轮换。
+从仓库根运行 `python -B code/tools/sync_story_media.py` 同步背景、分镜、角色 WAV、楼层和片尾 MP3。更换楼层曲目文件名时更新对应曲单的 **Tracks**。片尾播放器使用 [`Memory.tscn`](../code/floors/story/Memory.tscn) 的 **EndingMusic**。导入后运行 `godot --headless --path code --fixed-fps 60 --script res://tests/chapter_music.gd`，检查四个曲池、静默间隔及轮换。
 
 角色实例的 Sounds 是位置声源。跑步按实际地面位移累计脚步；蹲走减小音量。起跳、落地、冲刺启动、自然收势及撞墙分别由物理事件触发。推箱开始、持续顶住和脱手共用推拉源目录；箱体起滑与停滑由箱子发声。表里交接声从新受控角色发出，重生从重生流程触发。梯子按实际攀过的距离发声。检查连续推进、顶墙和松开三种节奏，并在暂停与读档后复听。
 
@@ -14,8 +14,8 @@
 | --- | --- |
 | 源素材与发布范围 | `music/sfx/`，本次定稿来自 `test` 的 `918dc3b` |
 | 正式关运行资源 | 按项目约定导入 `code/assets/audio/sfx/`，并由实际关卡绑定 |
-| Godot 试听关与运行副本 | 在 `test` 分支的 `code/tests/audio-binging/`，运行副本位于其 `audio/` 下 |
-| 美术动作测试 | 在 `test` 分支的 `code/tests/art_binding/` |
+| Godot 试听关与试听副本 | [`code/tests/audio-binging/`](../code/tests/audio-binging/)，试听副本位于其 `audio/` 下 |
+| 美术动作测试 | [`code/tests/art_binding/`](../code/tests/art_binding/) |
 
 - 事件 ID 取相对 `music/sfx/` 的目录，格式是 `character/<动作>/<触发态>` 或 `mechanisms/<机关>/<触发态>`。例如 `mechanisms/sliding_door/opening`。用事件 ID 和备选号做绑定与记录。
 - 单条素材使用触发态命名，例如 `takeoff.wav`。多条素材用连续的 `备选1.wav`、`备选2.wav` 等。默认选备选 1，试听关的选音针对当前事件生效。
@@ -31,7 +31,7 @@
 | 箱子 | 连续产生水平位移时触发一次起滑，停止位移后触发停滑。顶墙时保持姿势，松开再推时重新判定。 |
 | 档案 | 纸张浮现与收起分别使用 `record/open`、`record/close`。声音在界面居中，读长文翻页时保持安静。 |
 
-以上事件从 `music/sfx/mechanisms/<机关>/<状态>/` 选单一 WAV 或备选 1，再由打包脚本复制到 `code/assets/audio/sfx/mechanisms/<机关>/<状态>/cue.wav`。机关用位置声源，受可见性、距离和主音量影响。试音时在同房切换两侧，再从相邻房远离发声点，核对触发次数和衰减。项目的音效试听关仍可用于比较其他备选。
+以上事件从 `music/sfx/mechanisms/<机关>/<状态>/` 选单一 WAV 或备选 1，再由打包脚本复制到 `code/assets/audio/sfx/mechanisms/<机关>/<状态>/cue.wav`。机关用位置声源，受可见性、距离和主音量影响。试音时在同房切换两侧，再从相邻房远离发声点，核对触发次数和衰减。
 
 ## 实机触发
 
@@ -51,15 +51,14 @@
 
 ## 回归与重新生成
 
-素材定稿与实机回归在 `test` 上进行。当前的 `music/tools/build_sfx.py` 同时验证源库和试听副本，所以这些命令在带有试听关的 `test` 上从仓库根目录运行。首次打开该检出时先用 Godot 导入 `code/project.godot`。素材校验需要 Python 和 NumPy。
+从仓库根目录运行 `python -B music/tools/build_sfx.py` 校验源库和试听副本，需要 Python 和 NumPy。以下两条 Godot 命令用于 AudioLab 的历史定稿版本，当前工程的兼容情况见 [AudioLab 说明](../code/tests/audio-binging/README.md)。
 
 ```powershell
-python music/tools/build_sfx.py
 godot --headless --path code --script res://tests/validate_level.gd -- res://tests/audio-binging/AudioLab.tres
 godot --headless --path code --fixed-fps 60 --script res://tests/audio-binging/audio_playthrough.gd
 ```
 
-生成器的默认模式校验文件数量、PCM 规格、时长、循环接缝及两套 WAV 是否一致。只有调整合成配置并需要刷新两套 WAV 时，才在 `test` 上传入 `--write`。定稿的结构校验为 0 项错误，回放覆盖八房间和全部 71 个可播放事件，包含按压与释放、拉杆和光学件的单次推拉、箱子的抓握和滑动。
+生成器的默认模式校验文件数量、PCM 规格、时长、循环接缝及两套 WAV 是否一致。需要按合成配置重生成源 WAV 和试听副本时传入 `--write`。定稿的结构校验为 0 项错误，回放覆盖八房间和全部 71 个可播放事件，包含按压与释放、拉杆和光学件的单次推拉、箱子的抓握和滑动。
 
 ## 素材与时长
 

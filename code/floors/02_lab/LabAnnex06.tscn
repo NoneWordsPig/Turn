@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
 
 [ext_resource type="PackedScene" path="res://scenes/devices/Elevator.tscn" id="Elevator"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Detector.tscn" id="Detector"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="Rules"]
 
 [node name="LabAnnex06" type="Node2D"]
 script = ExtResource("room")
@@ -38,7 +40,7 @@ position = Vector2(848, 428)
 position = Vector2(688, 505)
 
 [node name="LaserEmitter21" parent="Surface" instance=ExtResource("LaserEmitter")]
-position = Vector2(784, 400)
+position = Vector2(816, 400)
 direction = 2
 
 [node name="BeamSplitter22" parent="Surface" instance=ExtResource("BeamSplitter")]
@@ -48,6 +50,8 @@ slash = true
 [node name="LaserMirror23" parent="Surface" instance=ExtResource("LaserMirror")]
 position = Vector2(592, 208)
 slash = true
+required_flag = &"echo"
+locked_message = "等待里侧回照窗"
 
 [node name="LaserMirror24" parent="Surface" instance=ExtResource("LaserMirror")]
 position = Vector2(368, 208)
@@ -67,9 +71,13 @@ inputs = PackedStringArray("ray", "straight", "echo")
 output = &"release"
 condition = 0
 
+[node name="LandingBridgeCircuit" parent="Surface" instance=ExtResource("Logic")]
+inputs = PackedStringArray("release", "fork_landing")
+output = &"fork_bridge_ready"
+
 [node name="Bridge31" parent="Surface" instance=ExtResource("Bridge")]
 position = Vector2(416, 416)
-channel = &"release"
+channel = &"fork_bridge_ready"
 corner_origin = true
 size_in_tiles = Vector2(3, 1)
 
@@ -110,6 +118,8 @@ position = Vector2(688, 505)
 [node name="LaserMirror27" parent="Inner" instance=ExtResource("LaserMirror")]
 position = Vector2(400, 400)
 slash = true
+required_flag = &"straight"
+locked_message = "先照亮直通窗"
 
 [node name="LaserReceiver28" parent="Inner" instance=ExtResource("LaserReceiver")]
 position = Vector2(400, 304)
@@ -154,3 +164,28 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.03,0.05,0.07,0)
+[node name="fork_landing" parent="Surface" instance=ExtResource("Detector")]
+position = Vector2(416, 288)
+flag = &"fork_landing"
+mode = 2
+accept_crates = false
+size_in_tiles = Vector2i(1, 1)
+required_flag = &"ray"
+
+[node name="PassageOpenCircuit" parent="Surface" instance=ExtResource("Logic")]
+inputs = PackedStringArray("release")
+output = &"passage_open"
+latch = true
+
+[node name="ShaftGrate1" parent="Surface" instance=ExtResource("Bridge")]
+position = Vector2(32, 0)
+channel = &"passage_open"
+solid_when_powered = false
+passage_direction = 2
+corner_origin = true
+size_in_tiles = Vector2(3, 1)
+
+[node name="Rules" parent="Surface/ShaftGrate1" instance=ExtResource("Rules")]
+solid_in = 3
+usable_in = 3
+visible_in = 3

@@ -1,6 +1,8 @@
 # 美术绑定测试房
 
-Windows 上双击本目录的 `Play Art Test.cmd`，或在 Godot 中打开 `res://tests/art_binding/ArtBindingDemo.tscn` 按 **F6**。左上显示 **ART TEST**。F5 仍启动 `RelayCircuit`。
+这是旧的美术绑定样例。当前工程启动样例时，换皮脚本会因找不到箱子的 `Stripe` 节点而报错。验收已接入的主线素材时，可在目标房间按 **F6**，也可运行[主线贴图对齐回归](../course_art_alignment.gd)。
+
+该样例的入口是本目录的 `Play Art Test.cmd`，或在 Godot 中打开 `res://tests/art_binding/ArtBindingDemo.tscn` 按 **F6**。左上显示 **ART TEST**。按 **F5** 打开游戏标题。
 
 ## 试玩路线
 

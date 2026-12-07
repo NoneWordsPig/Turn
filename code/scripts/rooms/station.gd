@@ -5,6 +5,9 @@ var skin: MechanismArt
 @export_enum("出口", "拉杆", "印记/拾取物", "日志", "终点", "一次按钮") var kind := 0
 @export var mark_texture: Texture2D
 @export var button_art: SpriteFrames
+@export var pickup_art: SpriteFrames
+## 停靠后才能看见、拔走后随身携带的单件货物。
+@export var show_only_when_available := false
 @export var caption := "出口"
 @export var flag: StringName
 @export var required_flag: StringName
@@ -25,7 +28,10 @@ func _ready() -> void:
 		$Mark.hide()
 	if mark_texture and $Mark is Sprite2D:
 		$Mark.texture = mark_texture
-	if kind == 1:
+	if kind == 2 and pickup_art:
+		skin = MechanismArt.attach(self, "key", $Mark.position, pickup_art)
+		$Mark.hide()
+	elif kind == 1:
 		skin = MechanismArt.attach(self, "lever", Vector2(0, -16))
 		$Mark.hide()
 	elif kind == 5:
@@ -38,6 +44,14 @@ func can_use() -> bool:
 func evaluate(room) -> void:
 	if kind in [2, 5]:
 		var taken: bool = room.flag_on(flag)
+		if kind == 2 and show_only_when_available:
+			var ready_to_take: bool = not taken and (not required_flag or room.input_on(required_flag))
+			if skin:
+				skin.visible = ready_to_take
+			else:
+				$Mark.visible = ready_to_take
+		if kind == 2 and pickup_art:
+			skin.show_state("collected" if taken else "available", "collect" if taken else "")
 		if kind == 5:
 			skin.show_state("used" if taken else "up", "press" if taken else "release", "button/press" if taken else "button/release")
 		$Mark.modulate.a = 0.28 if taken else 1.0
