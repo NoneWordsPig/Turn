@@ -294,12 +294,19 @@ func run() -> void:
 	check(chapter.scene_index == 4, "both bodies meet and sign at the dock")
 	var ending = chapter.get_node("Memory")
 	check(ending.film.stream == ending.FOREST_LIGHT, "dock ending starts in the sunlit forest")
+	var score: AudioStreamPlayer = ending.ending_music
+	check(score.playing and score.stream.resource_path.ends_with("Beneath_the_Wooden_Bough.mp3"),
+		"the ending plays its dedicated score while gameplay is paused")
+	check(chapter.get_node("Music").stream_paused, "the floor score yields to the ending")
 	ending.film.stream_position = 1.0
 	await tap("skip_cutscene")
 	await frames(65)
 	check(ending.film.stream == ending.FOREST_CAT, "skip advances to the forest cat")
+	check(score.playing and is_equal_approx(score.volume_db, ending.ENDING_VOLUME_DB),
+		"the ending score survives the first clip transition")
 	ending.film.stream_position = 1.0
 	await tap("skip_cutscene")
 	await frames(65)
 	check(current_scene.scene_file_path == "res://main_menu/MainMenu.tscn", "ending returns to title")
+	check(not is_instance_valid(score), "the score leaves with the ending")
 	quit(1 if failed else 0)

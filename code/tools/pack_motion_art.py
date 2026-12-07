@@ -63,7 +63,7 @@ def device(name, clips, fps, world, aliases=None):
             res += [f'[sub_resource type="AtlasTexture" id="{ref}"]', 'atlas = ExtResource("atlas")',
                     f'region = Rect2({w*col}, {h*row}, {w}, {h})', '']
             entries.append(f'{{"duration": 1.0, "texture": SubResource("{ref}")}}')
-        loop = "true" if clip in ["glow", "sliding"] else "false"
+        loop = "true" if clip in ["glow", "sliding", "moving", "strained", "matched"] else "false"
         anims.append(f'{{"frames": [{", ".join(entries)}], "loop": {loop}, "name": &"{clip}", "speed": {fps}.0}}')
     atlas.save(dest / (base+".png"), optimize=True)
     res += ['[resource]', 'animations = [' + ',\n'.join(anims) + ']']
@@ -89,6 +89,15 @@ def room_tiles():
                     sheet.paste(image.convert("RGBA"), (32 * column, 32 * row))
         sheet.save(OUT / "mechanisms/grid" / (name + "_tiles.png"), optimize=True)
 
+def strip(folder, states, destination):
+    frames = [Image.open(folder / (state + "_00.png")).convert("RGBA") for state in states.split()]
+    width, height = frames[0].size
+    sheet = Image.new("RGBA", (width * len(frames), height))
+    for i, frame in enumerate(frames):
+        assert frame.size == (width, height)
+        sheet.paste(frame, (i * width, 0))
+    sheet.save(destination, optimize=True)
+
 def warehouse():
     dest = OUT / "mechanisms/warehouse"
     dest.mkdir(exist_ok=True, parents=True)
@@ -103,20 +112,16 @@ def warehouse():
         "watch_indicator": ("vacant occupied", ["store", "inner"]),
         "freight_carriage": ("docked moving", ["store"]),
         "docking_pin": ("inserted withdrawn", ["store"]),
-        "spring_pad": ("rest compressed rebound", ["inner"]),
+        "spring_pad": ("rest compressed rebound", ["inner", "store"]),
         "inspection_counter": ("empty one two", ["store"]),
-        "hook_tag": ("idle", ["store"]), "lead_seal": ("idle", ["inner"]), "stock_tag": ("idle", ["inner"]),
+        "transfer_hatch": ("locked ready occupied", ["store"]),
+        "hook_tag": ("idle", ["store"]), "lead_seal": ("idle", ["inner"]), "stock_tag": ("idle", ["inner", "store"]),
     }
     for name, (states, worlds) in strips.items():
         for world in worlds:
             source = ART / "items" / name / ("scene_" + world)
-            frames = [Image.open(source / (state + "_00.png")).convert("RGBA") for state in states.split()]
-            width, height = frames[0].size
-            sheet = Image.new("RGBA", (width * len(frames), height))
-            for i, frame in enumerate(frames):
-                assert frame.size == (width, height)
-                sheet.paste(frame, (i * width, 0))
-            sheet.save(dest / f"{name}_{world}.png", optimize=True)
+            strip(source, states, dest / f"{name}_{world}.png")
+    copyfile(ART / "items/rail_pin/scene_store/loose_00.png", dest / "rail_pin_store.png")
     for name, world in [("upper_berth_sign","store"), ("lower_berth_sign","store"),
                         ("toolbox_packet","store"), ("wheel_note","inner"), ("dispatch_terminal","store")]:
         copyfile(ART / "scenes" / ("scene_" + world) / "props" / name / "idle_00.png", dest / (name + ".png"))
@@ -137,6 +142,27 @@ def basins():
         sheet.save(dest / f"{name}.png", optimize=True)
 
 if __name__ == "__main__":
+    for family, clips, fps, worlds in [
+        ("tuning_dial", "notch_0 notch_1 notch_2 step matched", 20, ["lab", "inner"]),
+        ("timed_switch", "ready trigger countdown expired", 24, ["lab"]),
+        ("coupled_anchor", "idle engage strained settle", 20, ["lab", "inner"]),
+        ("moving_wall", "idle moving", 12, ["store", "inner"]),
+        ("key", "available collect collected", 20, ["live"]),
+    ]:
+        for world in worlds:
+            device(family, clips, fps, world)
+    device("door_lock", "up press used release", 20, "live",
+           {"up": "locked", "press": "unlock", "used": "unlocked", "release": "relock"})
+    device("rail_pin", "up press used release", 20, "store",
+           {"up": "empty", "press": "inserted", "used": "inserted", "release": "empty"})
+    gravity = ART / "items/gravity_field/scene_inner"
+    strip(gravity, "dark powered", OUT / "mechanisms/gravity_field_inner.png")
+    copyfile(gravity / "rise_00.png", OUT / "mechanisms/gravity_particle_inner.png")
+    for family in ("projection_head", "filter_holder", "diffraction_grating"):
+        copyfile(ART / "items" / family / "scene_lab/idle_00.png", OUT / f"mechanisms/{family}_lab.png")
+    for folder, tile, filename in [("grates", "solo_00", "start_grille"), ("windows", "frame_solo_00", "observation_window")]:
+        copyfile(ART / "scenes/scene_lab/architecture" / folder / (tile + ".png"),
+                 OUT / "mechanisms/grid" / (filename + ".png"))
     warehouse()
     basins()
     room_tiles()

@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Button.tscn" id="Button"]
+[ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="Bridge"]
 
 [node name="Lab17" type="Node2D"]
 script = ExtResource("room")
@@ -29,7 +31,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAA
 
 [node name="OneWayTerrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")
-tile_map_data = PackedByteArray("AAAHAAgAAAAAAAEAAAAHAAwAAAAAAAEAAAAIAAgAAAAAAAEAAAAIAAwAAAAAAAEAAAAJAAgAAAAAAAEAAAAJAAoAAAAAAAEAAAAKAAcAAAAAAAEAAAAKAAoAAAAAAAEAAAALAAcAAAAAAAEAAAALAAoAAAAAAAEAAAAMAAcAAAAAAAEAAAAOAAQAAAAAAAEAAAAPAAQAAAAAAAEAAAAQAAQAAAAAAAEAAAAQAA4AAAAAAAEAAAARAAQAAAAAAAEAAAARAA4AAAAAAAEAAAATAAMAAAAAAAEAAAAUAAMAAAAAAAEAAAAVAAMAAAAAAAEAAAAWAAUAAAAAAAEAAAAWAAcAAAAAAAEAAAAXAAUAAAAAAAEAAAAXAAcAAAAAAAEAAAAXAAgAAAAAAAEAAAAXAAwAAAAAAAEAAAAYAAcAAAAAAAEAAAAYAAgAAAAAAAEAAAAYAAwAAAAAAAEAAAAZAAgAAAAAAAEAAAAZAAwAAAAAAAEAAAAbAAYAAAAAAAEAAAAbAAoAAAAAAAEAAAAcAAYAAAAAAAEAAAAcAAoAAAAAAAEAAAAdAAgAAAAAAAEAAAAeAAgAAAAAAAEAAAA=")
+tile_map_data = PackedByteArray("AAAHAAgAAAAAAAEAAAAHAAwAAAAAAAEAAAAIAAgAAAAAAAEAAAAIAAwAAAAAAAEAAAAJAAgAAAAAAAEAAAAJAAoAAAAAAAEAAAAKAAcAAAAAAAEAAAAKAAoAAAAAAAEAAAALAAcAAAAAAAEAAAALAAoAAAAAAAEAAAAMAAcAAAAAAAEAAAAOAAQAAAAAAAEAAAAOAAwAAAAAAAEAAAAPAAQAAAAAAAEAAAAQAAQAAAAAAAEAAAAQAA4AAAAAAAEAAAARAAQAAAAAAAEAAAARAA4AAAAAAAEAAAATAAMAAAAAAAEAAAAUAAMAAAAAAAEAAAAUAAkAAAAAAAEAAAAVAAMAAAAAAAEAAAAVAAkAAAAAAAEAAAAWAAUAAAAAAAEAAAAWAAcAAAAAAAEAAAAXAAUAAAAAAAEAAAAXAAcAAAAAAAEAAAAXAAgAAAAAAAEAAAAXAAwAAAAAAAEAAAAYAAcAAAAAAAEAAAAYAAgAAAAAAAEAAAAYAAwAAAAAAAEAAAAZAAgAAAAAAAEAAAAZAAwAAAAAAAEAAAAbAAYAAAAAAAEAAAAbAAoAAAAAAAEAAAAcAAYAAAAAAAEAAAAcAAoAAAAAAAEAAAAdAAgAAAAAAAEAAAAeAAgAAAAAAAEAAAA=")
 
 [node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(176, 428)
@@ -38,7 +40,7 @@ position = Vector2(176, 428)
 position = Vector2(336, 505)
 
 [node name="LaserEmitter21" parent="Surface" instance=ExtResource("LaserEmitter")]
-position = Vector2(240, 400)
+position = Vector2(208, 400)
 direction = 0
 
 [node name="Logic25" parent="Surface" instance=ExtResource("Logic")]
@@ -100,6 +102,8 @@ position = Vector2(336, 505)
 [node name="LaserMirror22" parent="Inner" instance=ExtResource("LaserMirror")]
 position = Vector2(432, 400)
 slash = false
+required_flag = &"lamp_ready"
+locked_message = "先登上表侧预备台"
 
 [node name="LaserReceiver23" parent="Inner" instance=ExtResource("LaserReceiver")]
 position = Vector2(432, 208)
@@ -110,6 +114,7 @@ position = Vector2(736, 160)
 flag = &"lookout"
 mode = 2
 size_in_tiles = Vector2i(2, 2)
+required_flag = &"relay"
 
 [node name="ShuttleLift29" parent="Inner" instance=ExtResource("Elevator")]
 position = Vector2(32, 416)
@@ -151,3 +156,22 @@ modulate = Color(1, 0.84, 0.52, 1)
 flag = &"L2_06"
 caption = "ANCHOR-04 测试结论"
 body = "从里侧推动配对锚点，表侧滑台越线。将表侧车轮夹死，再推锚点也走不了一毫米。解开卡钳，两边才一起恢复行程。"
+[node name="lamp_ready" parent="Surface" instance=ExtResource("Detector")]
+position = Vector2(448, 352)
+flag = &"lamp_ready"
+mode = 2
+accept_crates = false
+size_in_tiles = Vector2i(1, 1)
+
+[node name="RelayLens" parent="Surface" instance=ExtResource("Button")]
+position = Vector2(656, 288)
+flag = &"relay"
+required_flag = &"ray"
+locked_message = "接通转运踏台 · 联锁尚未就绪"
+caption = "接通转运踏台"
+
+[node name="RelayStep" parent="Inner" instance=ExtResource("Bridge")]
+position = Vector2(544, 288)
+channel = &"relay"
+corner_origin = true
+size_in_tiles = Vector2(2, 1)

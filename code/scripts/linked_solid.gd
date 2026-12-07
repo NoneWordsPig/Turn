@@ -8,6 +8,8 @@ var skin: MechanismArt
 ## 与开关的 Channel 一致。通电出现可做桥，断电出现可做门。
 @export var channel: StringName = &"A"
 @export var solid_when_powered := true
+## 井口格栅只锁住主线方向，反向仍可回访。
+@export_enum("双向", "拦下落", "拦上行") var passage_direction := 0
 @export_enum("滑门", "伸缩桥") var artwork := 0
 ## 每格 32 像素。允许 0.5 格等薄板尺寸。
 @export var size_in_tiles := Vector2(1, 4):
@@ -40,6 +42,8 @@ func update_geometry() -> void:
 	var collider: CollisionShape2D = $CollisionShape2D
 	collider.shape.size = extent
 	collider.position = center
+	collider.one_way_collision = passage_direction != 0
+	collider.rotation = PI if passage_direction == 2 else 0.0
 	if skin:
 		if skin.device == "bridge":
 			skin.scale = extent / Vector2(96, 16)

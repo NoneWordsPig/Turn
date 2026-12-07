@@ -5,7 +5,6 @@ var room: Node2D
 var actor: Node2D
 var anchor := Vector2.ZERO
 var start_center := Vector2.ZERO
-var start_zoom := 1.0
 var visible_bounds := Rect2()
 var start_bounds := Rect2()
 var elapsed := 0.0
@@ -23,7 +22,6 @@ func frame(next_room: Node2D, next_actor: Node2D, slide_seconds := 0.0) -> void:
 	actor = next_actor
 	anchor = actor.global_position
 	start_center = global_position
-	start_zoom = zoom.x
 	start_bounds = visible_bounds
 	elapsed = 0.0
 	duration = slide_seconds
@@ -36,9 +34,8 @@ func _physics_process(delta: float) -> void:
 func update_view(delta: float) -> void:
 	var rect := Rect2(room.to_global(room.bounds.position), room.bounds.size)
 	var screen := get_viewport_rect().size
-	# Scale compact rooms to the available space. Large rooms retain natural scrolling.
-	var fit_zoom := maxf(1.0, minf(screen.x / rect.size.x, screen.y / rect.size.y))
-	var half_view := screen * (0.5 / fit_zoom)
+	# The viewport scales the composed frame. Keep a tile at the same scale through room pans.
+	var half_view := screen * 0.5
 	var slack := half_view * Vector2(0.32, 0.28)
 	anchor = anchor.clamp(actor.global_position - slack, actor.global_position + slack)
 	# 比视口小的轴固定在房间中心，大房间仍沿可走方向卷动。
@@ -46,7 +43,6 @@ func update_view(delta: float) -> void:
 	anchor = anchor.clamp(rect.get_center() - travel, rect.get_center() + travel)
 	elapsed += delta
 	var progress := 1.0 if duration <= 0 else smoothstep(0.0, duration, elapsed)
-	zoom = Vector2.ONE * lerpf(start_zoom, fit_zoom, progress)
 	global_position = start_center.lerp(anchor, progress)
 	visible_bounds = Rect2(start_bounds.position.lerp(rect.position, progress), start_bounds.size.lerp(rect.size, progress))
 	force_update_scroll()

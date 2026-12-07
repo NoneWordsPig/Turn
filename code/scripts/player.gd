@@ -24,6 +24,14 @@ const DashCamera = preload("res://scripts/dash_camera.gd")
 ## 冲刺时镜头轻震的幅度（像素）。设为 0 可关闭。
 @export_range(0.0, 5.0, 0.5) var dash_shake_pixels := 2.0
 
+var gravity_fields := {}
+
+func local_gravity() -> float:
+	var scale_factor := 1.0
+	for factor in gravity_fields.values():
+		scale_factor = minf(scale_factor, factor)
+	return gravity * scale_factor
+
 var controlled := false:
 	set(value):
 		if controlled and not value and is_node_ready():
@@ -218,7 +226,7 @@ func _physics_process(delta: float) -> void:
 			var step_x := clampf(hand_stance_x - global_position.x, -run_speed * delta, run_speed * delta)
 			if test_move(global_transform.translated(Vector2(step_x, 0)), Vector2.DOWN * 2):
 				velocity.x = step_x / delta
-		velocity.y += gravity * delta
+		velocity.y += local_gravity() * delta
 		move_with_contacts()
 		can_jump = is_on_floor()
 		advance_hand_action(delta)
@@ -287,7 +295,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		# 按住 Z 时在跳顶短暂减轻重力，给玩家微调落点的时间。
 		var near_apex := steering_jump and absf(velocity.y) < jump_speed * 0.15
-		velocity.y += gravity * (0.65 if near_apex else 1.0) * delta
+		velocity.y += local_gravity() * (0.65 if near_apex else 1.0) * delta
 	if steering_jump and (paused_jump_released or not Input.is_action_pressed("jump")):
 		# 停顿只影响松键截断，不会额外推进角色或增加原有上升速度。
 		var release_speed := jump_speed * jump_release_ratio + gravity * paused_jump_hold

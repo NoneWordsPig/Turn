@@ -15,6 +15,8 @@ const WATER_DEPTH_HEIGHT := 32
 const STEAM_HEIGHT := 32
 
 @export var inlet: StringName = &"water"
+## 可供取样按钮读取的满水触点。
+@export var full_flag: StringName
 @export var fire := false:
 	set(value):
 		fire = value
@@ -63,6 +65,8 @@ func sample(room) -> void:
 	if next != fill:
 		fill = next
 		queue_redraw()
+	if full_flag:
+		room.write_flag(full_flag, fill >= 1.0, false)
 	if not fire or fill >= 1.0:
 		return
 	var pool := Rect2(Vector2.ZERO, Vector2(cells * 32))

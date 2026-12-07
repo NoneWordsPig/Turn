@@ -14,6 +14,14 @@
 [ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="Bridge"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
+[ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Token.tscn" id="Token"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Button.tscn" id="Button"]
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/warehouse/rail_pin_store.png" id="pin_tag"]
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/warehouse/freight_carriage_store.png" id="car_sprite"]
+[ext_resource type="Texture2D" path="res://assets/art/mechanisms/warehouse/docking_pin_store.png" id="pin_sprite"]
+[ext_resource type="SpriteFrames" path="res://assets/art/mechanisms/rail_pin_store.tres" id="rail_socket"]
+
 [node name="StorageAnnex05" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
@@ -36,7 +44,11 @@ lift_speed = 840
 position = Vector2(448, 256)
 direction = 2
 travel_tiles = 6
-channel = &"haul"
+channel = &"horizontal_feed"
+home_contact = &"carrier_home"
+end_contact = &"carrier_far"
+carriage_art = ExtResource("car_sprite")
+brake_art = ExtResource("pin_sprite")
 speed = 112
 
 
@@ -52,7 +64,7 @@ mode = 2
 position = Vector2(256, 192)
 size_in_tiles = Vector2i(2, 2)
 flag = &"docked"
-required_flag = &"haul"
+required_flag = &"carrier_far"
 accept_crates = false
 mode = 2
 
@@ -89,6 +101,7 @@ lift_speed = 840
 position = Vector2(528, 256)
 flag = &"haul"
 required_flag = &"aboard"
+caption = "送横车到换轨位"
 
 
 [node name="CabinWalk" parent="Inner" instance=ExtResource("Bridge")]
@@ -100,8 +113,10 @@ size_in_tiles = Vector2(2, 1)
 
 [node name="Winch" parent="Inner" instance=ExtResource("Lever")]
 position = Vector2(240, 96)
-flag = &"hoist"
-required_flag = &"docked"
+flag = &"transfer_mode"
+required_flag = &"socketed"
+caption = "收回横车，将电源切给竖轨"
+locked_message = "将横车的换轨销装进竖轨座"
 
 
 [node name="OneWayTerrain" type="TileMapLayer" parent="Inner"]
@@ -140,3 +155,27 @@ position = Vector2(624, 320)
 flag = &"L3_02"
 caption = "老周的检修便签"
 body = "车不走，别先怪推车的人。昨儿我在外头上了卡钳，里头累得骂娘，轮子也没挪一毫米。反过来，锚点扣着，我在这头拿加长杆也白费。下班把两把扳手各放一头，省得来回跑。——周"
+
+[node name="HorizontalFeed" parent="Surface" instance=ExtResource("Logic")]
+inputs = PackedStringArray("haul", "!transfer_mode")
+output = &"horizontal_feed"
+
+[node name="TransferPin" parent="Surface" instance=ExtResource("Token")]
+position = Vector2(290, 256)
+flag = &"pin"
+required_flag = &"docked"
+mark_texture = ExtResource("pin_tag")
+show_only_when_available = true
+caption = "拔下横车换轨销"
+pickup_hint = "把销装进左侧竖轨座"
+
+[node name="HoistSocket" parent="Surface" instance=ExtResource("Button")]
+position = Vector2(224, 256)
+flag = &"socketed"
+required_flag = &"pin"
+button_art = ExtResource("rail_socket")
+caption = "把换轨销装入竖轨座"
+
+[node name="VerticalFeed" parent="Surface" instance=ExtResource("Logic")]
+inputs = PackedStringArray("socketed", "transfer_mode", "carrier_home")
+output = &"hoist"

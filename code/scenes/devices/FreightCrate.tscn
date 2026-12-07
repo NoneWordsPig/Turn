@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="crate"]
+[ext_resource type="Script" path="res://scripts/rooms/freight_crate.gd" id="freight"]
+
+[node name="FreightCrate" instance=ExtResource("crate")]
+script = ExtResource("freight")

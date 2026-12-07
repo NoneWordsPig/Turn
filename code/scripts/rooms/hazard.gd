@@ -37,7 +37,6 @@ func _ready() -> void:
 			mount = target
 	if has_node("Teeth"):
 		skin = MechanismArt.attach(self, "spikes", ART_CENTER)
-		skin.scale.x = 1.6
 		$Teeth.hide()
 	update_direction()
 

@@ -23,7 +23,13 @@ func sample(room) -> void:
 	for other in get_overlapping_bodies():
 		if room.accepts(self, room.world_of(other)):
 			if (accept_player and other.is_in_group("room_actors")) or (other.is_in_group("crates") and other.item_type == item_type):
-				occupied = true
+				# Area overlap lists can still refer to the dispatch position on
+				# the tick when a freight crate arrives in the other world.
+				var pad: CollisionShape2D = $CollisionShape2D
+				var hull: CollisionShape2D = other.get_node("CollisionShape2D")
+				if pad.shape.collide(pad.global_transform, hull.shape, hull.global_transform):
+					occupied = true
+					break
 	occupied = occupied and (not required_flag or room.input_on(required_flag))
 	if occupied != pressed or (mode == 0 and room.flag_on(flag) != occupied):
 		if mode == 0:

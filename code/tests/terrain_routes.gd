@@ -1,5 +1,5 @@
 extends "res://tests/mirror_gallery.gd"
-## Walk two of the redesigned F6 rooms with normal input, including the linked exit.
+## Walk the redesigned obstacles with normal movement, handoff and interaction inputs.
 
 func enter(path: String) -> void:
 	if has_meta("turn_run"):
@@ -59,27 +59,59 @@ func four_landings() -> void:
 		push_error("Taking the recovery route and entering the correct first input must restore the floor")
 		failures += 1
 		return
-	if not await waypoints([[458,288,1],[504,224,1],[593,160,1],[750,352,0]]):
+	await tap("turn")
+	if not await waypoints([[182,384,1],[185,320,1],[241,256,1],[365,224,2],[461,192,1],[581,160,2],[657,224,0],[729,256,0],[785,320,0],[752,320,0]]):
 		return
 	await tap("interact")
 	await wait_frames(32)
-	if not await waypoints([[722,352,0],[666,416,0],[589,384,1],[515,448,0],[443,512,0],[305,512,0],[272,448,1]]):
+	await tap("turn")
+	if not await waypoints([[335,384,0],[272,448,0]]):
 		return
 	await tap("interact")
 	await wait_frames(32)
-	if not await waypoints([[278,448,0],[343,384,1],[402,320,1],[458,288,1],[503,224,1],[593,160,1]]):
+	await tap("turn")
+	if not await waypoints([[730,256,1],[660,224,1],[597,160,1]]):
 		return
 	await tap("interact")
 	await wait_frames(32)
 	if not room.flag_on("labreturnannex08_ordered"):
 		push_error("Visit all four buttons from their actual landings")
 		failures += 1
-	await waypoints([[750,352,0],[882,448,0]])
+	await tap("turn")
+	await waypoints([[343,384,1],[403,320,1]])
+
+func exposure_sprint() -> void:
+	# Stage the operators at the two controls, then run the entire timed leg.
+	await enter("res://floors/02_lab/Lab16.tscn")
+	room.a.position = Vector2(304,364)
+	await wait_frames(8)
+	room.set_side(2)
+	room.b.position = Vector2(432,428)
+	await wait_frames(8)
+	await tap("interact")
+	await wait_frames(35)
+	room.set_side(1)
+	room.a.position = Vector2(528,236)
+	room.a.reset_motion()
+	await wait_frames(8)
+	await tap("interact")
+	await wait_frames(32)
+	await tap("turn")
+	if not room.flag_on("relay"):
+		push_error("A must start the exposure while B is still on the grille")
+		failures += 1
+		return
+	if not await waypoints([[616,448,0],[744,448,2],[744,384,1],[744,320,1],[744,256,1],[744,224,1]]):
+		return
+	if not room.flag_on("release") or room.get_node("Surface/ExposureTimer").remaining <= 0:
+		push_error("B must reach the upper observation window during the exposure")
+		failures += 1
 
 func run() -> void:
 	await switch_pocket()
 	await four_landings()
+	await exposure_sprint()
 	unload_current_scene()
 	await wait_frames(12)
-	print("Living pocket and return-lab order route: ",failures," failures")
+	print("Pocket, four landings and exposure sprint: ",failures," failures")
 	quit(int(failures > 0))

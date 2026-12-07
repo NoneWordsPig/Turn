@@ -18,6 +18,9 @@
 
 [ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 [ext_resource type="PackedScene" path="res://scenes/story/OldLetter.tscn" id="letter"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="Lever"]
+[ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="Bridge"]
+[ext_resource type="PackedScene" path="res://scenes/devices/GravityField.tscn" id="GravityField"]
 
 [node name="LabReturn26" type="Node2D"]
 script = ExtResource("room")
@@ -32,7 +35,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA8AAAAAAAA
 
 [node name="OneWayTerrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")
-tile_map_data = PackedByteArray("AAAGAAgAAAAAAAEAAAAGAAoAAAAAAAEAAAAHAAYAAAAAAAEAAAAHAAgAAAAAAAEAAAAHAAoAAAAAAAEAAAAIAAQAAAAAAAEAAAAIAAYAAAAAAAEAAAAJAAQAAAAAAAEAAAAJAAwAAAAAAAEAAAAKAAQAAAAAAAEAAAAKAAwAAAAAAAEAAAALAAoAAAAAAAEAAAALAAwAAAAAAAEAAAAMAAoAAAAAAAEAAAANAAQAAAAAAAEAAAAOAAQAAAAAAAEAAAAPAAoAAAAAAAEAAAAQAAUAAAAAAAEAAAAQAAoAAAAAAAEAAAARAAUAAAAAAAEAAAARAAoAAAAAAAEAAAASAAgAAAAAAAEAAAATAAgAAAAAAAEAAAAUAAYAAAAAAAEAAAAVAAYAAAAAAAEAAAAWAAYAAAAAAAEAAAA=")
+tile_map_data = PackedByteArray("AAAGAAgAAAAAAAEAAAAGAAoAAAAAAAEAAAAHAAYAAAAAAAEAAAAHAAgAAAAAAAEAAAAHAAoAAAAAAAEAAAAIAAQAAAAAAAEAAAAIAAYAAAAAAAEAAAAJAAQAAAAAAAEAAAAJAAwAAAAAAAEAAAAKAAQAAAAAAAEAAAAKAAwAAAAAAAEAAAALAAoAAAAAAAEAAAALAAwAAAAAAAEAAAAMAAoAAAAAAAEAAAANAAQAAAAAAAEAAAAOAAQAAAAAAAEAAAAPAAoAAAAAAAEAAAAQAAUAAAAAAAEAAAAQAAcAAAAAAAEAAAAQAAoAAAAAAAEAAAARAAUAAAAAAAEAAAARAAcAAAAAAAEAAAARAAoAAAAAAAEAAAASAAgAAAAAAAEAAAATAAgAAAAAAAEAAAAUAAYAAAAAAAEAAAAVAAYAAAAAAAEAAAAWAAYAAAAAAAEAAAA=")
 
 [node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(176, 428)
@@ -52,7 +55,7 @@ level_wide = false
 
 [node name="Logic15" parent="Surface" instance=ExtResource("Logic")]
 position = Vector2(768, 96)
-inputs = PackedStringArray("crown", "pilot")
+inputs = PackedStringArray("crown", "pilot", "crossed")
 output = &"release"
 condition = 0
 
@@ -118,10 +121,12 @@ position = Vector2(656, 537)
 direction = 0
 
 [node name="HeadTank" parent="Surface" instance=ExtResource("Basin")]
+animated_art = true
 position = Vector2(352, 448)
 cells = Vector2i(5, 2)
-inlet = &"crown"
+inlet = &"pilot"
 fire = false
+full_flag = &"full"
 
 [node name="Inner" type="Node2D" parent="."]
 visible = false
@@ -131,7 +136,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA8AAAAAAAA
 
 [node name="OneWayTerrain" type="TileMapLayer" parent="Inner"]
 tile_set = ExtResource("Inner")
-tile_map_data = PackedByteArray("AAAGAA4AAAAAAAEAAAAHAA4AAAAAAAEAAAAIAA4AAAAAAAEAAAAJAAwAAAAAAAEAAAAKAAYAAAAAAAEAAAAKAAwAAAAAAAEAAAALAAYAAAAAAAEAAAALAAwAAAAAAAEAAAAMAAgAAAAAAAEAAAANAAgAAAAAAAEAAAANAAsAAAAAAAEAAAAOAAsAAAAAAAEAAAAPAAsAAAAAAAEAAAAQAAYAAAAAAAEAAAARAAYAAAAAAAEAAAARAA0AAAAAAAEAAAASAA0AAAAAAAEAAAAUAAcAAAAAAAEAAAAUAAsAAAAAAAEAAAAVAAcAAAAAAAEAAAAVAAsAAAAAAAEAAAAWAAsAAAAAAAEAAAAXAAkAAAAAAAEAAAAYAAkAAAAAAAEAAAAaAAwAAAAAAAEAAAAbAAwAAAAAAAEAAAA=")
+tile_map_data = PackedByteArray("AAAGAA4AAAAAAAEAAAAHAA4AAAAAAAEAAAAIAA4AAAAAAAEAAAAJAAwAAAAAAAEAAAAKAAYAAAAAAAEAAAAKAAwAAAAAAAEAAAALAAYAAAAAAAEAAAALAAwAAAAAAAEAAAAMAAgAAAAAAAEAAAANAAgAAAAAAAEAAAANAAsAAAAAAAEAAAAOAAsAAAAAAAEAAAAPAAsAAAAAAAEAAAAQAAYAAAAAAAEAAAARAAYAAAAAAAEAAAARAA0AAAAAAAEAAAASAA0AAAAAAAEAAAATAAsAAAAAAAEAAAAUAAcAAAAAAAEAAAAUAAsAAAAAAAEAAAAVAAcAAAAAAAEAAAAVAAsAAAAAAAEAAAAWAAkAAAAAAAEAAAAWAAsAAAAAAAEAAAAXAAUAAAAAAAEAAAAXAAsAAAAAAAEAAAAYAAUAAAAAAAEAAAAYAAsAAAAAAAEAAAAaAAwAAAAAAAEAAAAbAAwAAAAAAAEAAAA=")
 
 [node name="B" parent="Inner" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(176, 428)
@@ -193,9 +198,10 @@ position = Vector2(784, 537)
 direction = 0
 
 [node name="HotSwitchback" parent="Inner" instance=ExtResource("Basin")]
+animated_art = true
 position = Vector2(608, 256)
 cells = Vector2i(5, 5)
-inlet = &"crown"
+inlet = &"pilot"
 fire = true
 
 [node name="OldLetter" parent="Inner" instance=ExtResource("letter")]
@@ -230,3 +236,28 @@ modulate = Color(1, 0.84, 0.52, 1)
 flag = &"L4_07"
 caption = "登艇终端最终画面"
 body = "标定支路已切断，残余回波归零。气密门两侧已同位，离站记录接受本人签署。出舱复核：已完成。记录人：许衡。"
+[node name="FieldSwitch" parent="Surface" instance=ExtResource("Button")]
+position = Vector2(528, 224)
+flag = &"inverted"
+required_flag = &"full"
+locked_message = "倒转对岸踏面 · 联锁尚未就绪"
+caption = "倒转对岸踏面"
+
+[node name="FarRelay" parent="Inner" instance=ExtResource("Lever")]
+position = Vector2(752, 160)
+flag = &"crossed"
+required_flag = &"inverted"
+locked_message = "锁定回程桥 · 联锁尚未就绪"
+caption = "锁定回程桥"
+
+[node name="PhaseLanding" parent="Inner" instance=ExtResource("Bridge")]
+position = Vector2(576, 288)
+channel = &"inverted"
+corner_origin = true
+size_in_tiles = Vector2(2, 1)
+
+[node name="SuspensionField" parent="Inner" instance=ExtResource("GravityField")]
+position = Vector2(576, 96)
+channel = &"inverted"
+size_in_tiles = Vector2i(7, 9)
+gravity_scale = 0.25

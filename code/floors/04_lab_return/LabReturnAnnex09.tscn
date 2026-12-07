@@ -16,6 +16,9 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Logic.tscn" id="Logic"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Button.tscn" id="Button"]
+[ext_resource type="PackedScene" path="res://components/Bridge.tscn" id="Bridge"]
+[ext_resource type="PackedScene" path="res://scenes/devices/Rules.tscn" id="Rules"]
 
 [node name="LabReturnAnnex09" type="Node2D"]
 script = ExtResource("room")
@@ -30,7 +33,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAA
 
 [node name="OneWayTerrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")
-tile_map_data = PackedByteArray("AAAHAAcAAAAAAAEAAAAHAAgAAAAAAAEAAAAHAAoAAAAAAAEAAAAHAAwAAAAAAAEAAAAIAAcAAAAAAAEAAAAIAAgAAAAAAAEAAAAIAAoAAAAAAAEAAAAIAAwAAAAAAAEAAAAJAAcAAAAAAAEAAAAJAAoAAAAAAAEAAAAJAAwAAAAAAAEAAAANAA4AAAAAAAEAAAAOAA4AAAAAAAEAAAAPAA4AAAAAAAEAAAATAAcAAAAAAAEAAAAUAAcAAAAAAAEAAAAVAAcAAAAAAAEAAAAVAAoAAAAAAAEAAAAWAAgAAAAAAAEAAAAWAAoAAAAAAAEAAAAWAAwAAAAAAAEAAAAXAAgAAAAAAAEAAAAXAAwAAAAAAAEAAAAYAAgAAAAAAAEAAAAYAAwAAAAAAAEAAAAcAA4AAAAAAAEAAAAcABAAAAAAAAEAAAA=")
+tile_map_data = PackedByteArray("AAAHAAcAAAAAAAEAAAAHAAgAAAAAAAEAAAAHAAoAAAAAAAEAAAAHAAwAAAAAAAEAAAAIAAcAAAAAAAEAAAAIAAgAAAAAAAEAAAAIAAoAAAAAAAEAAAAIAAwAAAAAAAEAAAAJAAcAAAAAAAEAAAAJAAoAAAAAAAEAAAAJAAwAAAAAAAEAAAANAA4AAAAAAAEAAAAOAAkAAAAAAAEAAAAOAA4AAAAAAAEAAAAPAA4AAAAAAAEAAAATAAcAAAAAAAEAAAAUAAcAAAAAAAEAAAAVAAcAAAAAAAEAAAAVAAoAAAAAAAEAAAAVAAwAAAAAAAEAAAAWAAgAAAAAAAEAAAAWAAoAAAAAAAEAAAAWAAwAAAAAAAEAAAAXAAgAAAAAAAEAAAAXAAwAAAAAAAEAAAAYAAgAAAAAAAEAAAAYAAwAAAAAAAEAAAAcAA4AAAAAAAEAAAAcABAAAAAAAAEAAAA=")
 
 [node name="A" parent="Surface" groups=["room_actors"] instance=ExtResource("player")]
 position = Vector2(848, 428)
@@ -39,7 +42,7 @@ position = Vector2(848, 428)
 position = Vector2(688, 505)
 
 [node name="LaserEmitter21" parent="Surface" instance=ExtResource("LaserEmitter")]
-position = Vector2(784, 400)
+position = Vector2(816, 400)
 direction = 2
 
 [node name="Spikes26" parent="Surface" instance=ExtResource("Spikes")]
@@ -94,6 +97,8 @@ position = Vector2(688, 505)
 [node name="LaserMirror22" parent="Inner" instance=ExtResource("LaserMirror")]
 position = Vector2(592, 400)
 slash = true
+required_flag = &"near_window"
+locked_message = "先站上表侧近窗踏点"
 
 [node name="LaserReceiver23" parent="Inner" instance=ExtResource("LaserReceiver")]
 position = Vector2(592, 208)
@@ -104,11 +109,13 @@ position = Vector2(256, 160)
 flag = &"lookout"
 mode = 2
 size_in_tiles = Vector2i(2, 2)
+required_flag = &"landed"
 
 [node name="Lever25" parent="Inner" instance=ExtResource("Lever")]
 position = Vector2(752, 256)
 flag = &"shutter"
 level_wide = false
+required_flag = &"ray"
 
 [node name="Lift30" parent="Inner" instance=ExtResource("Lift")]
 position = Vector2(80, 16)
@@ -153,3 +160,40 @@ position = Vector2(560, 448)
 flag = &"L4_04"
 caption = "苏晴的未发送语音转写"
 body = "「致远，我跑到一层了。开会时我说过多少次，保留返回回路。现在我连那份方案放在哪儿都想不起来，只想听听孩子的呼吸机还转不转。」随后有十秒脚步声。最后三步间隔一样，末尾是门框上的一声轻响。"
+[node name="near_window" parent="Surface" instance=ExtResource("Detector")]
+position = Vector2(672, 352)
+flag = &"near_window"
+mode = 2
+accept_crates = false
+size_in_tiles = Vector2i(1, 1)
+
+[node name="BlindLanding" parent="Surface" instance=ExtResource("Button")]
+position = Vector2(432, 288)
+flag = &"landed"
+required_flag = &"shutter"
+locked_message = "标记盲角落点 · 联锁尚未就绪"
+caption = "标记盲角落点"
+
+[node name="BlindStep" parent="Surface" instance=ExtResource("Bridge")]
+position = Vector2(512, 352)
+channel = &"shutter"
+corner_origin = true
+size_in_tiles = Vector2(2, 1)
+
+[node name="PassageOpenCircuit" parent="Surface" instance=ExtResource("Logic")]
+inputs = PackedStringArray("release")
+output = &"passage_open"
+latch = true
+
+[node name="ShaftGrate1" parent="Surface" instance=ExtResource("Bridge")]
+position = Vector2(32, 0)
+channel = &"passage_open"
+solid_when_powered = false
+passage_direction = 2
+corner_origin = true
+size_in_tiles = Vector2(3, 1)
+
+[node name="Rules" parent="Surface/ShaftGrate1" instance=ExtResource("Rules")]
+solid_in = 3
+usable_in = 3
+visible_in = 3

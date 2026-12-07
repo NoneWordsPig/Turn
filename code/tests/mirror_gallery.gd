@@ -51,27 +51,33 @@ func run() -> void:
 	# Walk the lower trench, then climb the open end of each consecutive deck.
 	var route := [
 		[320,448,0,1],[362,448,0,0],[403,416,1,0],[530,448,2,0],
-		[774,448,0,0],[774,384,1,0],[764,320,1,0],[744,320,0,1],
-		[678,320,1,0],[628,320,0,0],[585,288,1,0],[547,320,0,0],[258,320,0,1],
+		[774,448,0,0],[774,384,1,0],[764,320,1,0],[744,320,0,0],
+		[678,320,1,0],[628,320,0,0],[585,288,1,0],[547,320,0,0],[258,320,0,0],
 		[224,288,1,0],[228,224,1,0],[248,224,0,0],[314,224,2,0],[397,224,0,0],
-		[433,192,1,0],[520,224,0,1],[778,224,0,0],[776,192,1,0],[770,128,1,0],
+		[433,192,1,0],[520,224,0,0],[778,224,0,0],[776,192,1,0],[770,128,1,0],
 		[680,128,1,0],[620,128,0,1]]
 	for waypoint in route:
 		if not await move_to(waypoint[0],waypoint[1],waypoint[2]):
 			break
 		if waypoint[3]:
 			await tap("interact")
-	if failures == 0:
-		if not room.flag_on("serpent") or room.flag_on("release"):
-			push_error("The outer gallery must be solved and the inner lock still dark")
-			failures += 1
-		await tap("turn")
-		await move_to(336,448)
-		await tap("interact")
-		await wait_frames(4)
-		if not room.flag_on("release"):
-			push_error("The projected source did not complete the three-receiver interlock")
-			failures += 1
+		if waypoint == route[0]:
+			await wait_frames(4)
+			if not room.flag_on("serpent") or room.flag_on("release"):
+				push_error("The lower mirror must feed the upper gallery before release")
+				failures += 1
+			await tap("turn")
+			await move_to(336,448)
+			await tap("interact")
+			await wait_frames(4)
+			if not room.flag_on("paired") or room.flag_on("release"):
+				push_error("The projection should enable only the top contact")
+				failures += 1
+			await tap("turn")
+	await wait_frames(32)
+	if not room.flag_on("release"):
+		push_error("A must climb to the upper contact after B tunes the prism")
+		failures += 1
 	print("Mirror gallery input route: ",failures," failures")
 	unload_current_scene()
 	await wait_frames(4)

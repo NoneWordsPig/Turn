@@ -20,6 +20,11 @@ const LADDER := preload("res://assets/art/mechanisms/grid/ladder_tiles.png")
 			update_art()
 
 @export var spring_art: Texture2D
+## 接入仓库货盘后，以箱体压盘为输入，由另一侧的发射信号放行。
+@export var cargo_channel: StringName
+@export var loaded_flag: StringName
+@export var cargo_impulse := Vector2(180, -520)
+var last_cargo_signal := false
 var rebound_time := 0.0
 
 func _ready() -> void:
@@ -40,6 +45,7 @@ func update_art() -> void:
 
 func restore() -> void:
 	rebound_time = 0.0
+	last_cargo_signal = false
 	if spring_art:
 		$Housing.frame = 0
 	set_physics_process(false)
@@ -67,6 +73,22 @@ func _draw() -> void:
 		draw_texture_rect_region(LADDER, dest, TileArt.region(piece, theme))
 
 func sample(room) -> void:
+	if cargo_channel:
+		var signal_on: bool = room.input_on(cargo_channel)
+		var loaded := false
+		for body in get_overlapping_bodies():
+			if body.is_in_group("crates") and body.is_on_floor() and room.accepts(self, room.world_of(body)):
+				loaded = true
+				if signal_on and not last_cargo_signal:
+					body.launch(cargo_impulse)
+					if spring_art:
+						rebound_time = 0.21
+		if spring_art:
+			rebound_time = maxf(0.0, rebound_time - get_physics_process_delta_time())
+			$Housing.frame = 2 if rebound_time > 0.0 else int(loaded)
+		room.write_flag(loaded_flag, loaded, false)
+		last_cargo_signal = signal_on
+		return
 	for actor in get_overlapping_bodies():
 		if not actor.is_in_group("room_actors") or actor.finished or not room.accepts(self, room.world_of(actor)):
 			continue

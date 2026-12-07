@@ -89,7 +89,7 @@ func fixed_optical_paths(room) -> void:
 		return
 	room.set_physics_process(false)
 	for obj in room.devices:
-		if obj.is_in_group("crates") or obj.is_in_group("receivers"):
+		if obj.is_in_group("crates") or obj.is_in_group("receivers") or obj.is_in_group("breakables"):
 			obj.collision_layer = 0
 	await ticks(2)
 	var mirrors := optics.filter(func(obj): return obj.can_use())
@@ -127,7 +127,7 @@ func coupled_rooms() -> void:
 	await tap("interact")
 	await ticks(5)
 	check(not receiver.flag_on("neighbor_ray"), "interrupting the beam closes the adjacent circuit")
-	var room = await open_scene("res://floors/02_lab/LabAnnex04.tscn")
+	var room = await open_scene("res://floors/04_lab_return/LabReturnAnnex08.tscn")
 	var recipe = room.preview_map.recipes[0]
 	var buttons := {}
 	for obj in room.devices:
@@ -136,8 +136,9 @@ func coupled_rooms() -> void:
 	var wrong_order := [recipe.items[0],recipe.items[2]]
 	for key in wrong_order + Array(recipe.items):
 		var button = buttons[key]
-		room.a.global_position = button.global_position + Vector2(0,-20)
-		room.a.reset_motion()
+		room.set_side(room.world_of(button))
+		room.player.global_position = button.global_position + Vector2(0,-20)
+		room.player.reset_motion()
 		await ticks(4)
 		await tap("interact")
 		await ticks(18)
@@ -206,11 +207,13 @@ func floor_exits(from_title := false) -> void:
 				check(paused and floor_node.memory.scene_index == 4, "final console plays the ending")
 				var memory = floor_node.memory
 				check(memory.film.stream == memory.FOREST_LIGHT, "forest light opens the ending")
+				check(memory.ending_music.playing, "the main route starts the ending music")
 				for frame in 420:
 					await ticks(1)
 					if not is_instance_valid(memory) or memory.film.stream == memory.FOREST_CAT:
 						break
 				check(is_instance_valid(memory) and memory.film.stream == memory.FOREST_CAT, "forest cat follows automatically")
+				check(is_instance_valid(memory) and memory.ending_music.playing, "the ending music continues across the natural cut")
 				for frame in 600:
 					await ticks(1)
 					if current_scene and current_scene.scene_file_path == session.MENU_SCENE:
@@ -302,6 +305,16 @@ func check_floor_terrain(rooms: Array, check_each_world: bool) -> void:
 		check(not paired.has(pair), "%s repeats both worlds of %s" % [room.name, paired.get(pair, "")])
 		paired[pair] = room.name
 
+# Revisited laboratories share their structure outside the rebuilt door jambs
+# and service trenches. Compare those unchanged parts of the actual tile maps.
+func renovated_socket(number: int, cell: Vector2i) -> bool:
+	match number:
+		2: return cell.x == 18 or (cell.y >= 14 and (cell.x in range(12, 15) or cell.x in range(20, 23)))
+		8: return cell.x == 41 or (cell.y >= 14 and (cell.x in range(26, 29) or cell.x in range(35, 37)))
+		15: return cell.x in [17, 18]
+		18: return cell.x == 40
+	return false
+
 func read_archives(room, found: Dictionary) -> void:
 	for note in room.devices:
 		if not note.is_in_group("stations") or note.kind != 3 or not str(note.flag).begins_with("L"):
@@ -315,6 +328,9 @@ func read_archives(room, found: Dictionary) -> void:
 		check(room.player.is_on_floor() and room.nearest() == note, "safe reading position for " + str(note.flag))
 		await tap("interact")
 		var reader = room.get_node("HUD/Reader")
+		if note.additional_record_flag:
+			check(room.flag_on(note.additional_record_flag), "companion archive registered")
+			found[note.additional_record_flag] = true
 		check(reader.visible and reader.content == note.caption + "\n\n" + note.body, "read " + str(note.flag))
 		await tap("interact")
 		check(not reader.visible, "close " + str(note.flag))
@@ -373,10 +389,11 @@ func run() -> void:
 			var returned: Array = revisit.get_node(path).get_used_cells()
 			var footprint := {}
 			for cell in original + returned:
-				footprint[cell] = true
+				if path != "Surface/Terrain" or not renovated_socket(pair[0], cell):
+					footprint[cell] = true
 			var same := 0
 			for cell in original:
-				if revisit.get_node(path).get_cell_source_id(cell) == lab.get_node(path).get_cell_source_id(cell) and revisit.get_node(path).get_cell_atlas_coords(cell) == lab.get_node(path).get_cell_atlas_coords(cell):
+				if footprint.has(cell) and revisit.get_node(path).get_cell_source_id(cell) == lab.get_node(path).get_cell_source_id(cell) and revisit.get_node(path).get_cell_atlas_coords(cell) == lab.get_node(path).get_cell_atlas_coords(cell):
 					same += 1
 			check(same >= 0.95 * footprint.size(), "revisit keeps terrain outside device sockets %s %s" % [pair,path])
 		lab.free()
@@ -392,11 +409,11 @@ func run() -> void:
 		check(single.a.is_on_floor() and single.b.is_on_floor() and not paused, "unsafe solo respawn in " + path)
 		await read_archives(single, found)
 		await fixed_optical_paths(single)
-	var expected := [7, 9, 7, 7]
+	var expected := [7, 9, 7, 8]
 	for floor_index in expected.size():
 		for index in expected[floor_index]:
 			check(found.has("L%d_%02d" % [floor_index + 1, index + 1]), "complete archive set")
-	check(found.size() == 30, "30 distinct story archives")
+	check(found.size() == 31, "31 distinct archive flags including the old letter")
 	print("Checked solo respawns in ", single_rooms.size(), " rooms")
 	await first_lessons()
 	var room = await open_scene("res://floors/04_lab_return/LabReturn02.tscn")

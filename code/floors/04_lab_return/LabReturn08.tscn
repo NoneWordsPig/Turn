@@ -74,6 +74,7 @@ position = Vector2(592, 473)
 direction = 0
 
 [node name="RidgeFire" parent="Surface" instance=ExtResource("Basin")]
+animated_art = true
 position = Vector2(288, 96)
 cells = Vector2i(4, 2)
 inlet = &"ridge_valve"
@@ -138,6 +139,7 @@ position = Vector2(720, 128)
 flag = &"ridge_valve"
 
 [node name="RidgeGauge" parent="Inner" instance=ExtResource("Basin")]
+animated_art = true
 position = Vector2(672, 160)
 cells = Vector2i(3, 2)
 inlet = &"ridge_valve"
