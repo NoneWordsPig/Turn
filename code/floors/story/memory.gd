@@ -6,6 +6,8 @@ const Bindings = preload("res://main_menu/bindings.gd")
 const BOARD = preload("res://assets/narrative/shorts/storyboard.json")
 const OPENING = preload("res://assets/narrative/opening_eyes.ogv")
 const ENDING = preload("res://assets/narrative/ending.ogv")
+const FADE_OUT_SECONDS := 0.55
+const ENDING_BLACK_HOLD := 1.5
 const ENDING_VOLUME_DB := -12.0
 const SEQUENCES := [
 	[["memories/03_k14_survey", "巡天七号经过 K-14 时，耦合仪突然报警。"], ["memories/07_suspended_probe", "表侧的探针悬在半空，里侧的探针却已经触底。"]],
@@ -16,12 +18,12 @@ const SEQUENCES := [
 var scene_index := -1
 var still := 0
 var remaining := 0.0
-var leaving_film := false
+var leaving_cutscene := false
 @onready var film: VideoStreamPlayer = $Film
 @onready var ending_music: AudioStreamPlayer = $EndingMusic
 
 func _ready() -> void:
-	film.finished.connect(_leave_film)
+	film.finished.connect(_leave_cutscene.bind(true))
 
 func play(index: int, shot_index := 0) -> void:
 	scene_index = index
@@ -51,18 +53,17 @@ func play_film(stream: VideoStream) -> void:
 	film.modulate.a = 0.0
 	create_tween().set_trans(Tween.TRANS_SINE).tween_property(film, "modulate:a", 1.0, 0.4)
 
-func _leave_film() -> void:
-	if leaving_film:
+func _leave_cutscene(natural_end := false) -> void:
+	if leaving_cutscene:
 		return
-	leaving_film = true
+	leaving_cutscene = true
 	var fade = get_node("/root/RespawnFade")
 	if scene_index == 4 and ending_music.playing:
-		create_tween().tween_property(ending_music, "volume_db", -60.0, fade.FADE_SECONDS)
-	fade.play(_at_black)
-
-func _at_black() -> void:
-	leaving_film = false
-	finish()
+		var score_fade := create_tween()
+		score_fade.tween_property(ending_music, "volume_db", -60.0, FADE_OUT_SECONDS)
+		score_fade.tween_callback(ending_music.stop)
+	var hold := ENDING_BLACK_HOLD if scene_index == 4 and natural_end else 0.0
+	fade.play(finish, FADE_OUT_SECONDS, hold)
 
 func show_still() -> void:
 	var shot: Array = SEQUENCES[scene_index - 1][still]
@@ -71,26 +72,27 @@ func show_still() -> void:
 	remaining = 4.8
 
 func _process(delta: float) -> void:
-	if scene_index < 0:
+	if scene_index < 0 or leaving_cutscene:
 		return
 	if film.visible:
 		if (Input.is_action_just_pressed("skip_cutscene")
 				and film.stream_position * 1000 >= float(BOARD.data.skip.protection_ms)):
-			_leave_film()
+			_leave_cutscene()
 		return
 	remaining -= delta
 	if Input.is_action_just_pressed("skip_cutscene"):
-		finish()
+		_leave_cutscene()
 	elif remaining <= 0.0:
 		if still + 1 < SEQUENCES[scene_index - 1].size():
 			still += 1
 			show_still()
 		else:
-			finish()
+			_leave_cutscene()
 
 func finish() -> void:
 	var index := scene_index
 	scene_index = -1
+	leaving_cutscene = false
 	ending_music.stop()
 	if film.visible:
 		film.stop()

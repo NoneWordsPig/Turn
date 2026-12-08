@@ -3,6 +3,7 @@ extends Control
 const Bindings = preload("res://main_menu/bindings.gd")
 const BOARD = preload("res://assets/narrative/shorts/storyboard.json")
 const FILM_DIR := "res://assets/narrative/shorts/"
+const EXIT_FADE_SECONDS := 0.40
 
 @onready var film: VideoStreamPlayer = $Frame/Film
 var reels: Array = BOARD.data.reels
@@ -88,8 +89,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				exiting = true
 				var fade := create_tween().set_parallel(true)
-				fade.tween_property(self, "modulate:a", 0.0, 0.25)
-				fade.tween_property(film, "volume_db", -60.0, 0.25)
+				fade.tween_property(self, "modulate:a", 0.0, EXIT_FADE_SECONDS)
+				fade.tween_property(film, "volume_db", -60.0, EXIT_FADE_SECONDS)
 				fade.finished.connect(GameSession.return_to_title)
 			_:
 				return

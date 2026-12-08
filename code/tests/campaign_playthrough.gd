@@ -96,7 +96,8 @@ func leave(x: float, zone: String) -> void:
 	await use_at(x)
 	check(chapter.scene_index > 0, "chapter closes through its storyboard")
 	await tap("skip_cutscene")
-	await frames(10)
+	check(root.get_node("RespawnFade").visible, "skipping the storyboard fades to black")
+	await frames(40)
 	chapter = current_scene
 	check(chapter.scene_file_path == "res://floors/story/%s/Chapter.tscn" % zone, "arrived in " + zone)
 	check_doorways()

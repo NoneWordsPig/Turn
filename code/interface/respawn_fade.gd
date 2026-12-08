@@ -6,7 +6,7 @@ var transition: Tween
 var pending: Array[Callable] = []
 var resume_on_reveal := false
 
-func play(at_black: Callable) -> void:
+func play(at_black: Callable, fade_out := FADE_SECONDS, hold_before_switch := 0.0) -> void:
 	if pending.has(at_black):
 		return
 	pending.append(at_black)
@@ -22,9 +22,12 @@ func play(at_black: Callable) -> void:
 		resume_on_reveal = true
 		get_tree().paused = true
 	transition = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	transition.tween_property($Black, "color:a", 1.0, FADE_SECONDS * (1.0 - $Black.color.a))
+	transition.tween_property($Black, "color:a", 1.0, fade_out * (1.0 - $Black.color.a))
+	if hold_before_switch > 0.0:
+		transition.tween_interval(hold_before_switch)
 	transition.tween_callback(restore_at_black)
-	transition.tween_interval(BLACK_HOLD)
+	if hold_before_switch == 0.0:
+		transition.tween_interval(BLACK_HOLD)
 	transition.tween_callback(resume_gameplay)
 	transition.tween_property($Black, "color:a", 0.0, FADE_SECONDS)
 	transition.tween_callback(hide)

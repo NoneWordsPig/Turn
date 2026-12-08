@@ -206,10 +206,20 @@ func floor_exits(from_title := false) -> void:
 				check(memory.film.stream.resource_path == "res://assets/narrative/ending.ogv", "the departure door plays the ending film")
 				var score: AudioStreamPlayer = memory.ending_music
 				check(score.playing and score.stream.resource_path.ends_with("Beneath_the_Wooden_Bough.mp3"), "the main route starts the ending music")
-				for frame in 60 * 55:
+				var blackout = root.get_node("RespawnFade")
+				var shade: ColorRect = blackout.get_node("Black")
+				var black_frames := 0
+				var saw_title_reveal := false
+				for frame in 60 * 60:
 					await ticks(1)
+					if blackout.visible and is_equal_approx(shade.color.a, 1.0):
+						black_frames += 1
 					if current_scene and current_scene.scene_file_path == session.MENU_SCENE:
-						break
+						if not blackout.visible:
+							break
+						saw_title_reveal = saw_title_reveal or (shade.color.a > 0.0 and shade.color.a < 1.0)
+				check(absi(black_frames - 90) <= 2, "the natural ending holds black for 1.5 seconds")
+				check(saw_title_reveal and not blackout.visible, "the title gradually appears after the black hold")
 				check(not is_instance_valid(score), "the ending music leaves with the film")
 			check(current_scene.scene_file_path == "res://main_menu/MainMenu.tscn", "finish returns to title")
 	if from_title:
