@@ -18,11 +18,22 @@
 [ext_resource type="Script" path="res://floors/story/storage/mechanical_indicator.gd" id="IndicatorScript"]
 [ext_resource type="Texture2D" path="res://assets/art/mechanisms/warehouse/scale_dial_store.png" id="scale_dial_store"]
 
+[ext_resource type="Texture2D" path="res://assets/art/story/storage.png" id="story_backdrop"]
+
 [node name="Storage07" type="Node2D" unique_id=947301587]
 script = ExtResource("room")
 preview_map = ExtResource("map")
 title = "高架转运"
 surface_skin = "store"
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+modulate = Color(0.51, 0.52, 0.56, 1)
+z_index = -32
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("story_backdrop")
+centered = false
 
 [node name="Surface" type="Node2D" parent="." unique_id=2048084867]
 

@@ -10,11 +10,22 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
 [ext_resource type="TileSet" uid="uid://dsrjseyr2vypx" path="res://assets/tiles/Surface.tres" id="Surface"]
 
+[ext_resource type="Texture2D" path="res://assets/art/story/stairwell.png" id="story_backdrop"]
+
 [node name="Living05" type="Node2D" unique_id=1186369524]
 script = ExtResource("room")
 preview_map = ExtResource("map")
 title = "高台借距"
 surface_skin = "live"
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+modulate = Color(0.51, 0.52, 0.56, 1)
+z_index = -32
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("story_backdrop")
+centered = false
 
 [node name="Surface" type="Node2D" parent="." unique_id=1319496010]
 

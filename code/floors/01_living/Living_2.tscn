@@ -11,11 +11,22 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/Lever.tscn" id="7_hxsng"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Crate.tscn" id="8_6ia6u"]
 
+[ext_resource type="Texture2D" path="res://assets/art/story/pantry.png" id="story_backdrop"]
+
 [node name="LivingStart" type="Node2D" unique_id=1868937289]
 script = ExtResource("1_iwc4x")
 preview_map = ExtResource("2_crjhs")
 title = "一层 · 生活区 · 起步房"
 tutorial_hint = "裂纹地板踩上后会塌。靠近拉杆，按 {interact} 开门。"
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+modulate = Color(0.51, 0.52, 0.56, 1)
+z_index = -32
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("story_backdrop")
+centered = false
 
 [node name="Surface" type="Node2D" parent="." unique_id=1208326330]
 

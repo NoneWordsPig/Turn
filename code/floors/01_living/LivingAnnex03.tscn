@@ -15,12 +15,23 @@
 
 [ext_resource type="PackedScene" path="res://scenes/devices/Elevator.tscn" id="Elevator"]
 
+[ext_resource type="Texture2D" path="res://assets/art/story/stairwell.png" id="story_backdrop"]
+
 [node name="LivingAnnex03" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 1024, 576)
 title = "借桥还路"
 surface_skin = "live"
+[node name="Backdrop" type="Sprite2D" parent="."]
+modulate = Color(0.51, 0.52, 0.56, 1)
+z_index = -32
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("story_backdrop")
+centered = false
+
 [node name="Surface" type="Node2D" parent="."]
 [node name="Terrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")

@@ -8,11 +8,22 @@
 [ext_resource type="TileSet" uid="uid://dsrjseyr2vypx" path="res://assets/tiles/Surface.tres" id="Surface"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
+[ext_resource type="Texture2D" path="res://assets/art/story/living.png" id="story_backdrop"]
+
 [node name="LivingStart" type="Node2D" unique_id=1868937289]
 script = ExtResource("room")
 preview_map = ExtResource("map")
 title = "一层 · 生活区 · 起步房"
 tutorial_hint = "{left} {right} 左右移动。轻点 {jump} 小跳，按住 {jump} 跳得更高。"
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+modulate = Color(0.51, 0.52, 0.56, 1)
+z_index = -32
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("story_backdrop")
+centered = false
 
 [node name="Surface" type="Node2D" parent="." unique_id=1208326330]
 

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turn-m 对话与叙事文本核查</title>
+<style>body{max-width:850px;margin:3rem auto;padding:0 1rem;font:16px/1.75 system-ui,sans-serif;color:#182c32}h1,h2,h3{line-height:1.4}h2{margin-top:2.3rem}h3{margin-bottom:.2em}small{overflow-wrap:anywhere;color:#51686b}a{color:#136273}article{border-bottom:1px solid #d8e2e0;padding:.3em 0 .8em}.original{white-space:pre-wrap}nav{display:flex;flex-wrap:wrap;gap:.3em 1em}li{margin:.4em 0}</style>
+<main><h1>Turn-m 对话与叙事文本核查</h1><p>工程版本按 A/Turn-m 工作目录核查。主线四张楼层图共 75 个房间，旧故事章节四张图共 20 个房间。下列阅读页采用 Godot 实例中的最终标题和正文，保留换行、遮字和按键标记。界面按钮及常驻操作提示另属界面文案。</p>
+<nav><a href="#issues">复核意见</a><a href="#test">运行验证</a><a href="#movies">过场字幕</a><a href="#other">独立样例</a><a href="#g0">主线 · 生活区</a><a href="#g1">主线 · 实验区</a><a href="#g2">主线 · 仓库区</a><a href="#g3">主线 · 重返实验区</a><a href="#g4">旧章节 · 生活区</a><a href="#g5">旧章节 · 实验区</a><a href="#g6">旧章节 · 仓库区</a><a href="#g7">旧章节 · 重返实验区</a></nav>
+<h2 id="issues">复核意见</h2><article><h3>终局的签名缺少玩家动作</h3><small><a href="../../code/floors/04_lab_return/LabReturn17.tscn">floors/04_lab_return/LabReturn17.tscn</a></small><p class="original">苏晴在床头卡上特意把签名留给许衡。到达船坞时，终端直接显示“出舱复核：已完成。记录人：许衡。”玩家也可越过终端触发离站。可以把签名做成终端上的最后一次交互，签过后再更新画面。这能让开场的嘱托落在玩家手上。</p></article>
+<article><h3>身份复测的结论有两种读法</h3><small><a href="../../code/floors/04_lab_return/LabReturn17.tscn">floors/04_lab_return/LabReturn17.tscn</a></small><p class="original">“两人选择互换”容易让人以为两名受试者主动选择交换。若要保留身份悬念，可以只写观察所得：“换序复测三次，两人都作出了对方以往的选择。身份栏暂空。”</p></article>
+<article><h3>身份栏的范围从两人跳到全站</h3><small><a href="../../code/assets/narrative/shorts/storyboard.json">assets/narrative/shorts/storyboard.json</a></small><p class="original">第二段短片的“那天，整座站的身份栏空着”扩大了实验记录的范围。若这里只指方铭和沈彻，可改成“那天，两个人的身份栏，都没有人落笔。”</p></article>
+<article><h3>“三层”在仓库区容易被读成楼层号</h3><small><a href="../../code/floors/03_storage/Storage18.tscn">floors/03_storage/Storage18.tscn</a></small><p class="original">全站工单写“三层共三百六十个节点首次并网”，隔离门又写“请停用三层标定网”。两处可分别改为“分布在三个舱层的三百六十个节点首次并网”和“请停用全站标定网”。</p></article>
+<article><h3>片尾独白的指代和断行</h3><small><a href="../../code/assets/narrative/ending.ogv">assets/narrative/ending.ogv</a></small><p class="original">成片中有“是醒着的‘我’决定醒着的‘我’走向何方”。前一句已把醒着和睡着的两个我并列，建议先确认第二个“醒着”是不是有意重复。另有长句将“一方”拆在两行，且句首已经开始淡出时句末才出现，建议按语义断行并给完整句留出停读时间。</p></article>
+<article><h3>旧章节有五张阅读页连续出现同一标题</h3><small><a href="../../code/scripts/rooms/room.gd">scripts/rooms/room.gd</a></small><p class="original">阅读器先显示标题，再显示正文。这五条正文首行也写了标题：日记本、咖啡杯垫便签、观测窗铭牌、第一次断联记录、全站标定日志。删除对应正文的首行即可保留统一的显示方式。</p></article>
+<h2 id="test">运行验证</h2><p>主线有 30 个档案交互点和 2 张机关说明页。《身份负荷》含《小李的台账撕页》，一次交互登记两个编号。Godot 自动化把角色放到阅读点，实际触发打开、核对正文和关闭，覆盖四章全部 31 个档案编号。与创作文稿 records.json 对照，31 条正文均能在游戏阅读页中找到。旧章节另有 22 张阅读页，逐房加载并提取文本。以上验证未包含从出生点逐间走到每个阅读点的人工通关。</p><p>阅读器的滚动、按键与手柄输入、重新打开时回到页首等 11 项阅读断言通过。过场预览检查通过。交互反馈套件另有一项角色复位断言失败，涉及另一角色在淡出时的位置。</p>
+<section id="g0"><h2>主线 · 生活区（7 页）</h2><article><h3>培养舱床头卡</h3><small>L1_01 · <a href="../../code/floors/01_living/LivingStart.tscn">floors/01_living/LivingStart.tscn</a></small><p class="original">方舟项目，第十日。许衡已成熟，主返回回路保留。等他醒来，让他自己伸手拿一次杯子。出舱复核留给本人签。——苏晴</p></article>
+<article><h3>咖啡杯垫便签</h3><small>L1_03 · <a href="../../code/floors/01_living/Living_3.tscn">floors/01_living/Living_3.tscn</a></small><p class="original">盐罐里是咖啡粉，我已经换回来了。昨天下午三点我没来由地发火，把壶盖摔了。后来听对讲录音，同一秒三楼老周也吼了一声。谁路过医务室，替我问问那时候全站是不是缺氧。</p></article>
+<article><h3>值班交接表（未写完）</h3><small>L1_02 · <a href="../../code/floors/01_living/LivingAnnex01.tscn">floors/01_living/LivingAnnex01.tscn</a></small><p class="original">02:45，气压正常。二层来话，三点做全站标定，请各层归位红牌试装件。02:58，柜底传来一声闷响，隔着鞋底也能感觉到。下一行只写了个「交」字，蓝色笔道一直拖出了纸边。</p></article>
+<article><h3>失眠者贴纸</h3><small>L1_06 · <a href="../../code/floors/01_living/LivingAnnex02.tscn">floors/01_living/LivingAnnex02.tscn</a></small><p class="original">凌晨四点，风机没坏。我闭上眼就看见自己的铺位，连右脚露在被子外面都看得见，好像我正贴着天花板往下看。值班医生说，初到 K-14的人偶尔也这样。能不能给这盏顶灯安个罩子？</p></article>
+<article><h3>宿舍床头日记</h3><small>L1_05 · <a href="../../code/floors/01_living/Living08.tscn">floors/01_living/Living08.tscn</a></small><p class="original">轮班第七周，腰又疼了。真想把这副要吃饭要睡觉的身体留在床上，自己去食堂。可是点完菜，谁替我尝第一口？二楼的人总说能把念头放出去。明天见面，我倒想问问他们怎么回来。</p></article>
+<article><h3>茶水间报修单</h3><small>L1_04 · <a href="../../code/floors/01_living/Living12.tscn">floors/01_living/Living12.tscn</a></small><p class="original">三点整，红牌抽屉滑开，隔离门闩也跟着跳了。普通抽屉没动。表侧把手卡死，先让灵到门的另一侧拨开试装门闩。</p></article>
+<article><h3>梯井安全须知</h3><small>L1_07 · <a href="../../code/floors/01_living/Living21.tscn">floors/01_living/Living21.tscn</a></small><p class="original">先看脚下。肉身站得住的横梁，在里侧可能是空的。灵能越过表侧的墙，仍要踩住自己的落脚点，再给同伴搭路。</p></article></section>
+<section id="g1"><h2>主线 · 实验区（11 页）</h2><article><h3>B-02 观测窗铭牌</h3><small>L2_01 · <a href="../../code/floors/02_lab/Lab01.tscn">floors/02_lab/Lab01.tscn</a></small><p class="original">将表侧探头与里侧光点对准窗框红线，按同一站钟读数。红线只校准位置，迈步前还须分别确认两侧是否有地面。</p></article>
+<article><h3>立项简报摘要（2030—2033）</h3><small>L2_02 · <a href="../../code/floors/02_lab/Lab04.tscn">floors/02_lab/Lab04.tscn</a></small><p class="original">二〇三〇年，北京和日内瓦在清醒者前额测得同一处空间褶皱。受试者改想别的事，曲率随之改变。三年后，巡天七号在 K-14 测到百倍耦合读数。两艘无人船复测后，载人驻留才获准。</p></article>
+<article><h3>K-14 载人日志残页</h3><small>L2_03 · <a href="../../code/floors/02_lab/Lab05.tscn">floors/02_lab/Lab05.tscn</a></small><p class="original">驻留过了第三十六小时。我知道水袋会从右边来，早就想好了怎么抓。眼看着它经过，我的手还在原地。等手臂伸直，袋口已漂过指尖。回放里只有一次伸手，我却分明等了自己一拍。</p></article>
+<article><h3>沈彻的实验台便签</h3><small>L2_07 · <a href="../../code/floors/02_lab/Lab12.tscn">floors/02_lab/Lab12.tscn</a></small><p class="original">回放里我断联以后还走了四步，一头撞上舱门。方铭看一次笑一次。我自己记得的是上一秒坐在椅子里，下一秒额头生疼。中间那二十七秒，连「我在等着回来」这个念头都没有。——沈彻</p></article>
+<article><h3>隔离复测记录</h3><small>UpperRecord · L2_04 · <a href="../../code/floors/02_lab/LabAnnex07.tscn">floors/02_lab/LabAnnex07.tscn</a></small><p class="original">随机指令只发往甲室。方铭开始想象红矮星，隔壁普通探头始终平直。换装乙号封装探头后，延迟零点四秒录到尖峰。沈彻随即抹了一把额头。查两室温度记录，那一分钟均无变化。</p></article>
+<article><h3>深渊垂钓实验单</h3><small>ShelfRecord · L2_05 · <a href="../../code/floors/02_lab/LabAnnex08.tscn">floors/02_lab/LabAnnex08.tscn</a></small><p class="original">电磁铁把封装探针固定在表侧地板上方两米。通电后，里侧的点向下走了两米，停在同一高度，三次相同。老周在玻璃上给金属球的位置画了圈。从开始到断电，表侧的球一次也没出圈。</p></article>
+<article><h3>ANCHOR-04 测试结论</h3><small>L2_06 · <a href="../../code/floors/02_lab/Lab17.tscn">floors/02_lab/Lab17.tscn</a></small><p class="original">从里侧推动配对锚点，表侧滑台越线。将表侧车轮夹死，再推锚点也走不了一毫米。解开卡钳，两边才一起恢复行程。</p></article>
+<article><h3>两路分光接线</h3><small>PatchDiagram · <a href="../../code/floors/02_lab/Lab18.tscn">floors/02_lab/Lab18.tscn</a></small><p class="original">西端　上 ○　下 ×　｜　东端　上 ×　下 ○</p></article>
+<article><h3>苏晴的备忘录</h3><small>ObservationRecord · L2_08 · <a href="../../code/floors/02_lab/Lab18.tscn">floors/02_lab/Lab18.tscn</a></small><p class="original">许衡的护理舱已经搬到一层，老周当着我的面拔掉了并网线，独立供电通过复测。我在培养方案上划掉了「继续削弱返回连接」。等这个孩子第一次走到另一侧，他得有条认得出来的路回家。</p></article>
+<article><h3>折返窗</h3><small>BentRayDiagram · <a href="../../code/floors/02_lab/LabAnnex09.tscn">floors/02_lab/LabAnnex09.tscn</a></small><p class="original">折点向上 ○　排放口 ×</p></article>
+<article><h3>E-07 重件转运单</h3><small>L2_09 · <a href="../../code/floors/02_lab/Lab21.tscn">floors/02_lab/Lab21.tscn</a></small><p class="original">收货点改为三层仓库重件轨。请随货梯核对红牌滑台 E-07 及配对锚点，三点整接入全站三百六十节点标定网。</p></article></section>
+<section id="g2"><h2>主线 · 仓库区（7 页）</h2><article><h3>E-07 配对警示牌</h3><small>L3_01 · <a href="../../code/floors/03_storage/Storage01.tscn">floors/03_storage/Storage01.tscn</a></small><p class="original">先解开表侧轨锁，再让里侧锚点带车越线。车到末端缓冲止挡，两边都须停手。普通周转箱不参与这条货轨的联动。</p></article>
+<article><h3>老周的检修便签</h3><small>L3_02 · <a href="../../code/floors/03_storage/StorageAnnex05.tscn">floors/03_storage/StorageAnnex05.tscn</a></small><p class="original">车不走，别先怪推车的人。昨儿我在外头上了卡钳，里头累得骂娘，轮子也没挪一毫米。反过来，锚点扣着，我在这头拿加长杆也白费。下班把两把扳手各放一头，省得来回跑。——周</p></article>
+<article><h3>压扁的烟盒背面</h3><small>L3_03 · <a href="../../code/floors/03_storage/Storage10.tscn">floors/03_storage/Storage10.tscn</a></small><p class="original">三点联调，谁来替我拧最后半圈，我就欠谁一杯。干了三十年总装，我还是信手里的铁。不过哪天真能隔着船壳拨动检修臂，年轻人就少挨几回舱外的冻。小李，二锅头搁你那儿，收工见。</p></article>
+<article><h3>共感与精神海浪摘要</h3><small>L3_05 · <a href="../../code/floors/03_storage/Storage13.tscn">floors/03_storage/Storage13.tscn</a></small><p class="original">让两处波动靠近，会逐渐同拍，再近会相斥。留出间距。封闭回路里的同拍回波反复叠加，足以震断全站的灵肉连接。</p></article>
+<article><h3>E-07 异常位移日志</h3><small>L3_04 · <a href="../../code/floors/03_storage/StorageAnnex11.tscn">floors/03_storage/StorageAnnex11.tscn</a></small><p class="original">03:00:06，未收到装卸指令，E-07 向前滑移零点八米，触发末端止挡。旁轨普通周转箱位置未变。调度端已撤销放行，计数器仍在增加。逐跳追溯，新的回传包全部来自二层标定总台。</p></article>
+<article><h3>全站联调工单（批注版）</h3><small>UpperRecord · L3_06 · <a href="../../code/floors/03_storage/Storage18.tscn">floors/03_storage/Storage18.tscn</a></small><p class="original">三层共三百六十个节点首次并网，预期回传一次，十秒内归零。复算页上有人把首尾两个节点圈在一起：在这个自转角度，舱肋和试装件恰好闭合。阻尼器还在等第一圈，第二圈已经回来了。</p></article>
+<article><h3>应急处置预案</h3><small>InspectionRecord · L3_07 · <a href="../../code/floors/03_storage/Storage21.tscn">floors/03_storage/Storage21.tscn</a></small><p class="original">若回波持续，乘检修梯返回二层。先从里侧归位失控锚点，再由表侧切断标定支路。保持一层护理舱独立供电。</p></article></section>
+<section id="g3"><h2>主线 · 重返实验区（7 页）</h2><article><h3>隔离门紧急警示屏</h3><small>L4_01 · <a href="../../code/floors/04_lab_return/LabReturn01.tscn">floors/04_lab_return/LabReturn01.tscn</a></small><p class="original">隔离已生效，维生与供氧继续。请停用三层标定网。一层方舟护理舱由独立电源维持，排障期间严禁将它接回总线。</p></article>
+<article><h3>林致远的最后工作日志</h3><small>RidgeRecord · L4_02 · <a href="../../code/floors/04_lab_return/LabReturn08.tscn">floors/04_lab_return/LabReturn08.tscn</a></small><p class="original">02:55，三层就绪。今晚只要收到一次完整回波，我就能交出那份拖了三年的答卷。03:00:08，回波又回来了，比上次强。站本身在放大它。如果我赶不到总闸，愿一层那个孩子平安醒来。</p></article>
+<article><h3>观察员的最后一条手记</h3><small>UpperRecord · L4_03 · <a href="../../code/floors/04_lab_return/LabReturn14.tscn">floors/04_lab_return/LabReturn14.tscn</a></small><p class="original">耳机里有人一遍遍念标定数，我摘掉耳机，还能听见。面板显示广播根本没有打开。隔着观察窗，方铭正朝门板走，我敲了三下玻璃，他连头都没偏。谁在一层？帮我看一眼护理舱的灯。</p></article>
+<article><h3>苏晴的未发送语音转写</h3><small>L4_04 · <a href="../../code/floors/04_lab_return/LabReturnAnnex09.tscn">floors/04_lab_return/LabReturnAnnex09.tscn</a></small><p class="original">「致远，我跑到一层了。开会时我说过多少次，保留返回回路。现在我连那份方案放在哪儿都想不起来，只想听听孩子的呼吸机还转不转。」随后有十秒脚步声。最后三步间隔一样，末尾是门框上的一声轻响。</p></article>
+<article><h3>身份负荷</h3><small>BenchRecord · L4_05 · L4_06 · <a href="../../code/floors/04_lab_return/LabReturn17.tscn">floors/04_lab_return/LabReturn17.tscn</a></small><p class="original">方铭、沈彻的暗号与镜架拆装均通过。换序三测，方铭每次抢先进舱，沈彻每次按手册待援。两人选择互换，身份栏暂空。
+
+小李的台账撕页
+我写完前两个对勾，笔尖在最后一格上悬了好久，直到墨水掉下来。沈彻过来问要不要换张纸，顺手推了一下鼻梁。他从来没戴过眼镜。这动作我看方铭做过上百回。我把那张纸留了下来。</p></article>
+<article><h3>登艇终端最终画面</h3><small>L4_07 · <a href="../../code/floors/04_lab_return/LabReturn17.tscn">floors/04_lab_return/LabReturn17.tscn</a></small><p class="original">标定支路已切断，残余回波归零。气密门两侧已同位，离站记录接受本人签署。出舱复核：已完成。记录人：许衡。</p></article>
+<article><h3>一张很旧的信纸</h3><small>OldLetter · L4_08 · <a href="../../code/floors/04_lab_return/LabReturn17.tscn">floors/04_lab_return/LabReturn17.tscn</a></small><p class="original">**：
+隔了**，也不知你过得好不好。我终于离开了*号研**。
+今天是****年*月**日，天气很好。纸上还有一点书香，你闻得到阳光的味道吗？
+有时也该把那些数据搁一搁。出来走走吧，看看这个世界。</p></article></section>
+<section id="g4"><h2>旧章节 · 生活区（5 页）</h2><article><h3>培养启动报告｜第 0 日</h3><small>Report · report · <a href="../../code/floors/story/living/Living_Pod.tscn">floors/story/living/Living_Pod.tscn</a></small><p class="original">读台下方的货箱可以推动。把它留在门前的压板上，再翻过箱子穿门。
+
+方舟项目／实验体：许衡。胚胎已转入一层独立护理培养舱，预计培养周期十天。
+我们减弱了部分参与主动运动的末端突触与里侧的耦合，保留了一处最稳定的返回接触点。
+手写备注：如果判断没错，他的自主接合能力会和我们不一样。等他醒了，记得问他，伸手拿杯子的时候是什么感觉。
+出舱复核：待签。</p></article>
+<article><h3>日记本</h3><small>Bunk · <a href="../../code/floors/story/living/Living_Pantry.tscn">floors/story/living/Living_Pantry.tscn</a></small><p class="original">日记本
+3月14日
+轮班第七周，真想把这具一天到晚要吃要喝、腰酸背痛的皮囊扔在床上。昨天胃又疼了，吃两片药才能睡着。可一闭上眼，脑子反倒更吵，焦虑得像关不掉的收音机。
+听说二层那帮博士想研究怎么让“灵”彻底摆脱肉身。真能那样就好了？不用管吃喝拉撒，也不用理会这副沉重的身架子。
+……可真要只剩下一团念头飘在半空，没人拉着，怕不是连自己是谁都要想散了吧。算了，明天还得早起值班，去茶水间冲杯咖啡吧。
+
+失眠涂鸦
+凌晨四点。旋转舱震得我太阳穴突突跳，可闭上眼睛，又觉得自己正飘在走廊天花板上看着下面睡觉的自己。
+医生说这是K-14区域的正常适应反应。去他的正常，我只想睡个踏实觉。</p></article>
+<article><h3>咖啡杯垫便签</h3><small>Table · <a href="../../code/floors/story/living/Living_Pantry.tscn">floors/story/living/Living_Pantry.tscn</a></small><p class="original">咖啡杯垫便签
+谁又把速溶咖啡粉装进盐罐了？！老张你下夜班眼神不好别乱摸。
+还有，今天下午三点零二分那会儿，大家是不是突然都莫名其妙火气很大？我差点把玻璃壶砸了，可转头看见老周在仓库那边也摔了板子。怪事，难道是通风系统缺氧？
+
+门闩记录
+03:00。茶水间的门闩又弹了一下。我就在旁边，没人碰它。上回是储物抽屉，里头的勺子叮当响，维修组还以为是我没关紧。</p></article>
+<article><h3>维修复核</h3><small>WorkOrder · review · <a href="../../code/floors/story/living/Living_Pantry.tscn">floors/story/living/Living_Pantry.tscn</a></small><p class="original">检查门旁的标定镜，再用 {turn} 尝试离开肉身。里侧检修架绕到门后，门闩装在第二级踏板上。
+
+滑出来的是那只带试装牌的抽屉，里面那把普通勺子只是被抽屉带着晃了晃。另一只没装试装牌的抽屉纹丝不动。门闩上的试装牌是同一批。已转二层标定组复核。</p></article>
+<article><h3>给新值班员的说明</h3><small>Instructions · stair_notice · <a href="../../code/floors/story/living/Living_Stairwell.tscn">floors/story/living/Living_Stairwell.tscn</a></small><p class="original">你所处的物质一侧叫「表世界」，与它对应的另一侧叫「里世界」。人的灵通常通过大脑与肉身相连。少数装了配对件的设备，能把一侧的动作传到另一侧。表侧墙体只挡肉身。遇到配对门，先看两侧的刻线，再找对应的控制件。</p></article></section>
+<section id="g5"><h2>旧章节 · 实验区（5 页）</h2><article><h3>观测窗铭牌</h3><small>Window · <a href="../../code/floors/story/lab/Lab_Gallery.tscn">floors/story/lab/Lab_Gallery.tscn</a></small><p class="original">观测窗铭牌
+【B-02 标定观测窗】
+两侧共用同一台原子站钟，误差低于千万分之一秒。窗框红色刻线用于校准表里坐标基准。
+注意：坐标对齐不代表地形相同。表侧与里侧的墙体、地面及障碍，均在各自世界独立结算。
+
+K-14 隔离复测残片
+【K-14 站内复测｜方铭 / 沈彻】地面在 2030 年报告过隔离中的异常关联，本站用随机指令重做了对照。电脑只让方铭想象灼热的红矮星。0.4 秒后，沈彻那侧的封装探头记下一次脉冲，随后他抬手擦了擦额头；普通探头组没有录到这个脉冲。
+苏晴批注：两人的节律越接近，读数越明显。他为什么会觉得热，数据还回答不了。</p></article>
+<article><h3>第一次断联记录</h3><small>Clipboard · <a href="../../code/floors/story/lab/Lab_Gallery.tscn">floors/story/lab/Lab_Gallery.tscn</a></small><p class="original">第一次断联记录
+【异常事件简报｜受试者：沈彻】
+受试者在沿二号观察廊蓝色引导线行走时，脑区耦合读数骤降至零（完全断联）。
+现场目击：受试者未回应呼叫，肉身仍维持原有步态向前匀速行走四步，随后额头撞击气密门钢板并滑坐倒地。呼吸与脑干反射正常。
+同一秒，隔壁无人的标定轨道上，装有配对件的封装门闩自行弹开，箱体后滑十余厘米。未封装对照组毫无异动。
+
+复测结论
+【沈彻异常事件｜器件复核】复核时交替装入同规格的封装门闩与普通门闩。能记录到异常位移的只有封装件。
+苏晴批注：沈彻在断联的二十七秒后才恢复应答，醒来不记得撞门。门闩的位移提示，他的灵可能还在执行断开前那一步，碰到了对应锚点。</p></article>
+<article><h3>封装对照</h3><small>Bench · <a href="../../code/floors/story/lab/Lab_Gallery.tscn">floors/story/lab/Lab_Gallery.tscn</a></small><p class="original">【材料室测试单｜ANCHOR-04】
+推力测试：推动里侧锚点，表侧封装件沿标定轴同步滑移。
+反向锁死测试：用液压卡钳将表侧载货台锁死在钢轨上后，里侧操作者反馈“锚点仿佛焊死在地板里，寸步难移”。
+结论：传力是双向的。推锚点的人做了功，封装结构把一部分功传给滑台。卸下封装晶格后，台架在相同扰动下没有检测到联动。</p></article>
+<article><h3>沈彻的实验台便签</h3><small>Memo · <a href="../../code/floors/story/lab/Lab_SampleRoom.tscn">floors/story/lab/Lab_SampleRoom.tscn</a></small><p class="original">里侧推封装滑台，表侧站上滑台过沟。右岸的保险开关给里侧清路。
+
+沈彻的实验台便签
+额头上的包还没消，方铭笑了我一上午，说我撞门那一下像极了没电的扫地机器人。
+不过说真的，断线那二十七秒里我一点感觉都没有——既不觉得疼，也不觉得冷，甚至不知道自己存在过。那些总吹嘘“灵魂脱离肉体就能获得永恒自由”的人，怕是没试过连自己是谁都想不起来的感觉吧。
+
+“剥离派”备忘
+会上又有人提，先把线放长一点，等能走远了就把肉身留在原地。这话听起来像给火箭卸配重，可沈彻前几天才从门板旁醒过来。
+可我每次看监控，都觉得那些失去肉身锚定的信号，像极了风筝断了线——飞得是高了，下一秒就不知道飘到哪片虚空里去了。——苏晴
+
+培养组交接
+【方舟项目｜交接备忘】
+普通研究员一旦触发完全断联，不仅失去肉身控制，也无法通过大脑皮层记录新记忆，断联过久将彻底消散。
+许衡保留了稳定的返回连接。设计预期是，灵在里侧活动时仍能通过原肉身记录经历，等重新接合后也能记得刚才发生的事。首次清醒验证安排在唤醒之后。</p></article>
+<article><h3>E-07 转运标签</h3><small>Transfer · label · <a href="../../code/floors/story/lab/Lab_OpticCalib.tscn">floors/story/lab/Lab_OpticCalib.tscn</a></small><p class="original">【转运单｜重件】
+试件编号：E-07（高密度封装滑台）
+发往：第三层 · 仓库区重件轨
+备注：用于大负载双向耦合验证。生活区试装门闩与抽屉采用同批次晶格标记。</p></article></section>
+<section id="g6"><h2>旧章节 · 仓库区（7 页）</h2><article><h3>E-07 配对牌</h3><small>Rail · <a href="../../code/floors/story/storage/Warehouse_Track.tscn">floors/story/storage/Warehouse_Track.tscn</a></small><p class="original">【警告｜配对装置】
+编号：E-07 封装试件
+联动关系：表侧货轨 ↔ 里侧锚点
+机械限位：行程至末端缓冲止挡为止，严禁超载硬推。</p></article>
+<article><h3>货轨异常</h3><small>Dispatch · report_e07 · <a href="../../code/floors/story/storage/Warehouse_Track.tscn">floors/story/storage/Warehouse_Track.tscn</a></small><p class="original">【自动日志｜异常告警】
+03:00:06：E-07 沿货轨自行滑移 0.8 米撞击止挡。装卸端无机械输入。相邻普通周转箱 01、02 仍在原位。
+协同记录：同一站钟时刻，一层生活区两处试装件同步发生位移。
+溯源：信号来自二层总标定台。二层主控区已自动封锁，本地支路仍在持续回传，请派员返回二层排查。</p></article>
+<article><h3>货轨线路图</h3><small>Diagram · <a href="../../code/floors/story/storage/Warehouse_Resonance.tscn">floors/story/storage/Warehouse_Resonance.tscn</a></small><p class="original">止挡端 I → 中继 II → 近端 III。三个节点接入后，到表侧货闸后取全站联调工单。</p></article>
+<article><h3>全站联调工单</h3><small>NetworkOrder · order · <a href="../../code/floors/story/storage/Warehouse_Resonance.tscn">floors/story/storage/Warehouse_Resonance.tscn</a></small><p class="original">【工程单｜360 节点全站标定】
+本次首次将一层生活区、二层实验区、三层仓库区所有试装件接入同一标定网。
+规程：二层标定台发出单次脉冲；各舱采样回传一次，终端阻尼器吸收剩余扰动。
+异常预案：若出现循环回波，立即返回二层主控，归位里侧锚点，再切断全站标定支路。各舱生命支持继续供电。</p></article>
+<article><h3>老周的检修便签</h3><small>WheelNote · <a href="../../code/floors/story/storage/Berths.tscn">floors/story/storage/Berths.tscn</a></small><p class="original">二层那帮搞脑科学的天天琢磨灵魂出窍，真该来三层拧两天扳手。
+什么叫“精神自由”？货轨卡死的时候，里头那个看不见的东西使再大劲也推不动一毫米；反过来，人要是光知道干瞪眼使蛮力、不找里头的锚点松扣，手轮拧断了箱子也照样趴窝。天底下哪有单靠一头就能办成的事？</p></article>
+<article><h3>烟盒背面的涂字</h3><small>Toolbox · <a href="../../code/floors/story/storage/Clearance.tscn">floors/story/storage/Clearance.tscn</a></small><p class="original">今晚三点全站又要搞什么鬼标定。干了三十年总装，我还是觉得铁疙瘩比那些虚头巴脑的波靠谱。
+不过林总有句话倒没瞎说——要是能在舱里拨动外头的封装检修臂，把船壳的破洞补好，倒能少冻坏几个小伙子。等干完这票，回生活区找小李喝两口二锅头。</p></article>
+<article><h3>共感试验摘要</h3><small>WatchConsole · <a href="../../code/floors/story/storage/WatchPosts.tscn">floors/story/storage/WatchPosts.tscn</a></small><p class="original">【理论摘要｜共感与精神海浪】
+里侧活动之间存在“共感”：距离进入临界范围且节律接近时，原本独立的波动会彼此牵引、同步聚合；过近则产生短程斥力以维持各自边界。
+警示：单路微弱回波仅能拨动探针；若多路扰动在封闭空间内同步叠加并突破阈值，将形成足以直接推动重型封装机械的「精神海浪」。</p></article></section>
+<section id="g7"><h2>旧章节 · 重返实验区（5 页）</h2><article><h3>暂停联调</h3><small>Isolation · <a href="../../code/floors/story/return_lab/Lab_Mutated_Return.tscn">floors/story/return_lab/Lab_Mutated_Return.tscn</a></small><p class="original">受损栈桥已收回。里侧上层的旁路阻尼器可以平息回波，展开表侧应急桥。
+
+【自动隔离｜预置紧急指令】
+立即停止全站标定！
+保留各舱基础生命支持与应急供氧。一层护理舱（方舟项目）继续维持物理隔离与独立供电回路，严禁并网！</p></article>
+<article><h3>全站标定日志</h3><small>Log · <a href="../../code/floors/story/return_lab/Lab_Mutated_Return.tscn">floors/story/return_lab/Lab_Mutated_Return.tscn</a></small><p class="original">全站标定日志
+03:00:00：二层发射首次全站标定脉冲。
+03:00:06：回波未衰减，触发二次共振放大。生活区门闩、三层 E-07 同步位移。
+03:00:10：精神海浪超过断联阈值。首名研究员灵肉读数归零，随后公共舱段的人员陆续失去应答。
+03:00:17：自动隔离生效。生活区独立培养舱读数低于断联阈值。船坞气密门锁闭，主控等待人工复核。
+
+观察员的最后一条记录
+屏幕显示没有任何广播，可我清清楚楚听见走廊里有人在念那串标定数字，像隔着很深的水。
+隔着观察窗玻璃，我看见方铭还在朝门外走，我拍玻璃叫他，他连头都没回。
+来不及了……请先停掉联调。一定要把护理舱那条电路留着。</p></article>
+<article><h3>苏晴的未发送语音转写</h3><small>Su · <a href="../../code/floors/story/return_lab/Lab_Mutated_Return.tscn">floors/story/return_lab/Lab_Mutated_Return.tscn</a></small><p class="original">【语音转写｜未发送】
+“……林致远，你是对的，也是错的。我们总想证明精神可以独立于这副臭皮囊存在，可真当浪打过来的时候，我唯一的念头，竟然只是跑回一楼，亲手确认那个孩子的呼吸机还在转……”
+（剧烈的金属撞击声，随后长达十秒的脚步声，止于一声轻响）</p></article>
+<article><h3>身份负荷</h3><small>Identity · identity · <a href="../../code/floors/story/return_lab/Lab_Mutated_Return.tscn">floors/story/return_lab/Lab_Mutated_Return.tscn</a></small><p class="original">【绝密档案｜双人完全断联复核】
+受试者：方铭（甲）、沈彻（乙）。
+1. 加密暗号核验：甲准确报出“铁砧十三号，风向西北”；乙准确报出“蓝鲸搁浅，水温四度”。（通过）
+2. 精密镜架拆装：肌肉记忆与专业技能完全保留。（通过）
+3. 陌生危机抉择测试（打乱题序复测三次）：原保守稳重的甲，三次均选择冒险冲入未知气密舱；原急躁冒进的乙，三次均援引安全手册第4章第12条原地待援。
+结论：记忆与手艺留在肉身，行事倾向随灵转移。身份确认栏：暂空。
+附签：如果两个“我”分开了太久、走散了方向，就算装回同一具皮囊，也再也不是原来的那个人了。
+
+小李的台账撕页
+写到这里的时候，钢笔尖悬在「身份确认」那一栏上方足足一分钟，墨水滴下来把纸洇湿了。
+他们俩刚才从我身边走过，还在互相开玩笑，可我浑身发冷。他们自己什么都不知道。或许对一个人来说，最可怕的不是死掉，而是你的身体还活着、还记得所有人的名字，里面的那个“你”却已经换了别人。</p></article>
+<article><h3>一张很旧的信纸</h3><small>OldLetter · L4_08 · <a href="../../code/floors/story/return_lab/Lab_Mutated_Return.tscn">floors/story/return_lab/Lab_Mutated_Return.tscn</a></small><p class="original">**：
+隔了**，也不知你过得好不好。我终于离开了*号研**。
+今天是****年*月**日，天气很好。纸上还有一点书香，你闻得到阳光的味道吗？
+有时也该把那些数据搁一搁。出来走走吧，看看这个世界。</p></article></section>
+<section id="movies"><h2>过场字幕与片尾独白</h2><p>主线短片共三段，以下 10 条按分镜顺序排列。<a href="../../code/assets/narrative/shorts/storyboard.json">assets/narrative/shorts/storyboard.json</a></p>
+<h3>迟到的手</h3><ol><li>他们建起这座站，是为了追问那一秒的空白。</li><li>想伸手与手伸出去之间，像隔了一根软竹竿。</li><li>坐标重合，两侧却各自独立。</li></ol>
+<h3>空着的身份栏</h3><ol><li>传力是双向的，可断了线的风筝拉不回来。</li><li>暗号与手艺都在，里面的“他”却换了别人。</li><li>那天，整座站的身份栏空着。</li></ol>
+<h3>03:00:00</h3><ol><li>三百六十个节点，把整座站变成了一口共鸣的钟。</li><li>脉冲没有衰减——海浪掀翻了所有人的连接。</li><li>躯壳停在了最后一秒的动作里。</li><li>唯独一门之隔的独立回路，护住了那个孩子。</li></ol>
+<h3>旧章节过场</h3><p><a href="../../code/floors/story/memory.gd">floors/story/memory.gd</a></p><ol><li>巡天七号经过 K-14 时，耦合仪突然报警。</li><li>表侧的探针悬在半空，里侧的探针却已经触底。</li><li>老周锁死货轨。在另一侧，沈彻再也推不动锚点。</li><li>暗号和手艺都对。危机来时，两人却作出了对方的选择。身份栏空着。</li><li>03:00:06。三百六十个节点把同一束回波送回标定台。</li><li>一层护理舱的绿灯仍亮着。门外，全站四十名队员已完全断联。</li></ol>
+<h3>开场与片尾成片</h3><p>开场抽查画面为闭眼到睁眼。片尾以下按字幕出现顺序记录，合并了同一句的逐字显隐，空格和标点未逐帧复原。<a href="../../code/assets/narrative/ending.ogv">assets/narrative/ending.ogv</a></p>
+<ol><li>世界上 有两个我／一个在黑暗里醒着，一个在光明里睡着</li><li>人说，是醒着的“我”指挥睡着的“我”走出黑暗</li><li>人说，是醒着的“我”决定醒着的“我”走向何方</li><li>我知道，精神与肉体，从未有一方沦为另一方的附庸</li><li>精神或肉体，都是我，不可分割的我</li><li>肉体走不过那堵墙，但灵魂从未鄙夷</li><li>灵魂终将归于消散，但肉体并不嗤笑</li><li>我／我是我／我是我 也是我</li></ol></section>
+<section id="other"><h2>独立样例中的阅读文本</h2><article><h3>培养启动报告</h3><small><a href="../../code/scenes/story/quarters/quarters.gd">scenes/story/quarters/quarters.gd</a></small><p class="original">培养启动报告｜第 0 日
+
+实验体：许衡
+胚胎已转入培养舱，预计培养周期十天。
+
+先前的实验发现，部分神经末端的活动会在里侧留下可测的信号。我们在许衡的培养方案中减弱了其中一部分突触与里侧的联系，保留了读数最稳定的几个接触点。
+
+手写备注
+如果猜得没错，许衡醒来后，也许能在清醒时自己离开身体，再自己回来。我们姑且还叫它「灵魂出窍」吧。
+
+出舱复核：待签。</p></article><article><h3>E-07 转运标签</h3><small><a href="../../code/scenes/story/observation/observation.gd">scenes/story/observation/observation.gd</a></small><p class="original">E-07 转运标签
+
+E-07 封装试件已转三层重件区，准备做大负载测试。生活区送来的试装件沿用同类标记。
+
+许衡收起标签，记下了货梯的层号。</p></article><article><h3>双侧观测记录</h3><small><a href="../../code/scenes/rooms/Atrium.tscn">scenes/rooms/Atrium.tscn</a></small><p class="original">① 右行至配重间。{turn} 切至里侧，将箱子留在踏板上。
+② 换回表侧，穿闸领取通行印记。
+③ 里侧回到踏板左方的棱镜，按 {interact} 将光束送入右接收器。
+④ 表侧沿东井下行，越过地刺，向西抵达结算终端。里侧检修拉杆可以接桥并解除地刺。</p></article></section></main></html>

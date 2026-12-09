@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://scenes/devices/FragileWall.tscn" id="FragileWall"]
 [ext_resource type="PackedScene" path="res://scenes/devices/Spikes.tscn" id="Spikes"]
 
+[ext_resource type="Texture2D" path="res://assets/art/story/living.png" id="story_backdrop"]
+
 [node name="Living10" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
@@ -16,6 +18,15 @@ bounds = Rect2(0, 0, 1024, 576)
 title = "冲破薄墙"
 tutorial_hint = "面向墙上的裂隙砖，按 {dash} 横向冲刺，把砖撞碎。"
 surface_skin = "live"
+[node name="Backdrop" type="Sprite2D" parent="."]
+modulate = Color(0.51, 0.52, 0.56, 1)
+z_index = -32
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("story_backdrop")
+centered = false
+
 [node name="Surface" type="Node2D" parent="."]
 [node name="Terrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")

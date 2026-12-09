@@ -22,6 +22,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/devices/Record.tscn" id="Record"]
 
+[ext_resource type="Texture2D" path="res://assets/art/story/optic_room.png" id="story_backdrop"]
+
 [node name="LabAnnex09" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
@@ -30,6 +32,15 @@ title = "两侧串光"
 metadata/test_entry_mirrors = PackedStringArray("Lab18/Surface/Tap9", "Lab18/Surface/Tap33")
 surface_skin = "lab"
 solo_start_flags = PackedStringArray("tap_upper", "tap_lower")
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+modulate = Color(0.51, 0.52, 0.56, 1)
+z_index = -32
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("story_backdrop")
+centered = false
 
 [node name="Surface" type="Node2D" parent="."]
 [node name="Terrain" type="TileMapLayer" parent="Surface"]

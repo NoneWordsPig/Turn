@@ -21,12 +21,23 @@
 [ext_resource type="Script" path="res://floors/story/storage/mechanical_indicator.gd" id="IndicatorScript"]
 [ext_resource type="Texture2D" path="res://assets/art/mechanisms/warehouse/scale_dial_inner.png" id="scale_dial_inner"]
 
+[ext_resource type="Texture2D" path="res://assets/art/story/resonance.png" id="story_backdrop"]
+
 [node name="Storage12" type="Node2D"]
 script = ExtResource("room")
 preview_map = ExtResource("map")
 bounds = Rect2(0, 0, 1024, 576)
 title = "卸载再上锁"
 surface_skin = "store"
+[node name="Backdrop" type="Sprite2D" parent="."]
+modulate = Color(0.51, 0.52, 0.56, 1)
+z_index = -32
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("story_backdrop")
+centered = false
+
 [node name="Surface" type="Node2D" parent="."]
 [node name="Terrain" type="TileMapLayer" parent="Surface"]
 tile_set = ExtResource("Surface")
